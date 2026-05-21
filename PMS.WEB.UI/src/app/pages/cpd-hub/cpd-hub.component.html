@@ -1,0 +1,37 @@
+<div class="cpd-hub-page">
+
+  <!-- Hub Page Header -->
+  <div class="hub-page-header">
+    <div class="hph-left">
+      <div class="hph-icon"><i class="bi bi-mortarboard-fill"></i></div>
+      <div>
+        <h1 class="hph-title">CPD Management</h1>
+        <p class="hph-sub">Track your Continuing Professional Development for PRC compliance · 2024–2026</p>
+      </div>
+    </div>
+    <button class="hph-cta" (click)="setTab('request')">
+      <i class="bi bi-plus-circle-fill"></i> Submit CPD Credit
+    </button>
+  </div>
+
+  <!-- Tab Strip -->
+  <div class="cpd-hub-tabs">
+    <button
+      *ngFor="let tab of tabs"
+      class="cpd-tab-btn"
+      [class.active]="activeTab === tab.key"
+      (click)="setTab(tab.key)">
+      <i class="bi" [ngClass]="tab.icon"></i>
+      <span>{{ tab.label }}</span>
+    </button>
+  </div>
+
+  <!-- Tab Panels (only active panel mounts) -->
+  <div class="cpd-hub-content">
+    <app-cpd-tracking          *ngIf="activeTab === 'overview'"></app-cpd-tracking>
+    <app-cpd-request           *ngIf="activeTab === 'request'"></app-cpd-request>
+    <app-cpd-activity-history  *ngIf="activeTab === 'history'"></app-cpd-activity-history>
+    <app-cpd-submissions       *ngIf="activeTab === 'submissions'"></app-cpd-submissions>
+  </div>
+
+</div>

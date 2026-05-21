@@ -1,0 +1,264 @@
+<div class="form-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <button class="back-btn" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <span class="breadcrumb-trail">
+        <a routerLink="/admin/surveys" class="crumb-link">Surveys</a>
+        <i class="bi bi-chevron-right crumb-sep"></i>
+        <span class="crumb-current">New Survey</span>
+      </span>
+    </div>
+    <div class="page-title-row">
+      <div class="page-icon-wrap">
+        <i class="bi bi-card-checklist"></i>
+      </div>
+      <div>
+        <h1>Create New Survey</h1>
+        <p>Build a survey with custom questions to collect member feedback</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Layout -->
+  <div class="form-layout">
+
+    <!-- LEFT: Main -->
+    <div class="form-main">
+
+      <!-- Survey Details -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-info-circle"></i>
+          <h3>Survey Details</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Title <span class="req">*</span></label>
+          <input type="text" class="form-input" [(ngModel)]="form.title"
+                 placeholder="e.g. CPD Event Feedback: Cardiology Update 2026"
+                 maxlength="200" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" [(ngModel)]="form.description" rows="2"
+                    placeholder="Brief description shown to members before they start the survey…"
+                    maxlength="300"></textarea>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select class="form-input" [(ngModel)]="form.type">
+              <option value="CPD Feedback">CPD Feedback</option>
+              <option value="General Survey">General Survey</option>
+              <option value="Event Feedback">Event Feedback</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Due Date <span class="req">*</span></label>
+            <input type="date" class="form-input" [(ngModel)]="form.dueDate" />
+          </div>
+          <div class="form-group" style="padding-bottom:20px;">
+            <label class="form-label">Est. Duration (min)</label>
+            <input type="number" class="form-input" [(ngModel)]="form.duration"
+                   min="1" max="60" placeholder="5" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Builder -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-list-check"></i>
+          <h3>Question Builder</h3>
+          <span class="q-count-chip">{{ form.questions.length }} question{{ form.questions.length !== 1 ? 's' : '' }}</span>
+        </div>
+
+        <!-- Add question type buttons -->
+        <div class="add-question-bar">
+          <span class="aqb-label">Add question:</span>
+          <div class="aqb-types">
+            <button *ngFor="let qt of questionTypes" type="button"
+                    class="aqb-btn" [style.--qcolor]="qt.color"
+                    (click)="addQuestion(qt.value)">
+              <i class="bi" [class]="qt.icon"></i>
+              {{ qt.label }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Question list -->
+        <div class="questions-list" *ngIf="form.questions.length > 0">
+          <div *ngFor="let q of form.questions; let qi = index" class="question-item"
+               [style.--qc]="getQColor(q.type)">
+
+            <div class="qi-header">
+              <div class="qi-num-type">
+                <span class="qi-num">Q{{ qi + 1 }}</span>
+                <span class="qi-type-badge" [style.background]="getQColor(q.type) + '20'" [style.color]="getQColor(q.type)">
+                  <i class="bi" [class]="getQIcon(q.type)"></i>
+                  {{ getQLabel(q.type) }}
+                </span>
+              </div>
+              <div class="qi-controls">
+                <button type="button" class="qc-btn" (click)="moveQuestion(qi, -1)" [disabled]="qi === 0">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+                <button type="button" class="qc-btn" (click)="moveQuestion(qi, 1)" [disabled]="qi === form.questions.length - 1">
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <label class="req-toggle">
+                  <input type="checkbox" [(ngModel)]="q.required" />
+                  Required
+                </label>
+                <button type="button" class="qc-btn danger" (click)="removeQuestion(qi)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="qi-body">
+              <input type="text" class="form-input qi-text"
+                     [(ngModel)]="q.text"
+                     [placeholder]="'Type your question here… (' + getQLabel(q.type) + ')'" />
+
+              <!-- Multiple choice options -->
+              <div class="qi-options" *ngIf="q.type === 'multiple_choice'">
+                <div *ngFor="let opt of q.options; let oi = index" class="option-row">
+                  <span class="opt-bullet">{{ ['A','B','C','D','E','F'][oi] || oi+1 }}</span>
+                  <input type="text" class="form-input" [(ngModel)]="q.options![oi]"
+                         placeholder="Option text" />
+                  <button type="button" class="qc-btn danger sm" (click)="removeOption(q, oi)"
+                          [disabled]="(q.options?.length ?? 0) <= 2">
+                    <i class="bi bi-x"></i>
+                  </button>
+                </div>
+                <button type="button" class="btn-add-option" (click)="addOption(q)">
+                  <i class="bi bi-plus-circle"></i> Add Option
+                </button>
+              </div>
+
+              <!-- Rating scale preview -->
+              <div class="qi-rating" *ngIf="q.type === 'rating'">
+                <div class="rating-scale-row">
+                  <span class="rating-label">Max Stars:</span>
+                  <select class="form-input rating-select" [(ngModel)]="q.ratingMax">
+                    <option [value]="3">3 Stars</option>
+                    <option [value]="5">5 Stars</option>
+                    <option [value]="10">10 Stars</option>
+                  </select>
+                </div>
+                <div class="star-preview">
+                  <i *ngFor="let s of [].constructor(q.ratingMax ?? 5)" class="bi bi-star-fill"></i>
+                </div>
+              </div>
+
+              <!-- Yes / No preview -->
+              <div class="qi-yesno" *ngIf="q.type === 'yes_no'">
+                <span class="yn-pill yes">Yes</span>
+                <span class="yn-pill no">No</span>
+              </div>
+
+              <!-- Open text preview -->
+              <div class="qi-text-hint" *ngIf="q.type === 'text'">
+                <i class="bi bi-chat-square-text"></i>
+                Members type their answer in an open text field.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="questions-empty" *ngIf="form.questions.length === 0">
+          <i class="bi bi-plus-square"></i>
+          <p>No questions yet. Use the buttons above to add your first question.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div class="form-sidebar">
+
+      <!-- Live Summary -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-eye"></i>
+          <h3>Summary</h3>
+        </div>
+        <div class="summary-body">
+          <div class="sum-type-badge" [class]="typeClassMap[form.type]">
+            {{ form.type }}
+          </div>
+          <h4 class="sum-title" [class.empty]="!form.title">
+            {{ form.title || 'No title yet' }}
+          </h4>
+          <p class="sum-desc" *ngIf="form.description">{{ form.description }}</p>
+
+          <div class="sum-stats">
+            <div class="sum-stat">
+              <i class="bi bi-calendar3"></i>
+              <span>Due {{ form.dueDate | date:'MMM d, y' }}</span>
+            </div>
+            <div class="sum-stat">
+              <i class="bi bi-clock"></i>
+              <span>~{{ form.duration }} min</span>
+            </div>
+            <div class="sum-stat">
+              <i class="bi bi-list-check"></i>
+              <span>{{ form.questions.length }} question{{ form.questions.length !== 1 ? 's' : '' }}</span>
+            </div>
+          </div>
+
+          <!-- Question type breakdown -->
+          <div class="sum-breakdown" *ngIf="form.questions.length > 0">
+            <div class="sb-item" *ngFor="let qt of questionTypes">
+              <ng-container *ngIf="countByType(qt.value) > 0">
+                <span class="sb-dot" [style.background]="qt.color"></span>
+                {{ countByType(qt.value) }} × {{ qt.label }}
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-lightbulb"></i>
+          <h3>Tips</h3>
+        </div>
+        <div class="tips-body">
+          <div class="tip-item"><i class="bi bi-check-circle-fill"></i><p>Keep surveys <strong>under 10 questions</strong> for better response rates.</p></div>
+          <div class="tip-item"><i class="bi bi-check-circle-fill"></i><p>Mix <strong>rating</strong> and <strong>multiple choice</strong> for quick, easy responses.</p></div>
+          <div class="tip-item"><i class="bi bi-check-circle-fill"></i><p>Surveys are saved as <strong>Draft</strong> — activate them later from the surveys list.</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Action Bar -->
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <div class="validity-status" *ngIf="!isValid">
+        <i class="bi bi-info-circle"></i> Title and due date are required.
+      </div>
+    </div>
+    <div class="action-bar-right">
+      <button class="btn-cancel" (click)="cancel()" [disabled]="isSaving">
+        <i class="bi bi-x"></i> Cancel
+      </button>
+      <button class="btn-save" (click)="save()" [disabled]="!isValid || isSaving">
+        <span *ngIf="!isSaving"><i class="bi bi-check-lg"></i> Create Survey</span>
+        <span *ngIf="isSaving" class="saving-spinner"><i class="bi bi-arrow-repeat spin"></i> Saving…</span>
+      </button>
+    </div>
+  </div>
+
+</div>

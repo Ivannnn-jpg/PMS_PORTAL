@@ -1,0 +1,247 @@
+<div class="form-page">
+
+  <!-- Page Header / Breadcrumb -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <button class="back-btn" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <span class="breadcrumb-trail">
+        <a routerLink="/admin/announcements" class="crumb-link">Announcements</a>
+        <i class="bi bi-chevron-right crumb-sep"></i>
+        <span class="crumb-current">{{ isEdit ? 'Edit Announcement' : 'New Announcement' }}</span>
+      </span>
+    </div>
+    <div class="page-title-row">
+      <div class="page-icon-wrap">
+        <i class="bi bi-megaphone-fill"></i>
+      </div>
+      <div>
+        <h1>{{ isEdit ? 'Edit Announcement' : 'Create New Announcement' }}</h1>
+        <p>{{ isEdit ? 'Update the announcement details below' : 'Fill in the details to publish a new announcement to members' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <div class="spinner-ring"></div>
+    <p>Loading announcement…</p>
+  </div>
+
+  <!-- Form Content -->
+  <div class="form-layout" *ngIf="!isLoading">
+
+    <!-- LEFT: Main Content -->
+    <div class="form-main">
+
+      <!-- Section: Content -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-file-text"></i>
+          <h3>Announcement Content</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Title <span class="req">*</span></label>
+          <input type="text" class="form-input"
+                 [(ngModel)]="form.title"
+                 placeholder="e.g. CPD Event: Cardiology Update 2026 — Registration Open"
+                 maxlength="150" />
+          <span class="char-hint">{{ (form.title || '').length }}/150</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Short Preview <span class="req">*</span>
+            <span class="label-hint">Shown in the announcement card list</span>
+          </label>
+          <textarea class="form-textarea" [(ngModel)]="form.preview" rows="2"
+                    placeholder="Brief one-to-two sentence summary…"
+                    maxlength="200"></textarea>
+          <span class="char-hint">{{ (form.preview || '').length }}/200</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Full Content <span class="req">*</span>
+            <span class="label-hint">Complete announcement body seen when a member opens it</span>
+          </label>
+          <textarea class="form-textarea content-area" [(ngModel)]="form.full_content"
+                    rows="10"
+                    placeholder="Write a rough draft here, then click '✨ Improve with AI' to polish it…"
+                    (input)="onContentChange()"
+                    (blur)="autoPreview()"></textarea>
+          <span class="char-hint">{{ charCount }} characters</span>
+        </div>
+      </div>
+
+      <!-- Section: Tags -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-tags"></i>
+          <h3>Tags &amp; Classification</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tags</label>
+          <input type="text" class="form-input"
+                 [(ngModel)]="tagsString"
+                 placeholder="e.g. CPD, Events, Dues — comma separated" />
+          <p class="form-hint">Separate multiple tags with commas. These help members filter announcements.</p>
+        </div>
+
+        <!-- Tag Presets -->
+        <div class="tag-presets">
+          <span class="preset-label">Quick add:</span>
+          <button *ngFor="let t of ['CPD','Events','Dues','Finance','Elections','Mission','General','Urgent']"
+                  class="preset-tag"
+                  type="button"
+                  (click)="tagsString = tagsString ? tagsString + ', ' + t : t">
+            {{ t }}
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Settings Sidebar -->
+    <div class="form-sidebar">
+
+      <!-- Publish Settings -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-gear-fill"></i>
+          <h3>Publish Settings</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <div class="status-toggle-group">
+            <button class="status-option"
+                    [class.active]="form.status === 'active'"
+                    (click)="form.status = 'active'">
+              <i class="bi bi-broadcast-pin"></i>
+              Published
+            </button>
+            <button class="status-option draft"
+                    [class.active]="form.status === 'inactive'"
+                    (click)="form.status = 'inactive'">
+              <i class="bi bi-pencil-square"></i>
+              Draft
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <div class="priority-grid">
+            <button *ngFor="let p of ['info','normal','high','urgent']"
+                    class="priority-btn"
+                    [class]="'priority-btn prio-' + p"
+                    [class.active]="form.priority === p"
+                    (click)="form.priority = $any(p)">
+              <i class="bi" [ngClass]="{
+                'bi-info-circle': p === 'info',
+                'bi-chat-dots': p === 'normal',
+                'bi-megaphone': p === 'high',
+                'bi-exclamation-triangle-fill': p === 'urgent'
+              }"></i>
+              {{ p | titlecase }}
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Publish Date</label>
+          <input type="date" class="form-input" [(ngModel)]="form.date" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Author</label>
+          <input type="text" class="form-input" [(ngModel)]="form.author" placeholder="Author / Team name" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Pin to Top</strong>
+            <p>Appears above all other announcements in member feed</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="form.is_pinned" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Audience -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-people-fill"></i>
+          <h3>Audience</h3>
+        </div>
+        <div class="audience-options">
+          <label *ngFor="let opt of [
+            { val: 'all',    icon: 'bi-globe2',          label: 'All Members',         desc: 'Every registered member' },
+            { val: 'active', icon: 'bi-person-check',    label: 'Active Members Only', desc: 'Members with active status' },
+            { val: 'new',    icon: 'bi-person-plus',     label: 'New Members',         desc: 'Joined within this calendar year' },
+            { val: 'admin',  icon: 'bi-shield-lock',     label: 'Admins Only',         desc: 'Internal use, hidden from members' }
+          ]" class="audience-card" [class.selected]="form.audience === opt.val">
+            <input type="radio" [value]="opt.val" [(ngModel)]="form.audience" name="audience" />
+            <i class="bi" [class]="opt.icon"></i>
+            <div>
+              <strong>{{ opt.label }}</strong>
+              <span>{{ opt.desc }}</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Preview Card -->
+      <div class="form-card preview-card" *ngIf="form.title">
+        <div class="card-section-header">
+          <i class="bi bi-eye"></i>
+          <h3>Preview</h3>
+        </div>
+        <div class="preview-announcement">
+          <div class="preview-header">
+            <span class="preview-priority" [class]="'prio-' + form.priority">
+              {{ form.priority | titlecase }}
+            </span>
+            <span class="preview-pin" *ngIf="form.is_pinned">📌 Pinned</span>
+          </div>
+          <h4 class="preview-title">{{ form.title }}</h4>
+          <p class="preview-text">{{ form.preview || '(preview will appear here after filling Short Preview)' }}</p>
+          <div class="preview-meta">
+            <span>{{ form.date | date:'MMM d, y' }}</span>
+            <span>{{ form.author }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="action-bar" *ngIf="!isLoading">
+    <div class="action-bar-left">
+      <div class="validity-status" *ngIf="!isValid">
+        <i class="bi bi-info-circle"></i>
+        Title, preview, and content are required to publish.
+      </div>
+    </div>
+    <div class="action-bar-right">
+      <button class="btn-cancel" (click)="cancel()" [disabled]="isSaving">
+        <i class="bi bi-x"></i> Cancel
+      </button>
+      <button class="btn-save" (click)="save()" [disabled]="!isValid || isSaving">
+        <span *ngIf="!isSaving">
+          <i class="bi bi-check-lg"></i>
+          {{ isEdit ? 'Update Announcement' : (form.status === 'inactive' ? 'Save as Draft' : 'Publish Announcement') }}
+        </span>
+        <span *ngIf="isSaving" class="saving-spinner">
+          <i class="bi bi-arrow-repeat spin"></i> Saving…
+        </span>
+      </button>
+    </div>
+  </div>
+
+</div>

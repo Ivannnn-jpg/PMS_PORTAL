@@ -1,0 +1,220 @@
+<div class="survey-page">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="page-icon-wrap"><i class="bi bi-clipboard-data-fill"></i></div>
+      <div>
+        <h1 class="page-title">Module Survey</h1>
+        <p class="page-subtitle">Share feedback on CPD events and society activities</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <i class="bi bi-arrow-repeat spin"></i> Loading surveys…
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+    <!-- ── Summary Stats Row ── -->
+    <div class="survey-stats">
+      <div class="stat-pill">
+        <div class="sp-icon blue"><i class="bi bi-list-check"></i></div>
+        <div class="sp-body">
+          <span class="sp-value">{{ availableSurveys.length }}</span>
+          <span class="sp-label">Pending</span>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="sp-icon green"><i class="bi bi-check-circle-fill"></i></div>
+        <div class="sp-body">
+          <span class="sp-value">{{ completedSurveys.length }}</span>
+          <span class="sp-label">Completed</span>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="sp-icon orange"><i class="bi bi-award-fill"></i></div>
+        <div class="sp-body">
+          <span class="sp-value">{{ completedSurveys.length }}</span>
+          <span class="sp-label">CPD Certs Earned</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab Navigation ── -->
+    <div class="tab-bar">
+      <button class="tab-btn" [class.active]="activeTab === 'available'" (click)="activeTab = 'available'">
+        <i class="bi bi-list-check"></i>
+        <span>Available</span>
+        <span class="tab-badge" *ngIf="availableSurveys.length">{{ availableSurveys.length }}</span>
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'history'" (click)="activeTab = 'history'">
+        <i class="bi bi-clock-history"></i>
+        <span>Completed</span>
+      </button>
+    </div>
+
+    <!-- ── Available Surveys ── -->
+    <div *ngIf="activeTab === 'available'">
+      <div class="empty-state" *ngIf="availableSurveys.length === 0">
+        <div class="empty-icon"><i class="bi bi-clipboard-check"></i></div>
+        <h3>All caught up!</h3>
+        <p>No pending surveys at the moment. Check back after your next CPD event.</p>
+      </div>
+
+      <div class="surveys-grid" *ngIf="availableSurveys.length > 0">
+        <div class="survey-card" *ngFor="let survey of availableSurveys" (click)="openSurvey(survey)">
+          <div class="card-top">
+            <span class="survey-type" [ngClass]="getTypeClass(survey.type)">{{ survey.type }}</span>
+            <span class="survey-due" *ngIf="survey.due_date">
+              <i class="bi bi-clock-fill"></i> Due {{ survey.due_date | date:'mediumDate' }}
+            </span>
+          </div>
+          <h3 class="survey-title">{{ survey.title }}</h3>
+          <p class="survey-desc">{{ survey.description }}</p>
+          <div class="survey-meta">
+            <span><i class="bi bi-stopwatch"></i> {{ survey.duration_minutes }} min</span>
+            <span><i class="bi bi-question-circle"></i> {{ survey.questions_count }} questions</span>
+          </div>
+          <button class="btn-start">Start Survey <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Survey History ── -->
+    <div *ngIf="activeTab === 'history'">
+      <div class="empty-state" *ngIf="completedSurveys.length === 0">
+        <div class="empty-icon"><i class="bi bi-clock-history"></i></div>
+        <h3>No history yet</h3>
+        <p>Completed surveys will appear here. Take your first survey above!</p>
+      </div>
+
+      <div class="history-list" *ngIf="completedSurveys.length > 0">
+        <div class="history-card" *ngFor="let survey of completedSurveys">
+          <div class="history-icon-wrap"><i class="bi bi-check-circle-fill"></i></div>
+          <div class="history-info">
+            <h4>{{ survey.title }}</h4>
+            <p class="hist-date">Completed {{ survey.submitted_at | date:'mediumDate' }}</p>
+            <span class="survey-type-badge" [ngClass]="getTypeClass(survey.type)">{{ survey.type }}</span>
+          </div>
+          <div class="hist-actions">
+            <span class="cert-badge"><i class="bi bi-award-fill"></i> Completed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ── Survey Modal ── -->
+  <div class="modal-overlay" *ngIf="selectedSurvey" (click)="closeSurvey()">
+    <div class="modal-card large" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <h2>{{ selectedSurvey.title }}</h2>
+          <span class="modal-type" [ngClass]="getTypeClass(selectedSurvey.type)">{{ selectedSurvey.type }}</span>
+        </div>
+        <button class="close-btn" (click)="closeSurvey()" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <!-- Progress indicator -->
+      <div class="progress-track">
+        <div class="progress-info">
+          <span>{{ answeredCount }} of {{ selectedSurvey.questions?.length }} answered</span>
+          <span>{{ surveyProgress }}%</span>
+        </div>
+        <div class="progress-outer">
+          <div class="progress-inner" [style.width.%]="surveyProgress"></div>
+        </div>
+      </div>
+
+      <div class="modal-body survey-questions">
+        <p class="survey-instruction">{{ selectedSurvey.description }}</p>
+
+        <div class="question-item" *ngFor="let q of selectedSurvey.questions; let i = index">
+          <div class="question-num">Q{{ i + 1 }}</div>
+          <div class="question-body">
+            <div class="question-text">{{ q.question_text }}</div>
+
+            <div class="options" [ngSwitch]="q.question_type">
+
+              <!-- Rating 1-5 -->
+              <div *ngSwitchCase="'rating'" class="rating-group">
+                <label *ngFor="let r of [1,2,3,4,5]"
+                       class="rating-option"
+                       [class.selected]="answers[i] == r">
+                  <input type="radio" [name]="'q'+i" [value]="r" [(ngModel)]="answers[i]">
+                  <span class="rating-num">{{ r }}</span>
+                  <span class="rating-star"><i class="bi bi-star-fill"></i></span>
+                </label>
+              </div>
+
+              <!-- Multiple choice -->
+              <div *ngSwitchCase="'multiple_choice'" class="choice-group">
+                <label *ngFor="let opt of q.options"
+                       class="choice-option"
+                       [class.selected]="answers[i] === opt">
+                  <input type="radio" [name]="'q'+i" [value]="opt" [(ngModel)]="answers[i]">
+                  <span class="choice-box"><i class="bi bi-check2"></i></span>
+                  <span>{{ opt }}</span>
+                </label>
+              </div>
+
+              <!-- Yes/No -->
+              <div *ngSwitchCase="'yes_no'" class="choice-group">
+                <label *ngFor="let opt of ['Yes', 'No']"
+                       class="choice-option"
+                       [class.selected]="answers[i] === opt">
+                  <input type="radio" [name]="'q'+i" [value]="opt" [(ngModel)]="answers[i]">
+                  <span class="choice-box"><i class="bi bi-check2"></i></span>
+                  <span>{{ opt }}</span>
+                </label>
+              </div>
+
+              <!-- Text area -->
+              <div *ngSwitchCase="'text'" class="text-group">
+                <textarea rows="3" [(ngModel)]="answers[i]"
+                          placeholder="Type your answer here..."
+                          class="survey-textarea"></textarea>
+              </div>
+
+              <!-- Likert scale -->
+              <div *ngSwitchCase="'likert'" class="likert-group">
+                <label *ngFor="let opt of ['Strongly Disagree','Disagree','Neutral','Agree','Strongly Agree']"
+                       class="likert-option"
+                       [class.selected]="answers[i] === opt">
+                  <input type="radio" [name]="'q'+i" [value]="opt" [(ngModel)]="answers[i]">
+                  <span class="likert-label">{{ opt }}</span>
+                </label>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeSurvey()"><i class="bi bi-x"></i> Cancel</button>
+        <button class="btn-submit" (click)="submitSurvey()" [disabled]="!isSurveyComplete || isSubmitting">
+          <i class="bi bi-arrow-repeat spin" *ngIf="isSubmitting"></i>
+          <i class="bi bi-send-fill" *ngIf="!isSubmitting"></i>
+          {{ isSubmitting ? 'Submitting…' : 'Submit Feedback' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Thank You Modal ── -->
+  <div class="modal-overlay success-overlay" *ngIf="submitted" (click)="submitted = false">
+    <div class="modal-card success-card" (click)="$event.stopPropagation()">
+      <div class="success-icon"><i class="bi bi-patch-check-fill"></i></div>
+      <h2>Thank You!</h2>
+      <p>Your feedback has been recorded successfully.</p>
+      <button class="btn-submit" (click)="submitted = false">
+        <i class="bi bi-house-fill"></i> Back to Surveys
+      </button>
+    </div>
+  </div>
+
+</div>

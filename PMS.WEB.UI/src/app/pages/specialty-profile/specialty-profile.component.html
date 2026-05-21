@@ -1,0 +1,320 @@
+<div class="specialty-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <span class="page-icon">🔬</span>
+      <div>
+        <h1 class="page-title">Specialty Profile</h1>
+        <p class="page-subtitle">Manage your medical specialty, licenses, and CPD compliance</p>
+      </div>
+    </div>
+    <button class="btn-primary btn-edit-save" (click)="toggleEditMode()">
+      <span class="btn-icon">{{ editMode ? '✓' : '✏️' }}</span>
+      {{ editMode ? 'Save Changes' : 'Edit Profile' }}
+    </button>
+  </div>
+
+  <!-- License Renewal Alerts -->
+  <div class="alert-banner warning" *ngIf="licenseDaysLeft <= 90 && licenseDaysLeft > 30 && !editMode">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div class="alert-text">
+      <strong>License expires in {{ licenseDaysLeft }} days</strong> ({{ profile.licenseExpiry }}).
+      You need <strong>{{ remainingCpdForRenewal }}</strong> more CPD units to be eligible for renewal.
+    </div>
+    <button class="btn-alert" (click)="requestRenewal()">Request Renewal</button>
+  </div>
+
+  <div class="alert-banner danger" *ngIf="licenseDaysLeft <= 30 && licenseDaysLeft > 0 && !editMode">
+    <i class="bi bi-shield-exclamation"></i>
+    <div class="alert-text">
+      <strong>URGENT: License expires in {{ licenseDaysLeft }} days!</strong> Submit renewal immediately.
+    </div>
+    <button class="btn-alert" (click)="requestRenewal()">Renew Now</button>
+  </div>
+
+  <div class="alert-banner expired" *ngIf="licenseDaysLeft <= 0 && !editMode">
+    <i class="bi bi-shield-x"></i>
+    <div class="alert-text">
+      <strong>License has expired.</strong> You cannot practice until you renew.
+    </div>
+    <button class="btn-alert" (click)="requestRenewal()">Reinstate License</button>
+  </div>
+
+  <!-- Profile Grid Row 1 -->
+  <div class="profile-grid">
+    <!-- Primary Specialty Card -->
+    <div class="card primary-specialty-card">
+      <div class="card-header">
+        <h2>🏥 Primary Specialty</h2>
+        <span class="verified-badge" *ngIf="profile.isVerified">✔ Verified</span>
+      </div>
+
+      <div *ngIf="!editMode" class="specialty-view">
+        <div class="specialty-main">
+          <div class="specialty-icon-wrap">{{ profile.specialtyIcon }}</div>
+          <div class="specialty-title">
+            <div class="specialty-name">{{ profile.specialty }}</div>
+            <div class="sub-specialty" *ngIf="profile.subSpecialty">Sub‑specialty: {{ profile.subSpecialty }}</div>
+          </div>
+          <div class="prc-badge" [class.expiring]="licenseDaysLeft <= 90">
+            <span class="prc-label">PRC License</span>
+            <span class="prc-number">{{ profile.prcLicense }}</span>
+            <span class="license-status" *ngIf="licenseDaysLeft <= 90">Expires in {{ licenseDaysLeft }} days</span>
+          </div>
+        </div>
+        <div class="specialty-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Board Certified</span>
+            <span class="meta-value">{{ profile.boardCertYear }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Board Exam</span>
+            <span class="meta-value">{{ profile.boardExam }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">License Expiry</span>
+            <span class="meta-value" [class.expiring]="licenseDaysLeft <= 90">{{ profile.licenseExpiry }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Training Institution</span>
+            <span class="meta-value">{{ profile.trainingInstitution }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="editMode" class="specialty-edit">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Primary Specialty</label>
+            <select [(ngModel)]="profile.specialty" class="form-select">
+              <option *ngFor="let spec of specialties" [value]="spec">{{ spec }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sub‑Specialty</label>
+            <input [(ngModel)]="profile.subSpecialty" class="form-input" placeholder="e.g. Endocrinology">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>PRC License No.</label>
+            <input [(ngModel)]="profile.prcLicense" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>License Expiry Date</label>
+            <input [(ngModel)]="profile.licenseExpiryRaw" type="date" class="form-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Training Institution</label>
+            <input [(ngModel)]="profile.trainingInstitution" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Board Exam (Month/Year)</label>
+            <input [(ngModel)]="profile.boardExam" class="form-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Board Certification Year</label>
+            <input [(ngModel)]="profile.boardCertYear" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Years in Practice</label>
+            <input type="number" [(ngModel)]="profile.yearsInPractice" class="form-input">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CPD & License Requirements Card -->
+    <div class="card requirements-card">
+      <div class="card-header">
+        <h2>📋 License Renewal Requirements</h2>
+        <span class="info-tooltip" title="Based on PRC CPD guidelines for physicians">ⓘ</span>
+      </div>
+      <div class="requirements-content">
+        <div class="requirement-row">
+          <span>Required CPD units (3‑year cycle)</span>
+          <strong>{{ cpdRequired }} units</strong>
+        </div>
+        <div class="requirement-row">
+          <span>Your earned CPD units</span>
+          <strong class="earned">{{ profile.cpdEarned }} units</strong>
+        </div>
+        <div class="requirement-row">
+          <span>Remaining for renewal</span>
+          <strong [class.warning]="remainingCpdForRenewal > 0" [class.success]="remainingCpdForRenewal === 0">
+            {{ remainingCpdForRenewal }} units
+          </strong>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-fill" [style.width.%]="cpdProgressPercent"></div>
+        </div>
+        <div class="other-requirements">
+          <div class="req-item" [class.completed]="profile.licenseRenewalFeePaid">
+            <span class="req-check">{{ profile.licenseRenewalFeePaid ? '✓' : '○' }}</span>
+            <span>Renewal fee paid (₱ 1,200)</span>
+            <button class="btn-icon-small" *ngIf="editMode" (click)="toggleFeePaid()">Edit</button>
+          </div>
+          <div class="req-item" [class.completed]="profile.goodStanding">
+            <span class="req-check">{{ profile.goodStanding ? '✓' : '○' }}</span>
+            <span>Certificate of Good Standing</span>
+          </div>
+        </div>
+        <button class="btn-primary full-width" (click)="requestRenewal()" [disabled]="!isEligibleForRenewal">
+          {{ isEligibleForRenewal ? 'Proceed to License Renewal' : 'Not yet eligible' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Clinical Experience + Professional Memberships -->
+  <div class="profile-grid">
+    <div class="card experience-card">
+      <div class="card-header">
+        <h2>🕒 Clinical Experience</h2>
+        <button class="btn-ghost small" *ngIf="editMode" (click)="editExperience()">Edit</button>
+      </div>
+      <div class="experience-grid">
+        <div class="exp-item">
+          <span class="exp-label">Years in Practice</span>
+          <span class="exp-value">{{ profile.yearsInPractice }}</span>
+        </div>
+        <div class="exp-item">
+          <span class="exp-label">Medical School</span>
+          <span class="exp-value">{{ profile.medicalSchool }}</span>
+        </div>
+        <div class="exp-item">
+          <span class="exp-label">Residency Program</span>
+          <span class="exp-value">{{ profile.residency }}</span>
+        </div>
+        <div class="exp-item">
+          <span class="exp-label">Hospital Affiliations</span>
+          <span class="exp-value">{{ profile.hospitalAffiliations.join(', ') }}</span>
+        </div>
+        <div class="exp-item">
+          <span class="exp-label">Languages Spoken</span>
+          <span class="exp-value">{{ profile.languages.join(', ') }}</span>
+        </div>
+        <div class="exp-item">
+          <span class="exp-label">Consultation Modes</span>
+          <span class="exp-value">{{ profile.consultationModes.join(', ') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card memberships-card">
+      <div class="card-header">
+        <h2>🤝 Professional Memberships</h2>
+        <button class="btn-ghost" *ngIf="editMode" (click)="addMembership()">+ Add</button>
+      </div>
+      <div class="membership-list">
+        <div class="membership-item" *ngFor="let m of profile.memberships; let i = index">
+          <div class="membership-icon">{{ m.icon }}</div>
+          <div class="membership-info">
+            <div class="membership-name">{{ m.name }}</div>
+            <div class="membership-role">{{ m.role }}</div>
+          </div>
+          <span class="status-badge" [class.active]="m.active" [class.inactive]="!m.active">
+            {{ m.active ? 'Active' : 'Expired' }}
+          </span>
+          <button class="icon-btn danger" *ngIf="editMode" (click)="removeMembership(i)">🗑</button>
+        </div>
+        <div class="empty-item" *ngIf="profile.memberships.length === 0">No memberships yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fellowships & Certifications -->
+  <div class="card fellowships-card">
+    <div class="card-header">
+      <h2>🏆 Fellowships & Advanced Certifications</h2>
+      <button class="btn-ghost" *ngIf="editMode" (click)="addFellowship()">+ Add</button>
+    </div>
+    <div class="fellowship-list">
+      <div class="fellowship-item" *ngFor="let f of profile.fellowships; let i = index">
+        <div class="fellowship-icon">{{ f.icon }}</div>
+        <div class="fellowship-info">
+          <div class="fellowship-name">{{ f.name }}</div>
+          <div class="fellowship-org">{{ f.organization }}</div>
+          <div class="fellowship-year">Awarded: {{ f.year }}</div>
+        </div>
+        <div class="fellowship-badges">
+          <span class="status-badge" [class.active]="f.isActive" [class.inactive]="!f.isActive">
+            {{ f.isActive ? 'Active' : 'Expired' }}
+          </span>
+        </div>
+        <button class="icon-btn danger" *ngIf="editMode" (click)="removeFellowship(i)">🗑</button>
+      </div>
+      <div class="empty-item" *ngIf="profile.fellowships.length === 0">No fellowships added yet.</div>
+    </div>
+  </div>
+
+  <!-- Clinical Interests -->
+  <div class="card interests-card">
+    <div class="card-header">
+      <h2>🎯 Clinical Interests & Expertise</h2>
+    </div>
+    <div class="interest-tags">
+      <span class="interest-tag" *ngFor="let interest of profile.clinicalInterests; let i = index">
+        {{ interest }}
+        <button *ngIf="editMode" class="remove-interest" (click)="removeInterest(i)" title="Remove">×</button>
+      </span>
+
+      <ng-container *ngIf="editMode">
+        <button *ngIf="!showInterestInput" class="interest-tag add-tag" (click)="showInterestInput = true">
+          + Add Interest
+        </button>
+        <div *ngIf="showInterestInput" class="interest-add-row">
+          <input
+            class="interest-input"
+            [(ngModel)]="newInterestInput"
+            placeholder="e.g. Diabetes Management"
+            (keyup.enter)="confirmAddInterest()"
+            (keyup.escape)="cancelAddInterest()"
+            autofocus
+          />
+          <button class="btn-ghost small" (click)="confirmAddInterest()">Add</button>
+          <button class="btn-ghost small" (click)="cancelAddInterest()">Cancel</button>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Specialty Distribution in PMS -->
+  <div class="card distribution-card">
+    <div class="card-header">
+      <h2>📊 Specialty Distribution in PMS</h2>
+      <span class="section-note">348 total members · 23 specialties</span>
+    </div>
+    <div class="distribution-chart">
+      <div class="dist-row" *ngFor="let spec of specialtyDistribution">
+        <div class="dist-label">
+          <span class="dist-icon">{{ spec.icon }}</span>
+          <span class="dist-name">{{ spec.name }}</span>
+          <span class="you-badge" *ngIf="spec.isYours">You</span>
+        </div>
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" [style.width.%]="spec.percentage" [class.yours]="spec.isYours"></div>
+        </div>
+        <span class="dist-count">{{ spec.count }} members</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LinkedIn Sync Panel -->
+  <div class="card linkedin-panel">
+    <div class="linkedin-left">
+      <span class="li-icon">in</span>
+      <div>
+        <div class="li-title">Sync Specialty to LinkedIn</div>
+        <div class="li-sub">Update your LinkedIn headline with your verified PMS credentials</div>
+      </div>
+    </div>
+    <button class="btn-linkedin" (click)="syncLinkedIn()">Sync to LinkedIn →</button>
+  </div>
+
+  <div class="toast" *ngIf="showToast" [class.show]="showToast">{{ toastMessage }}</div>
+</div>

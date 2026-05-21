@@ -1,0 +1,185 @@
+<div class="rep-page">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading your reputation…</p>
+  </div>
+
+  <!-- Error / no data -->
+  <div *ngIf="!loading && (error || !reputation)" class="error-state">
+    <p>{{ error || 'Reputation data unavailable. Make sure the database migration has been run.' }}</p>
+  </div>
+
+  <!-- Content -->
+  <ng-container *ngIf="!loading && !error && reputation">
+
+    <!-- Hero strip -->
+    <div class="hero-strip">
+      <div class="hero-left">
+        <div class="tier-badge" [style.border-color]="tierColor" [style.color]="tierColor">
+          {{ reputation.summary.tier }}
+        </div>
+        <div class="hero-points">
+          <span class="pts-number">{{ reputation.summary.total_points }}</span>
+          <span class="pts-label">points</span>
+        </div>
+        <div class="rank-chip" *ngIf="reputation.summary.rank_position">
+          Rank #{{ reputation.summary.rank_position }}
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <!-- Progress to next tier -->
+        <div class="tier-progress-wrap">
+          <div class="tier-progress-labels">
+            <span>{{ reputation.summary.tier }}</span>
+            <span>{{ nextTierLabel }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="tierProgress" [style.background]="tierColor"></div>
+          </div>
+          <div class="tier-hint" *ngIf="nextTierPoints">
+            {{ nextTierPoints }} pts to {{ nextTierLabel }}
+          </div>
+        </div>
+
+        <!-- Streak -->
+        <div class="streak-row">
+          <div class="streak-card">
+            <span class="streak-icon">🔥</span>
+            <span class="streak-val">{{ reputation.summary.event_streak }}</span>
+            <span class="streak-lbl">Current streak</span>
+          </div>
+          <div class="streak-card">
+            <span class="streak-icon">⚡</span>
+            <span class="streak-val">{{ reputation.summary.longest_streak }}</span>
+            <span class="streak-lbl">Best streak</span>
+          </div>
+          <div class="streak-card">
+            <span class="streak-icon">🏅</span>
+            <span class="streak-val">{{ reputation.badges.length }}</span>
+            <span class="streak-lbl">Badges earned</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-row">
+      <button class="tab-btn" [class.active]="activeTab==='overview'"    (click)="setTab('overview')">Overview</button>
+      <button class="tab-btn" [class.active]="activeTab==='badges'"      (click)="setTab('badges')">Badges</button>
+      <button class="tab-btn" [class.active]="activeTab==='leaderboard'" (click)="setTab('leaderboard')">Leaderboard</button>
+      <button class="tab-btn" [class.active]="activeTab==='history'"     (click)="setTab('history')">History</button>
+    </div>
+
+    <!-- ── OVERVIEW ────────────────────────────────────────── -->
+    <div *ngIf="activeTab==='overview'" class="tab-content">
+
+      <!-- Earned badges preview -->
+      <div class="section-card">
+        <h3 class="section-title">Your Badges <span class="count-chip">{{ reputation.badges.length }}</span></h3>
+        <div class="badges-grid" *ngIf="reputation.badges.length; else noBadges">
+          <div class="badge-item earned" *ngFor="let b of reputation.badges">
+            <div class="badge-icon" [style.background]="b.color + '22'" [style.border-color]="b.color">
+              {{ b.icon }}
+            </div>
+            <div class="badge-label">{{ b.label }}</div>
+            <div class="badge-date">{{ b.earned_at | date:'mediumDate' }}</div>
+          </div>
+        </div>
+        <ng-template #noBadges>
+          <p class="empty-msg">Keep participating to earn your first badge!</p>
+        </ng-template>
+      </div>
+
+      <!-- Recent activity -->
+      <div class="section-card">
+        <h3 class="section-title">Recent Activity</h3>
+        <div class="ledger-list" *ngIf="reputation.ledger.length; else noLedger">
+          <div class="ledger-row" *ngFor="let e of reputation.ledger | slice:0:8">
+            <div class="ledger-action">{{ actionLabel(e.action) }}</div>
+            <div class="ledger-note" *ngIf="e.note">{{ e.note }}</div>
+            <div class="ledger-meta">{{ e.created_at | date:'mediumDate' }}</div>
+            <div class="ledger-pts">+{{ e.points }} pts</div>
+          </div>
+        </div>
+        <ng-template #noLedger>
+          <p class="empty-msg">No activity yet. Attend an event to get started!</p>
+        </ng-template>
+      </div>
+
+    </div>
+
+    <!-- ── BADGES ──────────────────────────────────────────── -->
+    <div *ngIf="activeTab==='badges'" class="tab-content">
+      <div *ngFor="let cat of CATEGORIES" class="section-card">
+        <h3 class="section-title">{{ CATEGORY_LABELS[cat] }}</h3>
+        <div class="badges-grid">
+          <div
+            class="badge-item"
+            *ngFor="let b of badgesByCategory(cat)"
+            [class.earned]="earnedSlugs.has(b.slug)"
+            [class.locked]="!earnedSlugs.has(b.slug)"
+          >
+            <div
+              class="badge-icon"
+              [style.background]="earnedSlugs.has(b.slug) ? b.color + '22' : 'rgba(255,255,255,.04)'"
+              [style.border-color]="earnedSlugs.has(b.slug) ? b.color : 'rgba(255,255,255,.1)'"
+            >
+              <span [style.filter]="earnedSlugs.has(b.slug) ? 'none' : 'grayscale(1) opacity(.35)'">{{ b.icon }}</span>
+            </div>
+            <div class="badge-label" [style.color]="earnedSlugs.has(b.slug) ? b.color : '#6b7280'">{{ b.label }}</div>
+            <div class="badge-desc">{{ b.description }}</div>
+            <div class="badge-date earned-tag" *ngIf="earnedSlugs.has(b.slug)">Earned</div>
+            <div class="badge-date locked-tag" *ngIf="!earnedSlugs.has(b.slug)">Locked</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LEADERBOARD ─────────────────────────────────────── -->
+    <div *ngIf="activeTab==='leaderboard'" class="tab-content">
+      <div class="section-card">
+        <h3 class="section-title">Top Members</h3>
+        <div class="leaderboard-list">
+          <div class="lb-row" *ngFor="let m of leaderboard; let i = index" [class.top3]="i < 3">
+            <div class="lb-rank">{{ rankLabel(i) }}</div>
+            <div class="lb-avatar">
+              <img *ngIf="m.avatar_url" [src]="m.avatar_url" [alt]="m.full_name">
+              <div *ngIf="!m.avatar_url" class="avatar-init">{{ m.full_name.charAt(0) }}</div>
+            </div>
+            <div class="lb-info">
+              <div class="lb-name">{{ m.full_name }}</div>
+              <div class="lb-tier" [style.color]="TIER_COLORS[m.tier]">{{ m.tier }}</div>
+            </div>
+            <div class="lb-right">
+              <div class="lb-pts">{{ m.total_points }} pts</div>
+              <div class="lb-streak" *ngIf="m.event_streak > 0">🔥 {{ m.event_streak }}</div>
+            </div>
+          </div>
+          <div *ngIf="!leaderboard.length" class="empty-msg">No ranking data yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HISTORY ─────────────────────────────────────────── -->
+    <div *ngIf="activeTab==='history'" class="tab-content">
+      <div class="section-card">
+        <h3 class="section-title">Points History</h3>
+        <div class="ledger-list full" *ngIf="reputation.ledger.length; else noHistoryMsg">
+          <div class="ledger-row" *ngFor="let e of reputation.ledger">
+            <div class="ledger-action">{{ actionLabel(e.action) }}</div>
+            <div class="ledger-note" *ngIf="e.note">{{ e.note }}</div>
+            <div class="ledger-meta">{{ e.created_at | date:'medium' }}</div>
+            <div class="ledger-pts">+{{ e.points }} pts</div>
+          </div>
+        </div>
+        <ng-template #noHistoryMsg>
+          <p class="empty-msg">No points history yet.</p>
+        </ng-template>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

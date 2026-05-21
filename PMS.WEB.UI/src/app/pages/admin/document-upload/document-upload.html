@@ -1,0 +1,165 @@
+<div class="docupload-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <span class="header-icon"><i class="bi bi-paperclip"></i></span>
+      <div>
+        <h1 class="page-title">Document Upload</h1>
+        <p class="page-subtitle">Upload diplomas, PRC ID, PTR, certificates — verified within 2 business days</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two-column layout -->
+  <div class="upload-layout">
+
+    <!-- LEFT: Upload Panel -->
+    <div class="upload-panel">
+
+      <!-- Upload Card -->
+      <div class="card upload-card"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave()"
+           (drop)="onDrop($event)"
+           [class.drag-over]="isDragging">
+
+        <div class="drop-zone" [class.drag-over]="isDragging">
+          <div class="dz-icon"><i class="bi bi-cloud-upload"></i></div>
+          <div class="dz-title">Take a photo or choose a file</div>
+          <div class="dz-sub">Drag & drop or use the buttons below</div>
+          <div class="dz-formats">JPG · PNG · PDF · Max 10MB per file</div>
+          <div class="dz-btns">
+            <button class="btn btn-primary" (click)="openCamera()" [disabled]="uploading">
+              <i class="bi bi-camera"></i> Camera
+            </button>
+            <button class="btn btn-secondary" (click)="chooseFile()" [disabled]="uploading">
+              <i class="bi bi-folder2-open"></i> Browse Files
+            </button>
+          </div>
+          <input type="file" #fileInput hidden accept="image/*,application/pdf"
+                 (change)="onFileSelected($event)">
+        </div>
+
+        <!-- Pending file: doc type selector -->
+        <div class="doc-type-section" *ngIf="pendingFile">
+          <div class="pending-file-info">
+            <i class="bi bi-file-earmark"></i>
+            <span>{{ pendingFile.name }}</span>
+            <span class="file-size">({{ formatFileSize(pendingFile.size) }})</span>
+          </div>
+          <span class="dts-title">Select Document Type</span>
+          <div class="doc-type-grid">
+            <button *ngFor="let t of docTypes"
+                    class="doc-type-btn"
+                    [class.selected]="selectedDocType === t.key"
+                    (click)="selectedDocType = t.key">
+              <span class="dt-icon">{{ t.icon }}</span>
+              <span class="dt-label">{{ t.label }}</span>
+            </button>
+          </div>
+          <div class="dts-actions">
+            <button class="btn btn-accent"
+                    [disabled]="!selectedDocType || uploading"
+                    (click)="submitDocument()">
+              <span *ngIf="!uploading"><i class="bi bi-check-lg"></i> Submit for Verification</span>
+              <span *ngIf="uploading"><i class="bi bi-hourglass-split"></i> Uploading…</span>
+            </button>
+            <button class="btn btn-text" (click)="cancelUpload()" [disabled]="uploading">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Process Card -->
+      <div class="card process-card">
+        <h3 class="card-title"><i class="bi bi-info-circle"></i> Upload Process</h3>
+        <div class="process-steps">
+          <div class="step" *ngFor="let step of uploadSteps">
+            <div class="step-num">{{ step.num }}</div>
+            <div class="step-info">
+              <div class="step-title">{{ step.title }}</div>
+              <div class="step-sub">{{ step.sub }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Document List -->
+    <div class="docs-panel">
+      <div class="card docs-list-card">
+        <div class="dp-header">
+          <h2 class="card-title">My Documents</h2>
+          <!-- <span class="dp-owner">{{ userName }}</span> -->
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-state" *ngIf="loading">
+          <i class="bi bi-arrow-repeat spin"></i> Loading documents…
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" *ngIf="!loading && documents.length === 0">
+          <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+          <div class="empty-text">No documents yet. Upload your first credential.</div>
+        </div>
+
+        <!-- Document list (no grouping — backend has no status field yet) -->
+        <div class="doc-item" *ngFor="let doc of documents">
+          <div class="doc-item-icon">{{ getDocIcon(doc.file_type) }}</div>
+          <div class="doc-item-info">
+            <div class="doc-item-name">{{ doc.file_name }}</div>
+            <div class="doc-item-meta">
+              {{ doc.uploaded_at | date:'MMM d, yyyy' }} ·
+              {{ doc.file_type.includes('pdf') ? 'PDF' : 'Image' }}
+            </div>
+          </div>
+          <div class="doc-item-right">
+            <span class="status-badge pending">
+              <span class="status-dot"></span> Pending
+            </span>
+            <div class="doc-actions">
+              <a class="icon-btn" title="View" [href]="getFileUrl(doc.file_path)" target="_blank">
+                <i class="bi bi-eye"></i>
+              </a>
+              <button class="icon-btn danger" title="Delete"
+                      (click)="deleteDocument(doc)"
+                      [disabled]="deletingId === doc.id">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-text add-doc-btn" (click)="chooseFile()" *ngIf="!loading">
+          <i class="bi bi-plus-circle"></i> Add another document
+        </button>
+      </div>
+
+      <!-- Stats Summary -->
+      <div class="card stats-card">
+        <div class="stat-item">
+          <span class="stat-number">{{ documents.length }}</span>
+          <span class="stat-label">Total Uploaded</span>
+        </div>
+        <div class="stat-item pending">
+          <span class="stat-number">{{ documents.length }}</span>
+          <span class="stat-label">Pending Review</span>
+        </div>
+        <div class="stat-item verified">
+          <span class="stat-number">0</span>
+          <span class="stat-label">Verified</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" *ngIf="toastMessage" [class]="toastType">
+    <i class="bi" [class.bi-check-circle]="toastType === 'success'"
+                  [class.bi-x-circle]="toastType === 'error'"></i>
+    {{ toastMessage }}
+  </div>
+</div>

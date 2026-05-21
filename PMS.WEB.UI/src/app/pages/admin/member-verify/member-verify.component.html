@@ -1,0 +1,212 @@
+<div class="mv-container">
+
+  <!-- Header -->
+  <div class="mv-header">
+    <div class="mvh-left">
+      <div class="mvh-icon"><i class="bi bi-shield-check-fill"></i></div>
+      <div>
+        <h1>Membership Verifier</h1>
+        <p>Scan a member's QR badge to verify their PMS membership & CPD compliance</p>
+      </div>
+    </div>
+    <div class="mvh-right">
+      <span class="scan-count-chip" *ngIf="scanHistory.length">
+        <i class="bi bi-check2-circle"></i> {{ scanHistory.length }} verified this session
+      </span>
+    </div>
+  </div>
+
+  <div class="mv-body">
+
+    <!-- LEFT: Scanner Panel -->
+    <div class="scanner-panel">
+      <div class="sp-card">
+
+        <div class="sp-title">
+          <i class="bi bi-qr-code-scan"></i>
+          <span>Live QR Scanner</span>
+          <div class="sp-pulse" [class.active]="scannerActive"></div>
+        </div>
+
+        <!-- Verifying indicator -->
+        <div class="verifying-bar" *ngIf="isVerifying">
+          <i class="bi bi-arrow-repeat spin"></i> Verifying membership…
+        </div>
+
+        <!-- Camera viewport -->
+        <div class="scanner-viewport">
+          <div class="sv-corner sv-tl"></div><div class="sv-corner sv-tr"></div>
+          <div class="sv-corner sv-bl"></div><div class="sv-corner sv-br"></div>
+          <div class="sv-scanline" [class.scanning]="scannerActive"></div>
+          <div id="mv-qr-reader" class="mv-reader-host"></div>
+        </div>
+
+        <!-- Status -->
+        <div class="scanner-status">
+          <div class="ss-dot" [class.dot-live]="scannerActive" [class.dot-off]="!scannerActive"></div>
+          <span>{{ scannerStatus }}</span>
+        </div>
+
+        <!-- Controls -->
+        <div class="scanner-controls">
+          <button class="sc-btn sc-start" (click)="startScanner()" *ngIf="!scannerActive">
+            <i class="bi bi-camera-fill"></i> Start Scanner
+          </button>
+          <button class="sc-btn sc-stop" (click)="stopScanner()" *ngIf="scannerActive">
+            <i class="bi bi-stop-fill"></i> Stop
+          </button>
+          <button class="sc-btn sc-clear" (click)="clearResult()" *ngIf="verifiedMember || verifyError">
+            <i class="bi bi-arrow-counterclockwise"></i> Clear
+          </button>
+        </div>
+
+        <p class="sp-hint">
+          <i class="bi bi-info-circle"></i>
+          Ask the member to open their <strong>Membership Card</strong> page and show their QR code.
+        </p>
+      </div>
+
+      <!-- Session History -->
+      <div class="scan-history" *ngIf="scanHistory.length">
+        <div class="sh-title">
+          <span><i class="bi bi-clock-history"></i> Recent Scans</span>
+          <a class="sh-view-all" routerLink="/admin/member-verify/scan-history">
+            View All <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="sh-item" *ngFor="let h of scanHistory">
+          <div class="shi-dot" [class.dot-active]="h.status === 'active'" [class.dot-exp]="h.status !== 'active'"></div>
+          <div class="shi-info">
+            <strong>{{ h.name }}</strong>
+            <small>{{ h.time | date:'h:mm:ss a' }}</small>
+          </div>
+          <span class="shi-badge" [class.badge-active]="h.status === 'active'">{{ h.status }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Verification Result -->
+    <div class="result-panel">
+
+      <!-- Error State -->
+      <div class="result-error" *ngIf="verifyError && !verifiedMember">
+        <div class="re-icon"><i class="bi bi-shield-x-fill"></i></div>
+        <h3>Verification Failed</h3>
+        <p>{{ verifyError }}</p>
+        <button class="btn-retry" (click)="clearResult()">
+          <i class="bi bi-arrow-counterclockwise"></i> Try Again
+        </button>
+      </div>
+
+      <!-- Success State -->
+      <div class="result-card" *ngIf="verifiedMember">
+
+        <!-- Verified Badge -->
+        <div class="verified-badge" [class.signed]="isSigned" [class.legacy]="!isSigned">
+          <i class="bi" [ngClass]="isSigned ? 'bi-patch-check-fill' : 'bi-check-circle'"></i>
+          {{ isSigned ? 'Cryptographically Verified ✓' : 'Legacy QR — Identity Confirmed' }}
+        </div>
+
+        <!-- Member Info -->
+        <div class="member-card">
+          <div class="mc-photo">
+            <img *ngIf="resolvedPhotoUrl && !photoError"
+                 [src]="resolvedPhotoUrl"
+                 [alt]="verifiedMember.full_name"
+                 (error)="onPhotoError()">
+            <div class="mc-photo-placeholder" *ngIf="!resolvedPhotoUrl || photoError">
+              <i class="bi bi-person-fill"></i>
+            </div>
+            <div class="mc-active-dot" [class.dot-active]="verifiedMember.is_active"></div>
+          </div>
+          <div class="mc-info">
+            <h2>{{ verifiedMember.full_name }}</h2>
+            <p class="mc-specialty">{{ verifiedMember.specialty || 'General Practitioner' }}</p>
+            <span class="mc-type">{{ verifiedMember.membership_type || 'Regular Member' }}</span>
+          </div>
+          <div class="mc-status">
+            <span class="status-pill" [ngClass]="getStatusClass(verifiedMember.membership_status)">
+              <i class="bi bi-circle-fill"></i>
+              {{ verifiedMember.membership_status | titlecase }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Detail Grid -->
+        <div class="detail-grid">
+          <div class="dg-item">
+            <i class="bi bi-envelope-fill"></i>
+            <div>
+              <span class="dg-label">Email</span>
+              <span class="dg-value">{{ verifiedMember.email }}</span>
+            </div>
+          </div>
+          <div class="dg-item">
+            <i class="bi bi-card-text"></i>
+            <div>
+              <span class="dg-label">PRC License No.</span>
+              <span class="dg-value prc">{{ verifiedMember.prc_number || 'Not on file' }}</span>
+            </div>
+          </div>
+          <div class="dg-item">
+            <i class="bi bi-geo-alt-fill"></i>
+            <div>
+              <span class="dg-label">Chapter</span>
+              <span class="dg-value">{{ verifiedMember.chapter || 'Pampanga' }}</span>
+            </div>
+          </div>
+          <div class="dg-item">
+            <i class="bi bi-calendar-check-fill"></i>
+            <div>
+              <span class="dg-label">Member Since</span>
+              <span class="dg-value">{{ verifiedMember.membership_since | date:'MMMM y' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CPD Compliance -->
+        <div class="cpd-section" *ngIf="cpdInfo">
+          <div class="cpd-title"><i class="bi bi-mortarboard-fill"></i> CPD Compliance (PRC 3-Year Cycle)</div>
+          <div class="cpd-bar-wrap">
+            <div class="cpd-bar-outer">
+              <div class="cpd-bar-fill" [ngClass]="getComplianceClass(cpdInfo.compliance)"
+                   [style.width.%]="cpdInfo.compliance"></div>
+            </div>
+            <span class="cpd-pct" [ngClass]="getComplianceClass(cpdInfo.compliance)">{{ cpdInfo.compliance }}%</span>
+          </div>
+          <div class="cpd-stats">
+            <div class="cs-item">
+              <span class="cs-val">{{ cpdInfo.earned }}</span>
+              <span class="cs-lbl">Units Earned</span>
+            </div>
+            <div class="cs-div"></div>
+            <div class="cs-item">
+              <span class="cs-val">{{ cpdInfo.required }}</span>
+              <span class="cs-lbl">Required</span>
+            </div>
+            <div class="cs-div"></div>
+            <div class="cs-item" [class.cs-warn]="getRemainingCpd() > 0">
+              <span class="cs-val">{{ getRemainingCpd() }}</span>
+              <span class="cs-lbl">Remaining</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Empty State -->
+      <div class="result-empty" *ngIf="!verifiedMember && !verifyError && !isVerifying">
+        <div class="re-illustration">
+          <i class="bi bi-qr-code"></i>
+        </div>
+        <h3>Awaiting Scan</h3>
+        <p>Start the scanner and point the camera at a member's QR code on their Membership Card page.</p>
+        <div class="re-tips">
+          <div class="rt-item"><i class="bi bi-check-circle-fill"></i> Works with the member's app QR</div>
+          <div class="rt-item"><i class="bi bi-check-circle-fill"></i> Instantly shows CPD compliance</div>
+          <div class="rt-item"><i class="bi bi-check-circle-fill"></i> Validates PRC information</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

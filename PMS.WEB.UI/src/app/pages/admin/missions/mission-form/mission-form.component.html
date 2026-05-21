@@ -1,0 +1,207 @@
+<div class="form-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <button class="back-btn" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <span class="breadcrumb-trail">
+        <a routerLink="/admin/missions" class="crumb-link">Missions</a>
+        <i class="bi bi-chevron-right crumb-sep"></i>
+        <span class="crumb-current">{{ isEdit ? 'Edit Mission' : 'New Mission' }}</span>
+      </span>
+    </div>
+    <div class="page-title-row">
+      <div class="page-icon-wrap">
+        <i class="bi bi-heart-pulse-fill"></i>
+      </div>
+      <div>
+        <h1>{{ isEdit ? 'Edit Mission' : 'Create New Mission' }}</h1>
+        <p>{{ isEdit ? 'Update mission details below' : 'Fill in the details to schedule a new mission or community activity' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <div class="spinner-ring"></div>
+    <p>Loading mission…</p>
+  </div>
+
+  <!-- Form Layout -->
+  <div class="form-layout" *ngIf="!isLoading">
+
+    <!-- LEFT: Main -->
+    <div class="form-main">
+
+      <!-- Basic Info -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-info-circle"></i>
+          <h3>Mission Details</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Title <span class="req">*</span></label>
+          <input type="text" class="form-input" [(ngModel)]="form.title"
+                 placeholder="e.g. Community Medical Mission – Barangay Sta. Cruz"
+                 maxlength="150" />
+          <span class="char-hint">{{ (form.title || '').length }}/150</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Short Description</label>
+          <textarea class="form-textarea" [(ngModel)]="form.description" rows="2"
+                    placeholder="Brief summary shown in the mission list…"
+                    maxlength="300"></textarea>
+          <span class="char-hint">{{ (form.description || '').length }}/300</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Full Description
+            <span class="label-hint">Detailed info shown when members open the mission</span>
+          </label>
+          <textarea class="form-textarea content-area" [(ngModel)]="form.full_description" rows="8"
+                    placeholder="Complete mission details, schedule, what to bring, etc.…"></textarea>
+        </div>
+      </div>
+
+      <!-- Services -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-clipboard-heart"></i>
+          <h3>Services Offered</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Services</label>
+          <input type="text" class="form-input" [(ngModel)]="servicesString"
+                 placeholder="e.g. General Check-up, Dental, Optical — comma separated" />
+          <p class="form-hint">Separate multiple services with commas.</p>
+        </div>
+
+        <div class="tag-presets">
+          <span class="preset-label">Quick add:</span>
+          <button *ngFor="let s of presetServices"
+                  class="preset-tag" type="button"
+                  (click)="addPresetService(s)">{{ s }}</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Settings Sidebar -->
+    <div class="form-sidebar">
+
+      <!-- Mission Settings -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-gear-fill"></i>
+          <h3>Mission Settings</h3>
+        </div>
+
+        <!-- Type -->
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <div class="type-grid">
+            <button *ngFor="let t of missionTypes"
+                    class="type-btn"
+                    [class.active]="form.type === t.value"
+                    (click)="form.type = $any(t.value)"
+                    type="button">
+              <i class="bi" [class]="t.icon"></i>
+              <span>{{ t.label }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <div class="status-grid">
+            <button *ngFor="let s of statusOptions"
+                    class="status-btn"
+                    [class.active]="form.status === s.value"
+                    [style.--status-color]="s.color"
+                    (click)="form.status = $any(s.value)"
+                    type="button">
+              {{ s.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mission Date <span class="req">*</span></label>
+          <input type="date" class="form-input" [(ngModel)]="form.mission_date" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Location <span class="req">*</span></label>
+          <input type="text" class="form-input" [(ngModel)]="form.location"
+                 placeholder="Barangay, Municipality, Province" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Organizer</label>
+          <input type="text" class="form-input" [(ngModel)]="form.organizer"
+                 placeholder="Organizing team or person" />
+        </div>
+
+        <div class="form-group" style="padding-bottom: 20px;">
+          <label class="form-label">Volunteer Target</label>
+          <input type="number" class="form-input" [(ngModel)]="form.volunteers_target"
+                 min="1" placeholder="10" />
+          <p class="form-hint">How many volunteers are needed for this mission.</p>
+        </div>
+      </div>
+
+      <!-- Live Preview -->
+      <div class="form-card preview-card" *ngIf="form.title">
+        <div class="card-section-header">
+          <i class="bi bi-eye"></i>
+          <h3>Preview</h3>
+        </div>
+        <div class="preview-mission">
+          <div class="preview-type-badge" [class]="'type-' + form.type">
+            {{ form.type === 'medical_mission' ? 'Medical Mission' :
+               form.type === 'community_service' ? 'Community Service' : 'Awareness Drive' }}
+          </div>
+          <h4 class="preview-title">{{ form.title }}</h4>
+          <p class="preview-desc">{{ form.description || '(description preview)' }}</p>
+          <div class="preview-meta">
+            <span><i class="bi bi-calendar3"></i> {{ form.mission_date | date:'MMM d, y' }}</span>
+            <span><i class="bi bi-geo-alt"></i> {{ form.location || 'Location TBD' }}</span>
+            <span><i class="bi bi-people"></i> {{ form.volunteers_target }} volunteers needed</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="action-bar" *ngIf="!isLoading">
+    <div class="action-bar-left">
+      <div class="validity-status" *ngIf="!isValid">
+        <i class="bi bi-info-circle"></i>
+        Title, date and location are required.
+      </div>
+    </div>
+    <div class="action-bar-right">
+      <button class="btn-cancel" (click)="cancel()" [disabled]="isSaving">
+        <i class="bi bi-x"></i> Cancel
+      </button>
+      <button class="btn-save" (click)="save()" [disabled]="!isValid || isSaving">
+        <span *ngIf="!isSaving">
+          <i class="bi bi-check-lg"></i>
+          {{ isEdit ? 'Update Mission' : 'Create Mission' }}
+        </span>
+        <span *ngIf="isSaving" class="saving-spinner">
+          <i class="bi bi-arrow-repeat spin"></i> Saving…
+        </span>
+      </button>
+    </div>
+  </div>
+
+</div>

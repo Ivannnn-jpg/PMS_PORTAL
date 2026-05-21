@@ -1,0 +1,219 @@
+<div class="survey-admin-page">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="page-icon-wrap"><i class="bi bi-clipboard-data-fill"></i></div>
+      <div>
+        <h1 class="page-title">Survey Management</h1>
+        <p class="page-subtitle">Create, monitor, and manage member surveys</p>
+      </div>
+    </div>
+    <button class="btn-primary" (click)="openCreate()">
+      <i class="bi bi-plus-lg"></i> New Survey
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-row" *ngIf="isLoading">
+    <i class="bi bi-arrow-repeat spin"></i> Loading surveys…
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+    <!-- ── Stats Row ── -->
+    <div class="stats-row">
+      <div class="stat-pill">
+        <div class="sp-icon blue"><i class="bi bi-clipboard-data"></i></div>
+        <div class="sp-body">
+          <span class="sp-val">{{ surveys.length }}</span>
+          <span class="sp-lbl">Total Surveys</span>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="sp-icon green"><i class="bi bi-broadcast-pin"></i></div>
+        <div class="sp-body">
+          <span class="sp-val">{{ activeCount }}</span>
+          <span class="sp-lbl">Active</span>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="sp-icon orange"><i class="bi bi-person-fill-check"></i></div>
+        <div class="sp-body">
+          <span class="sp-val">{{ totalResponses }}</span>
+          <span class="sp-lbl">Total Responses</span>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="sp-icon purple"><i class="bi bi-lock-fill"></i></div>
+        <div class="sp-body">
+          <span class="sp-val">{{ closedCount }}</span>
+          <span class="sp-lbl">Closed</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Filter + Search Bar ── -->
+    <div class="filter-bar">
+      <div class="tab-group">
+        <button class="tab-btn" [class.active]="activeTab === 'all'"    (click)="activeTab = 'all'">All</button>
+        <button class="tab-btn" [class.active]="activeTab === 'active'" (click)="activeTab = 'active'">Active</button>
+        <button class="tab-btn" [class.active]="activeTab === 'draft'"  (click)="activeTab = 'draft'">Draft</button>
+        <button class="tab-btn" [class.active]="activeTab === 'closed'" (click)="activeTab = 'closed'">Closed</button>
+      </div>
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search surveys…" [(ngModel)]="searchQuery">
+      </div>
+    </div>
+
+    <!-- ── Survey Table ── -->
+    <div class="table-card">
+      <div class="empty-state" *ngIf="filtered.length === 0">
+        <div class="empty-icon"><i class="bi bi-clipboard-x"></i></div>
+        <h3>No surveys found</h3>
+        <p>Try adjusting your filters or create a new survey.</p>
+      </div>
+
+      <table class="data-table" *ngIf="filtered.length > 0">
+        <thead>
+          <tr>
+            <th>Survey</th>
+            <th>Type</th>
+            <th>Due Date</th>
+            <th>Questions</th>
+            <th>Responses</th>
+            <th>Status</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let survey of filtered">
+            <td class="td-title">
+              <div class="title-main">{{ survey.title }}</div>
+              <div class="title-sub">Created {{ survey.created_at | date:'mediumDate' }}</div>
+            </td>
+            <td>
+              <span class="type-badge" [ngClass]="getTypeClass(survey.type)">{{ survey.type }}</span>
+            </td>
+            <td class="td-date">
+              <i class="bi bi-calendar3"></i>
+              {{ survey.due_date ? (survey.due_date | date:'mediumDate') : '—' }}
+            </td>
+            <td class="text-center">{{ survey.questions_count ?? 0 }}</td>
+            <td class="text-center">
+              <span class="resp-count" [class.has-resp]="(survey.responses ?? 0) > 0">{{ survey.responses ?? 0 }}</span>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="survey.status">{{ survey.status | titlecase }}</span>
+            </td>
+            <td class="td-actions">
+              <button class="action-btn view" title="View Results"
+                      [routerLink]="['/admin/surveys', survey.id]">
+                <i class="bi bi-bar-chart-fill"></i>
+              </button>
+              <button class="action-btn activate" title="Set Active"
+                      *ngIf="survey.status !== 'active'"
+                      (click)="setStatus(survey, 'active')">
+                <i class="bi bi-broadcast-pin"></i>
+              </button>
+              <button class="action-btn close-s" title="Close Survey"
+                      *ngIf="survey.status === 'active'"
+                      (click)="setStatus(survey, 'closed')">
+                <i class="bi bi-lock"></i>
+              </button>
+              <button class="action-btn delete" title="Delete" (click)="deleteSurvey(survey)">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+  <!-- ── View/Details Modal ── -->
+  <div class="modal-overlay" *ngIf="showViewModal && selectedSurvey" (click)="closeViewModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2><i class="bi bi-eye"></i> Survey Details</h2>
+        <button class="close-btn" (click)="closeViewModal()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-header">
+          <span class="type-badge" [ngClass]="getTypeClass(selectedSurvey.type)">{{ selectedSurvey.type }}</span>
+          <span class="status-badge" [ngClass]="selectedSurvey.status">{{ selectedSurvey.status | titlecase }}</span>
+        </div>
+
+        <h3 class="detail-title">{{ selectedSurvey.title }}</h3>
+        <p class="detail-desc">{{ selectedSurvey.description }}</p>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="di-label">Due Date</span>
+            <span class="di-value">
+              <i class="bi bi-calendar3"></i>
+              {{ selectedSurvey.due_date ? (selectedSurvey.due_date | date:'mediumDate') : '—' }}
+            </span>
+          </div>
+          <div class="detail-item">
+            <span class="di-label">Duration</span>
+            <span class="di-value"><i class="bi bi-stopwatch"></i> {{ selectedSurvey.duration_minutes }} min</span>
+          </div>
+          <div class="detail-item">
+            <span class="di-label">Questions</span>
+            <span class="di-value"><i class="bi bi-question-circle"></i> {{ selectedSurvey.questions_count ?? selectedSurvey.questions?.length ?? 0 }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="di-label">Responses</span>
+            <span class="di-value"><i class="bi bi-people-fill"></i> {{ selectedSurvey.responses ?? 0 }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="di-label">Created</span>
+            <span class="di-value"><i class="bi bi-calendar-plus"></i> {{ selectedSurvey.created_at | date:'mediumDate' }}</span>
+          </div>
+        </div>
+
+        <!-- Questions list -->
+        <div class="analytics-section" *ngIf="selectedSurvey.questions && selectedSurvey.questions.length > 0">
+          <h4 class="analytics-title"><i class="bi bi-list-task"></i> Questions ({{ selectedSurvey.questions.length }})</h4>
+          <div class="analytics-question" *ngFor="let q of selectedSurvey.questions; let qi = index">
+            <div class="aq-header">
+              <span class="aq-num">Q{{ qi + 1 }}</span>
+              <span class="aq-text">{{ q.question_text || '(No question text)' }}</span>
+              <span class="aq-type-tag">{{ q.question_type }}</span>
+            </div>
+            <div *ngIf="q.options && q.options.length" class="aq-options-preview">
+              <span *ngFor="let opt of q.options" class="aq-opt-chip">{{ opt }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="!selectedSurvey.questions || selectedSurvey.questions.length === 0" class="no-questions-note">
+          <i class="bi bi-info-circle"></i> No questions defined for this survey.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeViewModal()">Close</button>
+        <button class="btn-results" [routerLink]="['/admin/surveys', selectedSurvey.id]"
+                (click)="closeViewModal()">
+          <i class="bi bi-bar-chart-fill"></i> View Results
+        </button>
+        <button class="btn-danger" (click)="deleteSurvey(selectedSurvey)">
+          <i class="bi bi-trash3"></i> Delete
+        </button>
+        <button class="btn-activate" *ngIf="selectedSurvey.status !== 'active'"
+                (click)="setStatus(selectedSurvey, 'active')">
+          <i class="bi bi-broadcast-pin"></i> Activate
+        </button>
+        <button class="btn-close-s" *ngIf="selectedSurvey.status === 'active'"
+                (click)="setStatus(selectedSurvey, 'closed')">
+          <i class="bi bi-lock"></i> Close Survey
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,157 @@
+<div class="missions-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <span class="page-icon">🏥</span>
+      <div>
+        <h1 class="page-title">Medical Missions</h1>
+        <p class="page-subtitle">PMS Outreach Program — Providing free medical services to underserved communities across Pampanga</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" *ngIf="isAdmin" (click)="showCreateMission = true">
+        <i class="bi bi-plus-lg me-1"></i> Create Mission
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero Banner (Green) -->
+  <div class="hero-banner">
+    <div class="hero-text">
+      <div class="hero-label">PMS Outreach Program</div>
+      <div class="hero-title">Medical Mission Services</div>
+      <div class="hero-sub">Bringing healthcare to every barangay, one mission at a time</div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hs-num">{{ totalMissions }}</span>
+        <span class="hs-label">Missions Done</span>
+      </div>
+      <div class="hero-stat patients">
+        <span class="hs-num">{{ totalPatients | number }}</span>
+        <span class="hs-label">Patients Served</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs">
+    <button *ngFor="let t of tabs"
+            class="tab-btn"
+            [class.active]="activeTab === t"
+            (click)="activeTab = t">
+      {{ t }}
+    </button>
+  </div>
+
+  <!-- Missions Grid -->
+  <div class="missions-grid">
+    <div class="mission-card" *ngFor="let m of filteredMissions">
+      <div class="card-top">
+        <span class="type-badge" [ngClass]="getTypeClass(m.type)">{{ getTypeLabel(m.type) }}</span>
+        <span class="status-badge" [ngClass]="getStatusClass(m.status)">{{ m.status }}</span>
+        <span class="enrolled-indicator" *ngIf="m.is_enrolled && m.status !== 'completed'">✅ Enrolled</span>
+      </div>
+
+      <h3 class="mission-title">{{ m.title }}</h3>
+      <p class="mission-desc">{{ m.description }}</p>
+
+      <div class="mission-meta">
+        <div class="meta-item"><i class="bi bi-calendar3"></i> {{ m.mission_date | date:'mediumDate' }}</div>
+        <div class="meta-item"><i class="bi bi-geo-alt"></i> {{ m.location }}</div>
+        <div class="meta-item"><i class="bi bi-people"></i> {{ m.enrolled_count }} volunteers</div>
+        <div class="meta-item" *ngIf="m.patients_served > 0">
+          <i class="bi bi-heart"></i>
+          <span class="patients-count">{{ m.patients_served | number }} patients served</span>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-enroll"
+                [class.enrolled]="m.is_enrolled"
+                [disabled]="m.status === 'completed'"
+                (click)="toggleEnroll(m)">
+          <i class="bi" [class.bi-check-lg]="m.is_enrolled" [class.bi-calendar-plus]="!m.is_enrolled"></i>
+          {{ m.is_enrolled ? ' Withdraw' : (m.status === 'completed' ? ' Completed' : ' Enroll Now') }}
+        </button>
+        <button class="btn-outline" (click)="viewMission(m)"><i class="bi bi-eye"></i> Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission Detail Modal -->
+  <div class="modal-overlay" *ngIf="selectedMission" (click)="selectedMission = null">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="type-badge" [ngClass]="getTypeClass(selectedMission.type)">{{ getTypeLabel(selectedMission.type) }}</span>
+          <h2>{{ selectedMission.title }}</h2>
+        </div>
+        <button class="close-btn" (click)="selectedMission = null"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-details">
+        <div class="detail-item"><span class="detail-label">Date</span><span>{{ selectedMission.mission_date | date:'mediumDate' }}</span></div>
+        <div class="detail-item"><span class="detail-label">Location</span><span>{{ selectedMission.location }}</span></div>
+        <div class="detail-item"><span class="detail-label">Volunteers</span><span>{{ selectedMission.enrolled_count }}</span></div>
+        <div class="detail-item"><span class="detail-label">Patients Served</span><span>{{ selectedMission.patients_served | number }}</span></div>
+        <div class="detail-item"><span class="detail-label">Organizer</span><span>{{ selectedMission.organizer }}</span></div>
+        <div class="detail-item"><span class="detail-label">Status</span><span>{{ selectedMission.status }}</span></div>
+      </div>
+      <p class="modal-desc">{{ selectedMission.full_description }}</p>
+      <div class="modal-services" *ngIf="selectedMission.services?.length">
+        <div class="services-label">Services Offered</div>
+        <div class="services-tags">
+          <span class="service-tag" *ngFor="let s of selectedMission.services">{{ s }}</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-enroll"
+                [class.enrolled]="selectedMission.is_enrolled"
+                [disabled]="selectedMission.status === 'completed'"
+                (click)="toggleEnroll(selectedMission); selectedMission = null">
+          <i class="bi" [class.bi-check-lg]="selectedMission.is_enrolled" [class.bi-calendar-plus]="!selectedMission.is_enrolled"></i>
+          {{ selectedMission.is_enrolled ? ' Withdraw' : (selectedMission.status === 'completed' ? ' Completed' : ' Enroll Now') }}
+        </button>
+        <button class="btn-outline" (click)="selectedMission = null">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Mission Modal (Admin only) -->
+  <div class="modal-overlay" *ngIf="showCreateMission" (click)="showCreateMission = false">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2><i class="bi bi-plus-circle me-2"></i> Create Medical Mission</h2>
+        <button class="close-btn" (click)="showCreateMission = false"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="form-group">
+        <label>Mission Title</label>
+        <input [(ngModel)]="newMission.title" class="form-input" placeholder="e.g. Medical Mission — Barangay Sto. Tomas" />
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select [(ngModel)]="newMission.type" class="form-input">
+          <option value="medical_mission">Medical Mission</option>
+          <option value="community_service">Community Service</option>
+          <option value="awareness_drive">Awareness Drive</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input [(ngModel)]="newMission.mission_date" type="date" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input [(ngModel)]="newMission.location" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea [(ngModel)]="newMission.description" class="form-input" rows="3"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" (click)="createMission()">Create Mission</button>
+        <button class="btn-outline" (click)="showCreateMission = false">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>

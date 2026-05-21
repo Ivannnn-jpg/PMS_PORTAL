@@ -1,0 +1,250 @@
+<div class="form-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <button class="back-btn" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <span class="breadcrumb-trail">
+        <a routerLink="/admin/elections" class="crumb-link">Elections</a>
+        <i class="bi bi-chevron-right crumb-sep"></i>
+        <span class="crumb-current">{{ isEdit ? 'Edit Election' : 'New Election' }}</span>
+      </span>
+    </div>
+    <div class="page-title-row">
+      <div class="page-icon-wrap">
+        <i class="bi bi-ballot-fill"></i>
+      </div>
+      <div>
+        <h1>{{ isEdit ? 'Edit Election' : 'Create New Election' }}</h1>
+        <p>{{ isEdit ? 'Update election settings and status' : 'Set up a new election with positions and candidates' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Layout -->
+  <div class="form-layout">
+
+    <!-- LEFT: Main -->
+    <div class="form-main">
+
+      <!-- Election Info -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-info-circle"></i>
+          <h3>Election Details</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Title <span class="req">*</span></label>
+          <input type="text" class="form-input"
+                 [(ngModel)]="form.title"
+                 placeholder="e.g. PMS Board of Directors Election 2026"
+                 maxlength="200" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" [(ngModel)]="form.description" rows="3"
+                    placeholder="Brief description of this election and what members are voting for…"></textarea>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label">Start Date <span class="req">*</span></label>
+            <input type="date" class="form-input" [(ngModel)]="form.start_date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date <span class="req">*</span></label>
+            <input type="date" class="form-input" [(ngModel)]="form.end_date" />
+          </div>
+          <div class="form-group" style="padding-bottom:20px;">
+            <label class="form-label">Status</label>
+            <select class="form-input" [(ngModel)]="form.status">
+              <option value="draft">Draft</option>
+              <option value="active">Active</option>
+              <option value="closed">Closed</option>
+            </select>
+            <p class="form-hint">Set to <strong>Active</strong> to open voting for members.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Positions & Candidates (create only) -->
+      <ng-container *ngIf="!isEdit">
+        <div class="form-card">
+          <div class="card-section-header">
+            <i class="bi bi-person-workspace"></i>
+            <h3>Positions &amp; Candidates</h3>
+          </div>
+
+          <!-- Quick-add presets -->
+          <div class="position-presets">
+            <span class="preset-label">Quick add position:</span>
+            <button *ngFor="let p of commonPositions" type="button"
+                    class="preset-tag" (click)="addPresetPosition(p)">{{ p }}</button>
+          </div>
+
+          <!-- Position list -->
+          <div class="positions-list">
+            <div *ngFor="let pos of positions; let pi = index" class="position-block">
+
+              <div class="position-header">
+                <div class="position-number">Position {{ pi + 1 }}</div>
+                <button type="button" class="btn-remove-pos" (click)="removePosition(pi)"
+                        *ngIf="positions.length > 1">
+                  <i class="bi bi-x-lg"></i> Remove
+                </button>
+              </div>
+
+              <div class="pos-fields">
+                <div class="form-group" style="flex:2;">
+                  <label class="form-label">Position Name</label>
+                  <input type="text" class="form-input" [(ngModel)]="pos.name"
+                         placeholder="e.g. President" />
+                </div>
+                <div class="form-group" style="flex:0 0 100px;">
+                  <label class="form-label">Max Votes</label>
+                  <input type="number" class="form-input" [(ngModel)]="pos.max_votes" min="1" />
+                </div>
+              </div>
+
+              <!-- Candidates for this position -->
+              <div class="candidates-section">
+                <div class="candidates-header">
+                  <span class="cand-title"><i class="bi bi-people"></i> Candidates</span>
+                  <button type="button" class="btn-add-cand" (click)="addCandidate(pi)">
+                    <i class="bi bi-plus-circle"></i> Add Candidate
+                  </button>
+                </div>
+
+                <div *ngFor="let cand of pos.candidates; let ci = index" class="candidate-row">
+                  <div class="cand-num">{{ ci + 1 }}</div>
+                  <div class="cand-fields">
+                    <input type="text" class="form-input" [(ngModel)]="cand.name"
+                           placeholder="Full name" />
+                    <input type="text" class="form-input" [(ngModel)]="cand.specialty"
+                           placeholder="Specialty / Designation" />
+                    <input type="text" class="form-input" [(ngModel)]="cand.bio"
+                           placeholder="Short bio (optional)" />
+                  </div>
+                  <button type="button" class="btn-remove-cand" (click)="removeCandidate(pi, ci)"
+                          *ngIf="pos.candidates.length > 1">
+                    <i class="bi bi-x"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="add-position-row">
+            <button type="button" class="btn-add-pos" (click)="addPosition()">
+              <i class="bi bi-plus-circle-fill"></i> Add Another Position
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Edit note -->
+      <div class="edit-note-card" *ngIf="isEdit">
+        <i class="bi bi-info-circle-fill"></i>
+        <div>
+          <strong>Editing Limitations</strong>
+          <p>Position and candidate changes are managed separately after election creation. Use the status dropdown above to open or close voting.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div class="form-sidebar">
+
+      <!-- Preview -->
+      <div class="form-card preview-card" *ngIf="form.title">
+        <div class="card-section-header">
+          <i class="bi bi-eye"></i>
+          <h3>Preview</h3>
+        </div>
+        <div class="preview-election">
+          <span class="election-status-badge" [class]="'status-' + form.status">
+            {{ form.status | titlecase }}
+          </span>
+          <h4 class="preview-title">{{ form.title }}</h4>
+          <p class="preview-desc" *ngIf="form.description">{{ form.description }}</p>
+          <div class="preview-dates">
+            <div class="pdate">
+              <span class="pdate-label">Starts</span>
+              <span class="pdate-val">{{ form.start_date | date:'MMM d, y' }}</span>
+            </div>
+            <div class="pdate-sep">→</div>
+            <div class="pdate">
+              <span class="pdate-label">Ends</span>
+              <span class="pdate-val">{{ form.end_date | date:'MMM d, y' }}</span>
+            </div>
+          </div>
+          <div class="preview-positions" *ngIf="!isEdit && positions.length > 0">
+            <div class="ppos-label">{{ positions.length }} Position{{ positions.length !== 1 ? 's' : '' }}</div>
+            <div *ngFor="let p of positions" class="ppos-item" [class.empty]="!p.name">
+              <i class="bi bi-person-workspace"></i>
+              {{ p.name || '(unnamed position)' }}
+              <span class="ppos-cands">{{ p.candidates.length }} candidate{{ p.candidates.length !== 1 ? 's' : '' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-lightbulb"></i>
+          <h3>Tips</h3>
+        </div>
+        <div class="tips-body">
+          <div class="tip-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <p>Save as <strong>Draft</strong> first, then activate when ready to open voting.</p>
+          </div>
+          <div class="tip-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <p>Each position can allow voting for <strong>multiple candidates</strong> by setting max votes &gt; 1.</p>
+          </div>
+          <div class="tip-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <p>Only <strong>Active</strong> elections are visible to members in the voting portal.</p>
+          </div>
+          <div class="tip-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <p>Once members have voted, <strong>do not change</strong> election dates.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <div class="validity-status" *ngIf="!isValid">
+        <i class="bi bi-info-circle"></i>
+        Title, start date and end date are required.
+      </div>
+    </div>
+    <div class="action-bar-right">
+      <button class="btn-cancel" (click)="cancel()" [disabled]="isSaving">
+        <i class="bi bi-x"></i> Cancel
+      </button>
+      <button class="btn-save" (click)="save()" [disabled]="!isValid || isSaving">
+        <span *ngIf="!isSaving">
+          <i class="bi bi-check-lg"></i>
+          {{ isEdit ? 'Save Changes' : 'Create Election' }}
+        </span>
+        <span *ngIf="isSaving" class="saving-spinner">
+          <i class="bi bi-arrow-repeat spin"></i> Creating…
+        </span>
+      </button>
+    </div>
+  </div>
+
+</div>

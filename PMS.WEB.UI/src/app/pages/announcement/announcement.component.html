@@ -1,0 +1,170 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="announcements-header">
+    <div class="header-left">
+      <div class="header-icon">📢</div>
+      <div class="header-text">
+        <h1 class="header-title">Announcements</h1>
+        <p class="header-subtitle">Society‑wide news, alerts, and member notifications</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="empty-state">
+    <div class="empty-icon">⏳</div>
+    <p>Loading announcements...</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+    <!-- Stats Chips -->
+    <div class="stats-chips">
+      <div class="stat-chip active">
+        <span class="chip-dot green"></span>
+        <span class="chip-label">{{ stats.active }} Active</span>
+      </div>
+      <div class="stat-chip">
+        <span class="chip-dot amber"></span>
+        <span class="chip-label">{{ stats.urgent }} Urgent</span>
+      </div>
+      <div class="stat-chip">
+        <span class="chip-dot blue"></span>
+        <span class="chip-label">{{ stats.pinned }} Pinned</span>
+      </div>
+      <div class="stat-chip">
+        <span class="chip-dot gray"></span>
+        <span class="chip-label">{{ stats.unread }} Unread</span>
+      </div>
+    </div>
+
+    <!-- Search + Mark All Row -->
+    <div class="search-actions-row">
+      <div class="ann-search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" [(ngModel)]="searchTerm" placeholder="Search announcements…" />
+        <button *ngIf="searchTerm" class="clear-search" (click)="searchTerm = ''">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+      <button class="btn-mark-all" (click)="markAllRead()" [disabled]="stats.unread === 0">
+        <i class="bi bi-check-all"></i> Mark All Read
+        <span *ngIf="stats.unread > 0" class="unread-chip">{{ stats.unread }}</span>
+      </button>
+    </div>
+
+    <!-- Filter Tabs (dynamic counts) -->
+    <div class="filter-tabs">
+      <button
+        *ngFor="let tab of filterTabs"
+        class="tab-btn"
+        [class.active]="activeTab === tab.key"
+        (click)="setTab(tab.key)"
+      >
+        {{ tab.label }}
+        <span class="tab-badge" *ngIf="tab.count > 0">{{ tab.count }}</span>
+      </button>
+    </div>
+
+    <!-- Announcements List -->
+    <div class="announcements-list">
+      <!-- Pinned section (only if any) -->
+      <div class="section-label" *ngIf="pinnedAnnouncements.length">
+        <span>📌 Pinned</span>
+      </div>
+      <div
+        class="announcement-card pinned"
+        *ngFor="let ann of pinnedAnnouncements"
+        [class.unread]="!ann.isRead"
+        (click)="viewAnnouncement(ann)"
+      >
+        <div class="card-priority-area">
+          <div class="priority-badge" [ngClass]="ann.priority">{{ ann.priority | titlecase }}</div>
+          <div class="type-icon">{{ priorityIcon(ann.priority) }}</div>
+        </div>
+        <div class="card-content">
+          <div class="card-header-row">
+            <h3 class="ann-title">{{ ann.title }}</h3>
+            <div class="meta-group">
+              <span class="ann-date">{{ ann.date | date:'MMM d, y' }}</span>
+              <span class="pin-indicator">📌</span>
+            </div>
+          </div>
+          <p class="ann-preview">{{ ann.preview }}</p>
+          <div class="card-footer-row">
+            <span class="ann-author">{{ ann.author }}</span>
+            <div class="tags-container">
+              <span class="tag" *ngFor="let tag of ann.tags">{{ tag }}</span>
+            </div>
+            <span class="unread-indicator" *ngIf="!ann.isRead">● Unread</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regular announcements section -->
+      <div class="section-label" *ngIf="pinnedAnnouncements.length && regularAnnouncements.length">
+        <span>🕐 Recent Announcements</span>
+      </div>
+      <div
+        class="announcement-card"
+        *ngFor="let ann of regularAnnouncements"
+        [class.unread]="!ann.isRead"
+        (click)="viewAnnouncement(ann)"
+      >
+        <div class="card-priority-area">
+          <div class="priority-badge" [ngClass]="ann.priority">{{ ann.priority | titlecase }}</div>
+          <div class="type-icon">{{ priorityIcon(ann.priority) }}</div>
+        </div>
+        <div class="card-content">
+          <div class="card-header-row">
+            <h3 class="ann-title">{{ ann.title }}</h3>
+            <div class="meta-group">
+              <span class="ann-date">{{ ann.date | date:'MMM d, y' }}</span>
+            </div>
+          </div>
+          <p class="ann-preview">{{ ann.preview }}</p>
+          <div class="card-footer-row">
+            <span class="ann-author">{{ ann.author }}</span>
+            <div class="tags-container">
+              <span class="tag" *ngFor="let tag of ann.tags">{{ tag }}</span>
+            </div>
+            <span class="unread-indicator" *ngIf="!ann.isRead">● Unread</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" *ngIf="!pinnedAnnouncements.length && !regularAnnouncements.length">
+        <div class="empty-icon">📭</div>
+        <h3>No announcements yet</h3>
+        <p>Check back later for society news and updates.</p>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" *ngIf="selectedAnnouncement" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-type-icon">{{ priorityIcon(selectedAnnouncement.priority) }}</span>
+          <h2>{{ selectedAnnouncement.title }}</h2>
+        </div>
+        <button class="modal-close-btn" (click)="closeModal()">✕</button>
+      </div>
+      <div class="modal-meta">
+        <div class="priority-badge" [ngClass]="selectedAnnouncement.priority">{{ selectedAnnouncement.priority | titlecase }}</div>
+        <span>{{ selectedAnnouncement.date | date:'MMM d, y' }}</span>
+        <span>By {{ selectedAnnouncement.author }}</span>
+      </div>
+      <div class="modal-body">
+        <p>{{ selectedAnnouncement.full_content }}</p>
+      </div>
+      <div class="modal-footer">
+        <div class="tags-container">
+          <span class="tag" *ngFor="let tag of selectedAnnouncement.tags">{{ tag }}</span>
+        </div>
+        <button class="btn-secondary" (click)="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,186 @@
+<div class="accounting-page">
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- MEMBER VIEW — My Dues & Payments                               -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <ng-container>
+
+    <div class="page-header">
+      <div class="header-left">
+        <button class="btn-back" (click)="goBack()">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <div class="page-icon"><i class="bi bi-arrow-repeat"></i></div>
+        <div>
+          <h1 class="page-title">Membership Renewal</h1>
+          <p class="page-subtitle">{{ currentYear }} annual dues — Pampanga Medical Society</p>
+        </div>
+      </div>
+      <a routerLink="/member/pay-dues" class="btn-renew-now" *ngIf="canPay">
+        <i class="bi bi-arrow-repeat"></i> Renew Now
+      </a>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isDuesLoading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading dues information…</p>
+    </div>
+
+    <ng-container *ngIf="!isDuesLoading && duesData">
+
+      <!-- ── PAID: Renewal Active Banner ── -->
+      <div class="renewal-active-banner" *ngIf="duesData.status === 'paid'">
+        <div class="rab-left">
+          <div class="rab-icon"><i class="bi bi-patch-check-fill"></i></div>
+          <div class="rab-info">
+            <div class="rab-title">Membership Active</div>
+            <div class="rab-sub">{{ currentYear }} dues paid &amp; verified on {{ duesData.latest_payment?.verified_at | date:'MMMM d, yyyy' }}</div>
+          </div>
+        </div>
+        <div class="rab-badge">
+          <i class="bi bi-shield-check"></i> Renewed
+        </div>
+      </div>
+
+      <!-- ── PAID: Transaction Record Card ── -->
+      <div class="txn-record-card" *ngIf="duesData.status === 'paid' && duesData.latest_payment">
+        <div class="txn-record-header">
+          <div class="txr-label"><i class="bi bi-receipt"></i> Transaction Record</div>
+          <span class="txr-badge verified"><i class="bi bi-check-circle-fill"></i> Posted to Ledger</span>
+        </div>
+        <div class="txn-record-body">
+          <div class="txr-amount">
+            <span class="txr-sign">+</span>₱{{ duesData.dues_amount | number }}.00
+          </div>
+          <div class="txr-rows">
+            <div class="txr-row">
+              <span>Description</span>
+              <strong>{{ currentYear }} Membership Dues — PMS Pampanga</strong>
+            </div>
+            <div class="txr-row">
+              <span>Category</span>
+              <strong><i class="bi bi-tag-fill"></i> Membership Dues</strong>
+            </div>
+            <div class="txr-row">
+              <span>Payment Method</span>
+              <strong>{{ methodLabel(duesData.latest_payment.method) }}</strong>
+            </div>
+            <div class="txr-row">
+              <span>Reference No.</span>
+              <strong class="mono-val">{{ duesData.latest_payment.reference_no || '—' }}</strong>
+            </div>
+            <div class="txr-row">
+              <span>Submitted</span>
+              <strong>{{ duesData.latest_payment.submitted_at | date:'MMM d, yyyy' }}</strong>
+            </div>
+            <div class="txr-row">
+              <span>Verified</span>
+              <strong class="verified-val"><i class="bi bi-patch-check-fill"></i> {{ duesData.latest_payment.verified_at | date:'MMM d, yyyy' }}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="txn-record-footer">
+          <i class="bi bi-info-circle"></i>
+          This payment has been recorded in the PMS Pampanga financial ledger under Income &gt; Membership Dues.
+        </div>
+      </div>
+
+      <!-- ── Status Hero Card (pending / unpaid / rejected) ── -->
+      <div class="dues-hero" [ngClass]="duesStatusClass" *ngIf="duesData.status !== 'paid'">
+        <div class="dh-left">
+          <div class="dh-icon">
+            <i class="bi" [ngClass]="{
+              'bi-hourglass-split':            duesData.status === 'pending',
+              'bi-exclamation-triangle-fill':  duesData.status === 'unpaid',
+              'bi-x-circle-fill':              duesData.status === 'rejected'
+            }"></i>
+          </div>
+          <div class="dh-info">
+            <div class="dh-status-label">{{ duesStatusLabel }}</div>
+            <div class="dh-year">{{ duesData.year }} Membership Dues</div>
+            <div class="dh-amount">₱{{ duesData.dues_amount | number }}.00</div>
+          </div>
+        </div>
+        <div class="dh-right">
+          <a routerLink="/member/pay-dues" class="btn-pay" *ngIf="canPay">
+            <i class="bi bi-arrow-repeat"></i> Renew Now
+          </a>
+          <div class="dh-pending-note" *ngIf="duesData.status === 'pending'">
+            <i class="bi bi-info-circle"></i>
+            Submitted {{ duesData.latest_payment?.submitted_at | date:'MMM d, yyyy' }}<br>
+            <small>Admin will verify your payment within 1–2 business days.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Payment Instructions (only when can pay) ── -->
+      <div class="pay-info-cards" *ngIf="canPay">
+        <div class="pic-card gcash">
+          <div class="pic-icon"><i class="bi bi-phone-fill"></i></div>
+          <div class="pic-label">GCash</div>
+          <div class="pic-detail">Send to <strong>09XX-XXX-XXXX</strong><br>Account: PMS Pampanga</div>
+        </div>
+        <div class="pic-card bank">
+          <div class="pic-icon"><i class="bi bi-bank2"></i></div>
+          <div class="pic-label">Bank Transfer</div>
+          <div class="pic-detail">BDO Savings<br>Acc No: <strong>0012-3456-7890</strong><br>Account: PMS Pampanga Chapter</div>
+        </div>
+        <div class="pic-card cash">
+          <div class="pic-icon"><i class="bi bi-buildings-fill"></i></div>
+          <div class="pic-label">Pay at Office</div>
+          <div class="pic-detail">Visit the PMS Pampanga Secretariat<br>Mon–Fri, 8AM–5PM</div>
+        </div>
+      </div>
+
+      <!-- ── Payment History ── -->
+      <div class="card history-card">
+        <div class="card-header">
+          <h3><i class="bi bi-clock-history"></i> Renewal History</h3>
+          <div class="history-year-nav">
+            <button class="year-nav-btn" (click)="prevHistoryYear()">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            <span class="history-year-label">{{ historyYear }}</span>
+            <button class="year-nav-btn" (click)="nextHistoryYear()" [disabled]="historyYear >= currentYear">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+        <div class="card-body no-padding">
+          <div class="empty-row" *ngIf="historyForYear.length === 0">
+            <i class="bi bi-inbox"></i> No payment records for {{ historyYear }}.
+          </div>
+          <table class="ledger-table" *ngIf="historyForYear.length > 0">
+            <thead>
+              <tr><th>Year</th><th>Method</th><th>Reference</th><th>Submitted</th><th>Verified</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of historyForYear" [class.row-verified]="p.status === 'verified'">
+                <td><strong>{{ p.year }}</strong></td>
+                <td>{{ methodLabel(p.method) }}</td>
+                <td class="ref-cell">{{ p.reference_no || '—' }}</td>
+                <td>{{ p.submitted_at | date:'MMM d, yyyy' }}</td>
+                <td>{{ p.verified_at ? (p.verified_at | date:'MMM d, yyyy') : '—' }}</td>
+                <td>
+                  <span class="status-badge" [ngClass]="p.status">
+                    <i class="bi" [ngClass]="{
+                      'bi-check-circle-fill': p.status === 'verified',
+                      'bi-hourglass-split':   p.status === 'pending',
+                      'bi-x-circle-fill':     p.status === 'rejected'
+                    }"></i>
+                    {{ p.status === 'verified' ? 'Successful' : p.status === 'pending' ? 'Processing' : (p.status | titlecase) }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </ng-container>
+
+
+  </ng-container>
+
+</div>

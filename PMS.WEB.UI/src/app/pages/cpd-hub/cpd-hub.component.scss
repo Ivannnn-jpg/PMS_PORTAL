@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+
+/* ── Hub Page Header ── */
+.hub-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 1.75rem 1.25rem;
+  background: #fff;
+  border-radius: 12px;
+  margin-bottom: 0.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  flex-wrap: wrap;
+}
+
+.hph-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hph-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #14362d 0%, #1f5c47 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  i {
+    font-size: 1.4rem;
+    color: #fff;
+  }
+}
+
+.hph-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #14362d;
+  margin: 0 0 0.2rem;
+  line-height: 1.2;
+}
+
+.hph-sub {
+  font-size: 0.82rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+.hph-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.25rem;
+  background: linear-gradient(135deg, #14362d 0%, #1f5c47 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  i { font-size: 0.95rem; }
+
+  &:hover { opacity: 0.9; transform: translateY(-1px); }
+  &:active { transform: translateY(0); }
+}
+
+.cpd-hub-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* ── Tab Strip ── */
+.cpd-hub-tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: #fff;
+  border-radius: 12px 12px 0 0;
+  padding: 0.5rem 1rem 0;
+  border-bottom: 2px solid #e8f0ed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  flex-wrap: wrap;
+}
+
+.cpd-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  background: transparent;
+  border-radius: 8px 8px 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+  position: relative;
+  white-space: nowrap;
+
+  i {
+    font-size: 0.95rem;
+  }
+
+  &:hover {
+    color: #14362d;
+    background: #f0f7f4;
+  }
+
+  &.active {
+    color: #14362d;
+    font-weight: 600;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #14362d;
+      border-radius: 2px 2px 0 0;
+    }
+  }
+}
+
+/* ── Content Area ── */
+.cpd-hub-content {
+  flex: 1;
+  background: #f4f7f6;
+  animation: hubFadeIn 0.22s ease;
+}
+
+@keyframes hubFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

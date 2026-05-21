@@ -1,0 +1,422 @@
+<div class="did-page">
+
+  <!-- ── Header ── -->
+  <div class="did-header">
+    <div class="did-header-left">
+      <div class="did-header-icon"><i class="bi bi-credit-card-2-front-fill"></i></div>
+      <div>
+        <h1 class="did-title">Digital ID Requests</h1>
+        <p class="did-subtitle">Review and approve member digital ID applications</p>
+      </div>
+    </div>
+    <div class="did-header-right">
+      <div class="did-stats-row">
+        <div class="did-stat pending" (click)="statusFilter='pending'; onFilter()">
+          <span class="did-stat-num">{{ pendingCount }}</span>
+          <span class="did-stat-lbl">Pending</span>
+        </div>
+        <div class="did-stat approved" (click)="statusFilter='approved'; onFilter()">
+          <span class="did-stat-num">{{ approvedCount }}</span>
+          <span class="did-stat-lbl">Approved</span>
+        </div>
+        <div class="did-stat rejected" (click)="statusFilter='rejected'; onFilter()">
+          <span class="did-stat-num">{{ rejectedCount }}</span>
+          <span class="did-stat-lbl">Rejected</span>
+        </div>
+      </div>
+      <button class="did-history-btn" (click)="openHistory()">
+        <i class="bi bi-clock-history"></i>
+        <span>History</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Filters ── -->
+  <div class="did-filters">
+    <div class="did-search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search by name, email, license…"
+             [(ngModel)]="searchTerm" (keyup.enter)="onFilter()" class="did-search" />
+    </div>
+    <div class="did-filter-btns">
+      <button class="did-fbtn" [class.active]="statusFilter==='all'"
+              (click)="statusFilter='all'; onFilter()">All</button>
+      <button class="did-fbtn pending-btn" [class.active]="statusFilter==='pending'"
+              (click)="statusFilter='pending'; onFilter()">Pending</button>
+      <button class="did-fbtn approved-btn" [class.active]="statusFilter==='approved'"
+              (click)="statusFilter='approved'; onFilter()">Approved</button>
+      <button class="did-fbtn rejected-btn" [class.active]="statusFilter==='rejected'"
+              (click)="statusFilter='rejected'; onFilter()">Rejected</button>
+    </div>
+  </div>
+
+  <!-- ── Loading ── -->
+  <div *ngIf="isLoading" class="did-loading">
+    <div class="spinner-border text-primary" role="status"></div>
+    <span>Loading requests…</span>
+  </div>
+
+  <!-- ── Empty ── -->
+  <div *ngIf="!isLoading && requests.length === 0" class="did-empty">
+    <i class="bi bi-inbox"></i>
+    <p>No Digital ID requests found</p>
+  </div>
+
+  <!-- ── Main Layout: List + Detail ── -->
+  <div class="did-layout" *ngIf="!isLoading && requests.length > 0">
+
+    <!-- List -->
+    <div class="did-list">
+      <div *ngFor="let r of requests"
+           class="did-list-item"
+           [class.active]="selected?.id === r.id"
+           [class.status-pending]="r.status==='pending'"
+           [class.status-approved]="r.status==='approved'"
+           [class.status-rejected]="r.status==='rejected'"
+           (click)="select(r)">
+        <!-- Avatar -->
+        <div class="did-item-avatar">
+          <img *ngIf="getAvatar(r)" [src]="getAvatar(r)" alt="" />
+          <span *ngIf="!getAvatar(r)">{{ getInitials(r) }}</span>
+        </div>
+        <!-- Info -->
+        <div class="did-item-info">
+          <span class="did-item-name">{{ getFullName(r) }}</span>
+          <span class="did-item-sub">{{ r.specialty || 'General Practice' }}</span>
+          <span class="did-item-date">{{ r.requested_at | date:'MMM d, yyyy' }}</span>
+        </div>
+        <!-- Badge -->
+        <div class="did-item-badge" [class]="'badge-' + r.status">
+          <i class="bi"
+             [class.bi-clock]="r.status==='pending'"
+             [class.bi-check-circle-fill]="r.status==='approved'"
+             [class.bi-x-circle-fill]="r.status==='rejected'"></i>
+          {{ r.status | titlecase }}
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="did-pagination" *ngIf="totalPages > 1">
+        <button (click)="prevPage()" [disabled]="page===1" class="pg-btn"><i class="bi bi-chevron-left"></i></button>
+        <span>{{ page }} / {{ totalPages }}</span>
+        <button (click)="nextPage()" [disabled]="page===totalPages" class="pg-btn"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <!-- Detail Panel -->
+    <div class="did-detail" *ngIf="selected; else noSelect">
+      <!-- Top: member card -->
+      <div class="did-detail-card">
+        <div class="did-dc-avatar">
+          <img *ngIf="getAvatar(selected)" [src]="getAvatar(selected)" alt="" />
+          <span *ngIf="!getAvatar(selected)">{{ getInitials(selected) }}</span>
+        </div>
+        <div class="did-dc-info">
+          <h2>{{ getFullName(selected) }}</h2>
+          <p class="did-dc-specialty">{{ selected.specialty || 'General Practice' }}</p>
+          <p class="did-dc-email"><i class="bi bi-envelope"></i> {{ selected.email }}</p>
+          <p *ngIf="selected.license_number" class="did-dc-lic"><i class="bi bi-award"></i> PRC {{ selected.license_number }}</p>
+          <p *ngIf="selected.phone_number" class="did-dc-phone"><i class="bi bi-telephone"></i> {{ selected.phone_number }}</p>
+        </div>
+        <div class="did-dc-status" [class]="'status-' + selected.status">
+          <i class="bi"
+             [class.bi-hourglass-split]="selected.status==='pending'"
+             [class.bi-patch-check-fill]="selected.status==='approved'"
+             [class.bi-slash-circle]="selected.status==='rejected'"></i>
+          {{ selected.status | titlecase }}
+        </div>
+      </div>
+
+      <!-- Request Info -->
+      <div class="did-detail-meta">
+        <div class="meta-item">
+          <span class="meta-lbl">Requested</span>
+          <span class="meta-val">{{ selected.requested_at | date:'MMMM d, yyyy · h:mm a' }}</span>
+        </div>
+        <div class="meta-item" *ngIf="selected.reviewed_at">
+          <span class="meta-lbl">Reviewed</span>
+          <span class="meta-val">{{ selected.reviewed_at | date:'MMMM d, yyyy · h:mm a' }}</span>
+        </div>
+        <div class="meta-item" *ngIf="selected.id_number">
+          <span class="meta-lbl">ID Number</span>
+          <span class="meta-val id-number">{{ selected.id_number }}</span>
+        </div>
+        <div class="meta-item" *ngIf="selected.valid_from">
+          <span class="meta-lbl">Validity</span>
+          <span class="meta-val">{{ selected.valid_from | date:'MMM d, yyyy' }} — {{ selected.valid_until | date:'MMM d, yyyy' }}</span>
+        </div>
+        <div class="meta-item" *ngIf="selected.reject_reason">
+          <span class="meta-lbl">Rejection Reason</span>
+          <span class="meta-val reject-reason">{{ selected.reject_reason }}</span>
+        </div>
+      </div>
+
+      <!-- Approved ID Preview -->
+      <div class="did-id-preview-wrap" *ngIf="selected.status==='approved'">
+        <div class="did-id-card" id="preview-card-{{selected.id}}">
+          <!-- Card Header -->
+          <div class="id-card-header">
+            <div class="id-card-org">
+              <span class="id-org-short">PMS</span>
+              <div>
+                <div class="id-org-name">Pampanga Medical Society</div>
+                <div class="id-org-sub">Digital Membership ID</div>
+              </div>
+            </div>
+            <div class="id-card-validity">
+              Valid until {{ selected.valid_until | date:'MM/yyyy' }}
+            </div>
+          </div>
+          <!-- Card Body -->
+          <div class="id-card-body">
+            <div class="id-card-photo">
+              <img *ngIf="getAvatar(selected)" [src]="getAvatar(selected)" alt="" />
+              <span *ngIf="!getAvatar(selected)" class="id-photo-initials">{{ getInitials(selected) }}</span>
+            </div>
+            <div class="id-card-data">
+              <div class="id-card-name">{{ getFullName(selected) }}, M.D.</div>
+              <div class="id-card-specialty">{{ selected.specialty || 'General Practice' }}</div>
+              <div class="id-card-field"><span>PRC License:</span> {{ selected.license_number || 'N/A' }}</div>
+              <div class="id-card-field"><span>Member ID:</span> {{ selected.id_number }}</div>
+              <div class="id-card-field"><span>Email:</span> {{ selected.email }}</div>
+              <div class="id-card-field"><span>Status:</span>
+                <span class="id-active-badge">ACTIVE MEMBER</span>
+              </div>
+            </div>
+          </div>
+          <!-- Card Footer -->
+          <div class="id-card-footer">
+            <div class="id-card-seal"><i class="bi bi-patch-check-fill"></i> Verified</div>
+            <div class="id-card-bar">{{ selected.id_number }}</div>
+          </div>
+        </div>
+        <button class="did-preview-btn" (click)="openPreview(selected)">
+          <i class="bi bi-eye"></i> Preview Full ID
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="did-detail-actions" *ngIf="selected.status==='pending'">
+        <button class="did-btn-approve" (click)="approve(selected)" [disabled]="isSubmitting">
+          <i class="bi bi-check-lg"></i> Approve & Generate ID
+        </button>
+        <button class="did-btn-reject" (click)="openReject(selected)" [disabled]="isSubmitting">
+          <i class="bi bi-x-lg"></i> Reject
+        </button>
+      </div>
+    </div>
+
+    <ng-template #noSelect>
+      <div class="did-no-select">
+        <i class="bi bi-credit-card-2-front"></i>
+        <p>Select a request to review</p>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<!-- ── Reject Modal ── -->
+<div class="did-modal-overlay" *ngIf="showRejectModal" (click)="closeRejectModal()">
+  <div class="did-modal" (click)="$event.stopPropagation()">
+    <div class="did-modal-header">
+      <i class="bi bi-x-circle-fill"></i>
+      <h3>Reject Digital ID Request</h3>
+    </div>
+    <div class="did-modal-body">
+      <p>Provide a reason for rejecting <strong>{{ selected ? getFullName(selected) : '' }}</strong>'s request:</p>
+      <textarea [(ngModel)]="rejectReason" rows="4" placeholder="e.g. Incomplete information, invalid PRC license…"
+                class="did-reject-textarea"></textarea>
+    </div>
+    <div class="did-modal-footer">
+      <button class="btn-cancel" (click)="closeRejectModal()">Cancel</button>
+      <button class="btn-reject-confirm" (click)="confirmReject()"
+              [disabled]="!rejectReason.trim() || isSubmitting">
+        <i class="bi bi-x-lg"></i> Confirm Reject
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── History Modal ── -->
+<div class="did-modal-overlay did-history-overlay" *ngIf="showHistory" (click)="closeHistory()">
+  <div class="did-history-modal" (click)="$event.stopPropagation()">
+
+    <!-- Modal Header -->
+    <div class="did-history-header">
+      <div class="did-history-header-left">
+        <div class="did-history-icon"><i class="bi bi-clock-history"></i></div>
+        <div>
+          <h2>Digital ID History</h2>
+          <p>Complete log of approvals, rejections, and renewals</p>
+        </div>
+      </div>
+      <div class="did-history-header-actions">
+        <button class="did-history-refresh" (click)="refreshHistory()" title="Refresh">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button class="did-history-close" (click)="closeHistory()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary Chips -->
+    <div class="did-history-summary">
+      <div class="did-hs-chip approved-chip"
+           [class.active]="historyFilter==='approved'"
+           (click)="historyFilter = historyFilter==='approved' ? 'all' : 'approved'">
+        <i class="bi bi-check-circle-fill"></i>
+        <span class="did-hs-num">{{ historyApprovedCount }}</span>
+        <span class="did-hs-lbl">Approved</span>
+      </div>
+      <div class="did-hs-chip rejected-chip"
+           [class.active]="historyFilter==='rejected'"
+           (click)="historyFilter = historyFilter==='rejected' ? 'all' : 'rejected'">
+        <i class="bi bi-x-circle-fill"></i>
+        <span class="did-hs-num">{{ historyRejectedCount }}</span>
+        <span class="did-hs-lbl">Rejected</span>
+      </div>
+      <div class="did-hs-chip renewed-chip"
+           [class.active]="historyFilter==='renewed'"
+           (click)="historyFilter = historyFilter==='renewed' ? 'all' : 'renewed'">
+        <i class="bi bi-arrow-repeat"></i>
+        <span class="did-hs-num">{{ historyRenewedCount }}</span>
+        <span class="did-hs-lbl">Renewed</span>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="did-history-search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search by name, email, ID number, license…"
+             [(ngModel)]="historySearch" class="did-history-search" />
+      <button *ngIf="historySearch" class="did-hs-clear" (click)="historySearch=''">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="historyLoading" class="did-history-loading">
+      <div class="spinner-border text-primary" role="status"></div>
+      <span>Loading history…</span>
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="!historyLoading && filteredHistoryRecords.length === 0" class="did-history-empty">
+      <i class="bi bi-journal-x"></i>
+      <p>No history records found</p>
+    </div>
+
+    <!-- Timeline List -->
+    <div class="did-history-list" *ngIf="!historyLoading && filteredHistoryRecords.length > 0">
+      <div *ngFor="let r of filteredHistoryRecords; let i = index"
+           class="did-history-item"
+           [class.item-approved]="r.status==='approved' && !r._isRenewal"
+           [class.item-rejected]="r.status==='rejected'"
+           [class.item-renewed]="r._isRenewal">
+
+        <!-- Timeline dot -->
+        <div class="did-ht-dot">
+          <i class="bi"
+             [class.bi-check-circle-fill]="r.status==='approved' && !r._isRenewal"
+             [class.bi-x-circle-fill]="r.status==='rejected'"
+             [class.bi-arrow-repeat]="r._isRenewal"></i>
+        </div>
+        <div class="did-ht-line" *ngIf="i < filteredHistoryRecords.length - 1"></div>
+
+        <!-- Card -->
+        <div class="did-history-card">
+          <!-- Avatar + Name -->
+          <div class="did-hc-avatar">
+            <img *ngIf="getAvatar(r)" [src]="getAvatar(r)" alt="" />
+            <span *ngIf="!getAvatar(r)">{{ getInitials(r) }}</span>
+          </div>
+          <div class="did-hc-body">
+            <div class="did-hc-top">
+              <span class="did-hc-name">{{ getFullName(r) }}</span>
+              <span class="did-hc-action" [class]="getHistoryActionClass(r)">
+                <i class="bi"
+                   [class.bi-check-lg]="r.status==='approved' && !r._isRenewal"
+                   [class.bi-x-lg]="r.status==='rejected'"
+                   [class.bi-arrow-repeat]="r._isRenewal"></i>
+                {{ getHistoryActionLabel(r) }}
+              </span>
+            </div>
+            <div class="did-hc-meta">
+              <span class="did-hc-specialty">{{ r.specialty || 'General Practice' }}</span>
+              <span class="did-hc-sep">·</span>
+              <span class="did-hc-email"><i class="bi bi-envelope"></i> {{ r.email }}</span>
+              <ng-container *ngIf="r.license_number">
+                <span class="did-hc-sep">·</span>
+                <span class="did-hc-lic"><i class="bi bi-award"></i> {{ r.license_number }}</span>
+              </ng-container>
+            </div>
+            <div class="did-hc-details">
+              <ng-container *ngIf="r.id_number">
+                <span class="did-hc-id"><i class="bi bi-credit-card"></i> {{ r.id_number }}</span>
+              </ng-container>
+              <ng-container *ngIf="r.valid_from && r.valid_until">
+                <span class="did-hc-validity">
+                  <i class="bi bi-calendar-range"></i>
+                  {{ r.valid_from | date:'MMM d, yyyy' }} — {{ r.valid_until | date:'MMM d, yyyy' }}
+                </span>
+              </ng-container>
+              <ng-container *ngIf="r.reject_reason">
+                <span class="did-hc-reason"><i class="bi bi-chat-left-text"></i> {{ r.reject_reason }}</span>
+              </ng-container>
+            </div>
+          </div>
+          <div class="did-hc-date">
+            <span>{{ (r.reviewed_at || r.requested_at) | date:'MMM d, yyyy' }}</span>
+            <span class="did-hc-time">{{ (r.reviewed_at || r.requested_at) | date:'h:mm a' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="did-history-footer" *ngIf="!historyLoading">
+      <span>{{ filteredHistoryRecords.length }} record{{ filteredHistoryRecords.length !== 1 ? 's' : '' }}</span>
+      <button class="did-history-close-btn" (click)="closeHistory()">
+        <i class="bi bi-x-lg"></i> Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Full Preview Modal ── -->
+<div class="did-modal-overlay" *ngIf="showPreview && previewReq" (click)="closePreview()">
+  <div class="did-preview-modal" (click)="$event.stopPropagation()">
+    <button class="did-preview-close" (click)="closePreview()"><i class="bi bi-x-lg"></i></button>
+    <div class="did-id-card large">
+      <div class="id-card-header">
+        <div class="id-card-org">
+          <span class="id-org-short">PMS</span>
+          <div>
+            <div class="id-org-name">Pampanga Medical Society</div>
+            <div class="id-org-sub">Digital Membership ID</div>
+          </div>
+        </div>
+        <div class="id-card-validity">Valid until {{ previewReq.valid_until | date:'MM/yyyy' }}</div>
+      </div>
+      <div class="id-card-body">
+        <div class="id-card-photo">
+          <img *ngIf="getAvatar(previewReq)" [src]="getAvatar(previewReq)" alt="" />
+          <span *ngIf="!getAvatar(previewReq)" class="id-photo-initials">{{ getInitials(previewReq) }}</span>
+        </div>
+        <div class="id-card-data">
+          <div class="id-card-name">{{ getFullName(previewReq) }}, M.D.</div>
+          <div class="id-card-specialty">{{ previewReq.specialty || 'General Practice' }}</div>
+          <div class="id-card-field"><span>PRC License:</span> {{ previewReq.license_number || 'N/A' }}</div>
+          <div class="id-card-field"><span>Member ID:</span> {{ previewReq.id_number }}</div>
+          <div class="id-card-field"><span>Email:</span> {{ previewReq.email }}</div>
+          <div class="id-card-field"><span>Status:</span> <span class="id-active-badge">ACTIVE MEMBER</span></div>
+        </div>
+      </div>
+      <div class="id-card-footer">
+        <div class="id-card-seal"><i class="bi bi-patch-check-fill"></i> Verified</div>
+        <div class="id-card-bar">{{ previewReq.id_number }}</div>
+      </div>
+    </div>
+  </div>
+</div>

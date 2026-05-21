@@ -1,0 +1,163 @@
+<div class="voluntary-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="page-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+      <div>
+        <h1 class="page-title">Voluntary Activities</h1>
+        <p class="page-subtitle">Community service, awareness drives, and volunteer health events</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-header">
+        <div class="stat-icon-wrap green"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+      <div class="stat-value">{{ totalJoined }}</div>
+      <div class="stat-label">Activities Joined</div>
+      <div class="stat-sub">Your total enrollments</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-header">
+        <div class="stat-icon-wrap blue"><i class="bi bi-calendar-event-fill"></i></div>
+      </div>
+      <div class="stat-value">{{ upcomingCount }}</div>
+      <div class="stat-label">Upcoming</div>
+      <div class="stat-sub">Open to join</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-header">
+        <div class="stat-icon-wrap orange"><i class="bi bi-award-fill"></i></div>
+      </div>
+      <div class="stat-value">{{ completedCount }}</div>
+      <div class="stat-label">Completed</div>
+      <div class="stat-sub">Finished activities</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-header">
+        <div class="stat-icon-wrap purple"><i class="bi bi-heart-fill"></i></div>
+      </div>
+      <div class="stat-value">{{ totalPatientsServed | number }}</div>
+      <div class="stat-label">Patients Served</div>
+      <div class="stat-sub">Through all missions</div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Tabs -->
+  <div class="search-filter-row">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" [(ngModel)]="searchTerm" placeholder="Search activities by name or location…" />
+    </div>
+    <div class="filter-tabs">
+      <button
+        *ngFor="let t of tabs"
+        class="tab-btn"
+        [class.active]="activeTab === t"
+        (click)="activeTab = t">
+        {{ t }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner-border text-success" role="status"></div>
+    <p>Loading activities…</p>
+  </div>
+
+  <!-- Activities Grid -->
+  <div class="activities-grid" *ngIf="!isLoading">
+    <div
+      class="activity-card"
+      *ngFor="let act of filteredActivities"
+      [class.enrolled]="act.is_enrolled"
+      [ngClass]="getTypeClass(act.type)">
+
+      <div class="card-top">
+        <span class="type-badge" [ngClass]="getTypeClass(act.type)">
+          {{ getTypeLabel(act.type) }}
+        </span>
+        <span class="status-badge" [ngClass]="getStatusClass(act.status)">
+          {{ act.status }}
+        </span>
+        <span class="joined-badge" *ngIf="act.is_enrolled && act.status !== 'completed'">
+          <i class="bi bi-check-lg"></i> Enrolled
+        </span>
+      </div>
+
+      <h3 class="activity-title">{{ act.title }}</h3>
+      <p class="activity-desc">{{ act.description }}</p>
+
+      <div class="activity-meta">
+        <div class="meta-item">
+          <i class="bi bi-calendar3"></i>
+          {{ act.mission_date | date:'mediumDate' }}
+        </div>
+        <div class="meta-item">
+          <i class="bi bi-geo-alt-fill"></i>
+          {{ act.location || '—' }}
+        </div>
+        <div class="meta-item">
+          <i class="bi bi-person-fill"></i>
+          {{ act.organizer || 'PMS' }}
+        </div>
+      </div>
+
+      <!-- Volunteer Capacity Bar -->
+      <div class="capacity-section" *ngIf="act.status !== 'completed'">
+        <div class="capacity-label">
+          <span><i class="bi bi-people"></i> Volunteers</span>
+          <span>{{ act.enrolled_count }} / {{ act.volunteers_target }}</span>
+        </div>
+        <div class="capacity-bar">
+          <div class="capacity-fill"
+               [style.width.%]="getCapacityPct(act)"
+               [class.full]="isCapacityFull(act)">
+          </div>
+        </div>
+        <div class="capacity-note" *ngIf="isCapacityFull(act)">
+          <i class="bi bi-exclamation-circle"></i> Capacity reached
+        </div>
+      </div>
+
+      <div class="patients-served" *ngIf="act.patients_served > 0">
+        <i class="bi bi-heart-fill"></i>
+        <span>{{ act.patients_served | number }} patients served</span>
+      </div>
+
+      <div class="card-footer">
+        <button
+          class="btn-join"
+          [class.enrolled]="act.is_enrolled"
+          [class.full]="isCapacityFull(act) && !act.is_enrolled"
+          [disabled]="act.status === 'completed' || act.status === 'cancelled' || (isCapacityFull(act) && !act.is_enrolled)"
+          (click)="toggleJoin(act)">
+          <i class="bi"
+             [class.bi-check-lg]="act.is_enrolled"
+             [class.bi-calendar-plus]="!act.is_enrolled && !isCapacityFull(act)"
+             [class.bi-slash-circle]="isCapacityFull(act) && !act.is_enrolled"></i>
+          {{ act.is_enrolled
+              ? 'Withdraw'
+              : act.status === 'completed' || act.status === 'cancelled'
+                ? act.status === 'completed' ? 'Completed' : 'Cancelled'
+                : isCapacityFull(act)
+                  ? 'Full'
+                  : 'Join Now' }}
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="filteredActivities.length === 0">
+      <i class="bi bi-calendar-x"></i>
+      <p>No activities found{{ searchTerm ? ' matching your search' : ' in this category' }}.</p>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,263 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search members, CPD, activities..." class="search-input">
+    </div>
+    <div class="header-status">
+      <span class="status-badge active">
+        <span class="dot"></span> {{ memberStatus }}
+      </span>
+      <span class="member-id" *ngIf="profile?.license_number">{{ profile!.license_number }}</span>
+      <div class="avatar">
+        <span class="avatar-initials">{{ initials }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome Banner -->
+  <div class="welcome-section">
+    <div class="welcome-content">
+      <div class="welcome-text">
+        <h2>Good day, Dr. {{ displayName }}! 🎉</h2>
+        <p>Welcome to your PMS member dashboard. Stay up to date with your CPD, events, and membership status.</p>
+        <div class="welcome-actions">
+          <button class="btn-primary" routerLink="/member/cpd">📊 View CPD Records</button>
+          <button class="btn-secondary" routerLink="/member/certificates">📜 My Certificates</button>
+        </div>
+      </div>
+      <div class="member-id-card">
+        <div class="mid-label">PMS Member ID</div>
+        <div class="mid-value">{{ membershipId }}</div>
+        <div class="mid-row">
+          <span class="mid-specialty">{{ specialty }}</span>
+          <span class="mid-year">Member since {{ memberSince }}</span>
+        </div>
+        <div class="mid-badge">{{ yearsAsMember }}-Year Member</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Election Banner -->
+  <div class="election-banner" *ngIf="hasActiveElection && !activeElection!.has_voted" routerLink="/member/voting">
+    <div class="elec-icon"><i class="bi bi-ballot-fill"></i></div>
+    <div class="elec-content">
+      <strong>Active Election: {{ activeElection!.title }}</strong>
+      <span>Cast your vote now — ends {{ activeElection!.end_date | date:'MMM d, y' }}</span>
+    </div>
+    <button class="elec-vote-btn">Vote Now <i class="bi bi-arrow-right"></i></button>
+  </div>
+  <div class="election-voted-banner" *ngIf="hasActiveElection && activeElection!.has_voted">
+    <i class="bi bi-check-circle-fill"></i>
+    <span>You have voted in <strong>{{ activeElection!.title }}</strong>. Results will be announced after the election closes.</span>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+
+    <!-- CPD Units -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <div class="stat-icon-wrap green"><i class="bi bi-bar-chart-fill"></i></div>
+        <span class="stat-trend" [class.positive]="isCompliant" [class.warn]="!isCompliant">
+          {{ isCompliant ? 'Compliant' : 'Needs units' }}
+        </span>
+      </div>
+      <div class="stat-value">{{ totalEarned }}<span class="stat-denom"> / {{ required }}</span></div>
+      <div class="stat-label">CPD Units Earned</div>
+      <div class="stat-progress">
+        <div class="progress-bar" [style.width.%]="cpdCompliance"></div>
+      </div>
+      <div class="stat-sub">{{ cpdCompliance }}% of annual target</div>
+    </div>
+
+    <!-- Certificates -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <div class="stat-icon-wrap blue"><i class="bi bi-award-fill"></i></div>
+      </div>
+      <div class="stat-value">
+        <span *ngIf="!isLoadingCerts">{{ myCertificates.length }}</span>
+        <span *ngIf="isLoadingCerts" class="loading-dash">—</span>
+      </div>
+      <div class="stat-label">Certificates Issued</div>
+      <div class="stat-sub">CPD &amp; Membership</div>
+    </div>
+
+    <!-- Missions Joined -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <div class="stat-icon-wrap orange"><i class="bi bi-heart-pulse-fill"></i></div>
+      </div>
+      <div class="stat-value">
+        <span *ngIf="!isLoadingMissions">{{ myMissions.length }}</span>
+        <span *ngIf="isLoadingMissions" class="loading-dash">—</span>
+      </div>
+      <div class="stat-label">Missions Joined</div>
+      <div class="stat-sub">Medical outreach</div>
+    </div>
+
+    <!-- PRC License -->
+    <div class="stat-card">
+      <div class="stat-header">
+        <div class="stat-icon-wrap green"><i class="bi bi-shield-check-fill"></i></div>
+        <span class="stat-trend positive">Valid</span>
+      </div>
+      <div class="stat-value prc">PRC</div>
+      <div class="stat-label valid">License valid until Dec 2026</div>
+      <div class="countdown" [class.warning]="daysLeft <= 60">
+        <i class="bi bi-clock"></i> {{ daysLeft }} days remaining
+      </div>
+    </div>
+
+    <!-- Membership Tenure -->
+    <div class="stat-card tenure-card">
+      <div class="stat-header">
+        <div class="stat-icon-wrap purple"><i class="bi bi-person-badge-fill"></i></div>
+      </div>
+      <div class="stat-value">{{ yearsAsMember }}<span class="stat-denom"> yrs</span></div>
+      <div class="stat-label">PMS Member</div>
+      <div class="stat-sub">Since {{ memberSince }}</div>
+      <div class="tenure-bar">
+        <div class="tenure-fill" [style.width.%]="(yearsAsMember / 20) * 100"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="main-grid">
+    <!-- Left Column -->
+    <div class="left-column">
+      <!-- CPD Activity Log -->
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="header-icon">📋</span> CPD Activity Log</h3>
+          <a class="view-all" routerLink="/member/cpd-tracking">View All →</a>
+        </div>
+        <div class="card-body">
+          <div *ngIf="isLoadingCpd" class="loading-hint">Loading activities…</div>
+          <div *ngIf="!isLoadingCpd && recentActivities.length === 0" class="empty-hint">
+            No CPD activities recorded yet.
+          </div>
+          <div class="activity-list">
+            <div class="activity-item" *ngFor="let activity of recentActivities">
+              <div class="activity-info">
+                <h4>{{ activity.title }}</h4>
+                <p>{{ activity.location }} · {{ activity.date_attended | date:'mediumDate' }}</p>
+              </div>
+              <div class="activity-units">+{{ activity.cpd_units }} units</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Activities -->
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="header-icon">📅</span> Upcoming Activities</h3>
+          <a class="view-all" routerLink="/member/events">View All →</a>
+        </div>
+        <div class="card-body">
+          <div *ngIf="isLoadingEvents" class="loading-hint">Loading events…</div>
+          <div *ngIf="!isLoadingEvents && upcomingEvents.length === 0" class="empty-hint">
+            No upcoming events at this time.
+          </div>
+          <div class="upcoming-list">
+            <div class="upcoming-item" *ngFor="let event of upcomingEvents">
+              <div class="upcoming-date">
+                <span class="month">{{ formatEventDate(event.event_date).month }}</span>
+                <span class="day">{{ formatEventDate(event.event_date).day }}</span>
+              </div>
+              <div class="upcoming-info">
+                <h4>{{ event.title }}</h4>
+                <p>{{ event.location }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CPD Goal Tracker -->
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="header-icon">🎯</span> CPD Goal Tracker</h3>
+        </div>
+        <div class="card-body">
+          <div class="goal-tracker">
+            <div class="goal-info">
+              <span>Annual target: <strong>{{ required }} units</strong></span>
+              <span>Current: <strong>{{ totalEarned }} units</strong></span>
+            </div>
+            <div class="goal-progress">
+              <div class="goal-fill" [style.width.%]="cpdCompliance"></div>
+            </div>
+            <p class="goal-remaining" *ngIf="cpdRemaining > 0">
+              {{ cpdRemaining }} more units needed for compliance.
+            </p>
+            <p class="goal-remaining compliant" *ngIf="cpdRemaining === 0">
+              ✅ Requirement met!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-column">
+      <!-- Recent Certificates -->
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="header-icon">🏆</span> Recent Certificates</h3>
+          <a class="view-all" routerLink="/member/certificates">All →</a>
+        </div>
+        <div class="card-body">
+          <div *ngIf="isLoadingCerts" class="loading-hint">Loading certificates…</div>
+          <div *ngIf="!isLoadingCerts && myCertificates.length === 0" class="empty-hint">
+            No certificates issued yet.
+          </div>
+          <div class="certificate-list">
+            <div class="cert-item" *ngFor="let cert of myCertificates">
+              <span class="cert-icon">📄</span>
+              <div class="cert-info">
+                <h4>{{ cert.title }}</h4>
+                <p>{{ cert.issue_date | date:'mediumDate' }}</p>
+              </div>
+              <a class="download-btn" [routerLink]="['/cert/verify', cert.certificate_no]" title="View certificate">🔍</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latest Announcements -->
+      <div class="card">
+        <div class="card-header">
+          <h3><span class="header-icon">📢</span> Latest Announcements</h3>
+          <a class="view-all" routerLink="/member/announcement">View All →</a>
+        </div>
+        <div class="card-body">
+          <div *ngIf="isLoadingAnnouncements" class="loading-hint">Loading…</div>
+          <div *ngIf="!isLoadingAnnouncements && announcements.length === 0" class="empty-hint">
+            No announcements right now.
+          </div>
+          <div class="announcements-list">
+            <div class="announcement-item" *ngFor="let ann of announcements.slice(0,3)">
+              <div class="announcement-badge" [class]="ann.priority">
+                {{ getAnnouncementIcon(ann.priority) }}
+              </div>
+              <div class="announcement-content">
+                <h4>{{ ann.title }}</h4>
+                <p>{{ ann.preview }}</p>
+                <div class="announcement-meta">
+                  <span>{{ ann.date }}</span>
+                  <span>{{ ann.author }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

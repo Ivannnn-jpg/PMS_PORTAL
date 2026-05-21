@@ -1,0 +1,191 @@
+<div class="events-page">
+
+  <!-- Mission Alert Modal -->
+  <div class="mission-overlay" *ngIf="showMissionAlert" (click)="closeMissionAlert()">
+    <div class="mission-card" (click)="$event.stopPropagation()">
+      <div class="mission-badge"><i class="bi bi-heart-pulse-fill"></i> Medical Mission Alert</div>
+      <h2>{{ missionEvent?.title }}</h2>
+      <p class="mission-meta">
+        <i class="bi bi-calendar3"></i> {{ missionEvent?.month }} {{ missionEvent?.day }}, {{ missionEvent?.year }}
+        &nbsp;|&nbsp;
+        <i class="bi bi-geo-alt-fill"></i> {{ missionEvent?.venue }}
+      </p>
+      <p class="mission-desc">{{ missionEvent?.description || 'Join us for this medical mission. Limited slots available — sign up now!' }}</p>
+      <div class="mission-slots" *ngIf="missionEvent?.missionSlotsLeft !== undefined">
+        <i class="bi bi-people-fill"></i> <strong>{{ missionEvent?.missionSlotsLeft }}</strong> volunteer slots remaining
+      </div>
+      <div class="mission-actions">
+        <button class="btn-mission-primary" (click)="registerFromMission()">
+          <i class="bi bi-person-check-fill"></i> Volunteer Now
+        </button>
+        <button class="btn-mission-secondary" (click)="closeMissionAlert()">Remind Me Later</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hub Header -->
+  <div class="hub-header">
+    <div class="hub-title-row">
+      <div class="hub-icon"><i class="bi bi-calendar-event-fill"></i></div>
+      <div>
+        <h1 class="hub-title">Society Events Hub</h1>
+        <p class="hub-sub">Discover PMS seminars, conventions &amp; medical missions</p>
+      </div>
+      <div class="hub-view-toggle">
+        <button class="hvt-btn" [class.active]="currentView === 'calendar'" (click)="setView('calendar')">
+          <i class="bi bi-calendar3"></i> Calendar
+        </button>
+        <button class="hvt-btn" [class.active]="currentView === 'grid'" (click)="setView('grid')">
+          <i class="bi bi-grid-fill"></i> Cards
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row" *ngIf="!isLoading">
+    <div class="stat-chip"><div class="chip-icon upcoming-icon"><i class="bi bi-clock-fill"></i></div><div class="chip-body"><div class="chip-value">{{ upcomingCount }}</div><div class="chip-label">Upcoming Events</div></div></div>
+    <div class="stat-chip"><div class="chip-icon registered-icon"><i class="bi bi-bookmark-check-fill"></i></div><div class="chip-body"><div class="chip-value">{{ registeredCount }}</div><div class="chip-label">My Registrations</div></div></div>
+    <div class="stat-chip"><div class="chip-icon cpd-icon"><i class="bi bi-mortarboard-fill"></i></div><div class="chip-body"><div class="chip-value">{{ totalCpdAvailable }}</div><div class="chip-label">CPD Units Available</div></div></div>
+    <div class="stat-chip"><div class="chip-icon earned-icon"><i class="bi bi-award-fill"></i></div><div class="chip-body"><div class="chip-value">{{ earnedCpdUnits }}</div><div class="chip-label">Units Earned</div></div></div>
+    <div class="stat-chip"><div class="chip-icon month-icon"><i class="bi bi-calendar2-week-fill"></i></div><div class="chip-body"><div class="chip-value">{{ thisMonthCount }}</div><div class="chip-label">This Month</div></div></div>
+  </div>
+
+  <!-- Medical Mission Shortcut Banner -->
+  <div class="mission-shortcut-banner" *ngIf="!isLoading">
+    <div class="msb-left"><div class="msb-icon"><i class="bi bi-heart-pulse-fill"></i></div><div class="msb-text"><strong>Medical Mission Program</strong><span>Join outreach activities and earn service CPD credits</span></div></div>
+    <div class="msb-right"><a routerLink="/member/missions" class="msb-btn"><i class="bi bi-arrow-right-circle-fill"></i> View Missions</a></div>
+  </div>
+
+  <!-- Quick Links -->
+  <div class="quick-links" *ngIf="!isLoading">
+    <a routerLink="/member/cpd" class="ql-card"><i class="bi bi-graph-up-arrow"></i><span>CPD Progress</span></a>
+    <a routerLink="/member/certificates" class="ql-card"><i class="bi bi-award-fill"></i><span>Certificates</span></a>
+    <a routerLink="/member/missions" class="ql-card ql-mission"><i class="bi bi-heart-pulse-fill"></i><span>Missions & Volunteering</span></a>
+  </div>
+
+  <!-- Smart Event Recommendations -->
+<div class="recommendations-section"
+     *ngIf="recommendations.length > 0 && activeTab === 'all'">
+
+  <!-- Header -->
+  <div class="rec-header">
+    <div class="rec-header-left">
+      <div class="rec-icon">
+        <i class="bi bi-stars"></i>
+      </div>
+      <div>
+        <h3>Recommended for You</h3>
+        <p *ngIf="recommendedBecause">
+          Based on your CPD gap in <strong>{{ recommendedBecause }}</strong>
+        </p>
+      </div>
+    </div>
+    <span class="rec-badge">AI Suggestions</span>
+  </div>
+
+  <!-- Cards -->
+  <div class="rec-cards">
+    <div class="rec-card" *ngFor="let rec of recommendations">
+
+      <!-- Date block -->
+      <div class="rc-date">
+        <span class="rc-month">{{ rec.month }}</span>
+        <span class="rc-day">{{ rec.day }}</span>
+      </div>
+
+      <!-- Body -->
+      <div class="rc-body">
+        <div class="rc-type-chip">{{ rec.typeLabel }}</div>
+        <h4 [title]="rec.title">{{ rec.title }}</h4>
+        <p class="rc-meta">
+          <i class="bi bi-geo-alt"></i>{{ rec.venue }}
+          <span class="mx-1" style="opacity:.4;">·</span>
+          <i class="bi bi-mortarboard"></i>{{ rec.cpdUnits }} CPD units
+        </p>
+      </div>
+
+      <!-- Action -->
+      <button class="rc-btn"
+              (click)="toggleRegister(rec)"
+              [disabled]="rec.isRegistered"
+              [attr.aria-label]="rec.isRegistered ? 'Already registered' : 'Register for ' + rec.title">
+        <ng-container *ngIf="!rec.isRegistered">
+          <i class="bi bi-plus-lg"></i> Register
+        </ng-container>
+        <ng-container *ngIf="rec.isRegistered">
+          <i class="bi bi-check-lg"></i> Registered
+        </ng-container>
+      </button>
+
+    </div>
+  </div>
+
+</div>
+
+
+  <!-- Filter Bar (grid view only) -->
+  <div class="filter-bar" *ngIf="currentView === 'grid'">
+    <div class="tab-group"><button *ngFor="let tab of filterTabs" class="tab-btn" [class.active]="activeTab === tab.key" (click)="setTab(tab.key)"><i class="bi" [ngClass]="tab.icon"></i><span>{{ tab.label }}</span><span class="tab-count" *ngIf="tab.key === 'registered' && registeredCount > 0">{{ registeredCount }}</span></button></div>
+    <div class="filter-controls"><div class="search-wrap"><i class="bi bi-search"></i><input [(ngModel)]="searchQuery" (input)="applyFilters()" placeholder="Search events…" class="search-input"></div><select [(ngModel)]="typeFilter" class="type-select"><option value="all">All Types</option><option *ngFor="let t of distinctTypes" [value]="t">{{ t }}</option></select></div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading"><div class="spinner"></div><p>Loading events…</p></div>
+
+  <!-- ═══════════════════ CALENDAR VIEW ═══════════════════ -->
+  <ng-container *ngIf="currentView === 'calendar' && !isLoading">
+    <div class="cal-root">
+      <div class="cal-panel">
+        <div class="cal-head"><div class="cal-head-left"><button class="cal-nav-btn" (click)="prevMonth()"><i class="bi bi-chevron-left"></i></button><div class="cal-month-wrap"><span class="cal-month-name">{{ months[calendarMonth] }}</span><span class="cal-year">{{ calendarYear }}</span></div><button class="cal-nav-btn" (click)="nextMonth()"><i class="bi bi-chevron-right"></i></button></div><div class="cal-head-right"><div class="cal-view-toggle"><button class="cal-view-btn" [class.active]="calendarViewMode === 'month'" (click)="calendarViewMode = 'month'">Month</button><button class="cal-view-btn" [class.active]="calendarViewMode === 'week'" (click)="calendarViewMode = 'week'">Week</button></div><div class="cal-event-tally" *ngIf="events.length > 0"><i class="bi bi-calendar2-check"></i> {{ events.length }} event{{ events.length !== 1 ? 's' : '' }}</div><button class="cal-today-btn" (click)="goToday()"><i class="bi bi-record-circle"></i> Today</button></div></div>
+        <div class="cal-weekdays"><div class="cal-wd" *ngFor="let d of weekDays" [class.cal-wd-weekend]="d === 'Sun' || d === 'Sat'">{{ d }}</div></div>
+        <!-- Month View -->
+        <div class="cal-grid" *ngIf="calendarViewMode === 'month'"><div class="cal-cell" *ngFor="let day of calendarDays; trackBy: trackByDateStr" [class.cal-other]="!day.isCurrentMonth" [class.cal-today]="day.isToday" [class.cal-weekend]="day.isWeekend" [class.cal-has-ev]="day.events.length > 0" [class.cal-selected]="selectedCalDate === day.dateStr" (click)="selectCalDate(day.dateStr)"><span class="cal-day-num">{{ day.day }}</span><div class="cal-pills" *ngIf="day.events.length > 0"><span class="cal-pill" *ngFor="let ev of day.events.slice(0, 2)" [ngClass]="'pill-' + ev.type">{{ ev.typeLabel }}</span><span class="cal-pill-more" *ngIf="day.events.length > 2">+{{ day.events.length - 2 }}</span></div></div></div>
+        <!-- Week View -->
+        <div class="cal-week-grid" *ngIf="calendarViewMode === 'week'"><div class="cal-week-header"><div class="cal-time-col"></div><div class="cal-week-day" *ngFor="let day of weekDays">{{ day }}</div></div><div class="cal-week-body" *ngFor="let hour of weekHours"><div class="cal-time-slot">{{ hour }}</div><div class="cal-week-cell" *ngFor="let day of weekDays"><div class="cal-week-event" *ngFor="let ev of getEventsAt(day, hour)" (click)="viewEvent(ev)">{{ ev.title }}</div></div></div></div>
+        <div class="cal-legend"><span class="cal-leg-label">Event types:</span><span class="cal-leg-chip pill-seminar">Seminar</span><span class="cal-leg-chip pill-convention">Convention</span><span class="cal-leg-chip pill-webinar">Webinar</span><span class="cal-leg-chip pill-medical-mission">Mission</span><span class="cal-leg-chip pill-workshop">Workshop</span></div>
+      </div>
+      <div class="cal-agenda"><div class="cal-agenda-empty" *ngIf="!selectedCalDate"><div class="cal-ae-icon"><i class="bi bi-calendar3"></i></div><p class="cal-ae-title">Pick a day</p><p class="cal-ae-sub">Click any date on the calendar to see its events</p><div class="cal-month-summary" *ngIf="events.length > 0"><div class="cal-ms-item"><span class="cal-ms-num">{{ upcomingCount }}</span><span class="cal-ms-lbl">Upcoming</span></div><div class="cal-ms-sep"></div><div class="cal-ms-item"><span class="cal-ms-num reg">{{ registeredCount }}</span><span class="cal-ms-lbl">Registered</span></div><div class="cal-ms-sep"></div><div class="cal-ms-item"><span class="cal-ms-num cpd">{{ totalCpdAvailable }}</span><span class="cal-ms-lbl">CPD Avail.</span></div></div></div>
+        <ng-container *ngIf="selectedCalDate"><div class="cal-agenda-head"><div class="cal-ah-date"><span class="cal-ah-num">{{ selectedCalDate | date:'d' }}</span><div><span class="cal-ah-weekday">{{ selectedCalDate | date:'EEEE' }}</span><span class="cal-ah-month">{{ selectedCalDate | date:'MMMM yyyy' }}</span></div></div><span class="cal-ah-count" *ngIf="selectedCalEvents.length > 0">{{ selectedCalEvents.length }} event{{ selectedCalEvents.length !== 1 ? 's' : '' }}</span></div>
+        <div class="cal-agenda-none" *ngIf="selectedCalEvents.length === 0"><i class="bi bi-calendar-x"></i><p>No events scheduled</p></div>
+        <div class="cal-agenda-list"><div class="cal-ag-card" *ngFor="let ev of selectedCalEvents" [class.ag-registered]="ev.isRegistered" [ngClass]="'ag-type-' + ev.type" (click)="viewEvent(ev)"><div class="ag-strip" [ngClass]="'strip-' + ev.type"></div><div class="ag-body"><div class="ag-top"><span class="ag-type-pill" [ngClass]="'pill-' + ev.type">{{ ev.typeLabel }}</span><span class="ag-status" [ngClass]="'astat-' + ev.status"><i class="bi" [class.bi-clock-fill]="ev.status === 'upcoming'" [class.bi-broadcast]="ev.status === 'ongoing'" [class.bi-check-circle-fill]="ev.status === 'completed'"></i>{{ ev.status | titlecase }}</span><span class="ag-reg-badge" *ngIf="ev.isRegistered"><i class="bi bi-bookmark-check-fill"></i> Enrolled</span></div><h4 class="ag-title">{{ ev.title }}</h4><div class="ag-meta"><span class="ag-meta-item"><i class="bi bi-clock"></i> {{ ev.time }}</span><span class="ag-meta-sep">·</span><span class="ag-meta-item"><i class="bi bi-geo-alt"></i> {{ ev.venue }}</span></div><div class="ag-footer"><span class="ag-cpd" *ngIf="ev.cpdUnits > 0"><i class="bi bi-mortarboard-fill"></i> {{ ev.cpdUnits }} CPD units</span><span class="ag-att checked-in" *ngIf="ev.isRegistered && ev.checkInTime && !ev.checkOutTime"><i class="bi bi-box-arrow-in-right"></i> Checked In</span><span class="ag-att completed" *ngIf="ev.isRegistered && ev.checkOutTime"><i class="bi bi-patch-check-fill"></i> Completed</span></div></div><div class="ag-caret"><i class="bi bi-chevron-right"></i></div></div></div></ng-container>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══════════════════ EVENTS GRID VIEW ═══════════════════ -->
+  <div class="events-grid" *ngIf="!isLoading && currentView === 'grid'">
+    <div class="event-card" *ngFor="let event of filteredEvents" [class.card-registered]="event.isRegistered" [class.card-completed]="event.status === 'completed'" [class.card-mission]="event.isMission">
+      <!-- Event image (if uploaded by admin) -->
+      <div class="card-image" *ngIf="event.imageUrl" (click)="viewEvent(event)">
+        <img [src]="event.imageUrl" [alt]="event.title" loading="lazy" />
+        <div class="card-image-pills">
+          <span class="type-pill" [ngClass]="'type-' + event.type">{{ event.typeLabel }}</span>
+          <span class="status-pill" [ngClass]="'status-' + event.status"><i class="bi" [class.bi-clock]="event.status === 'upcoming'" [class.bi-play-circle-fill]="event.status === 'ongoing'" [class.bi-patch-check-fill]="event.status === 'completed'"></i>{{ event.status | titlecase }}</span>
+        </div>
+      </div>
+      <div class="card-top-bar" *ngIf="!event.imageUrl"><span class="type-pill" [ngClass]="'type-' + event.type">{{ event.typeLabel }}</span><span class="status-pill" [ngClass]="'status-' + event.status"><i class="bi" [class.bi-clock]="event.status === 'upcoming'" [class.bi-play-circle-fill]="event.status === 'ongoing'" [class.bi-patch-check-fill]="event.status === 'completed'"></i>{{ event.status | titlecase }}</span></div>
+      <div class="mission-indicator" *ngIf="event.isMission"><i class="bi bi-heart-pulse-fill"></i> Medical Mission</div>
+      <div class="card-date-row"><div class="date-block"><span class="date-month">{{ event.month }}</span><span class="date-day">{{ event.day }}</span><span class="date-year">{{ event.year }}</span></div><div class="card-meta-stack"><h3 class="card-title">{{ event.title }}</h3><p class="card-desc">{{ event.description }}</p></div></div>
+      <div class="meta-grid"><div class="meta-item"><i class="bi bi-geo-alt-fill"></i><span>{{ event.venue }}</span></div><div class="meta-item"><i class="bi bi-clock"></i><span>{{ event.time }}</span></div><div class="meta-item" *ngIf="event.cpdUnits > 0"><i class="bi bi-mortarboard-fill"></i><span>{{ event.cpdUnits }} CPD Units</span></div><div class="meta-item" *ngIf="event.organizer"><i class="bi bi-building"></i><span>{{ event.organizer }}</span></div></div>
+      <div class="social-proof" *ngIf="event.colleaguesGoing && event.colleaguesGoing > 0 && event.status === 'upcoming'"><i class="bi bi-people-fill"></i> <strong>{{ event.colleaguesGoing }}</strong> colleagues going</div>
+      <div class="enrollment-bar" *ngIf="event.slots"><div class="enroll-track"><div class="enroll-fill" [style.width.%]="getEnrollmentPct(event)"></div></div><span class="enroll-text">{{ event.enrolled }}/{{ event.slots }} enrolled · {{ event.slots - event.enrolled }} left</span></div>
+
+      <!-- Attendance Flow (registered events) -->
+      <div class="att-flow" *ngIf="event.isRegistered"><div class="att-steps"><div class="att-step" [class.step-done]="getAttStep(event) >= 1" [class.step-active]="getAttStep(event) === 0"><div class="step-dot"><i class="bi" [ngClass]="getAttStep(event) >= 1 ? 'bi-check-lg' : 'bi-hourglass-split'"></i></div><span class="step-label">Check-In</span></div><div class="att-step-line" [class.line-done]="getAttStep(event) >= 1"></div><div class="att-step" [class.step-done]="getAttStep(event) >= 2" [class.step-active]="getAttStep(event) === 1"><div class="step-dot"><i class="bi" [ngClass]="getAttStep(event) >= 2 ? 'bi-check-lg' : 'bi-box-arrow-in-right'"></i></div><span class="step-label">Check-Out</span></div><div class="att-step-line" [class.line-done]="getAttStep(event) >= 2"></div><div class="att-step" [class.step-done]="getAttStep(event) >= 2"><div class="step-dot"><i class="bi" [ngClass]="getAttStep(event) >= 2 ? 'bi-patch-check-fill' : 'bi-award'"></i></div><span class="step-label">Completed</span></div></div><div class="att-completed-row" *ngIf="event.checkOutTime || event.receiptGenerated"><i class="bi bi-patch-check-fill"></i><span>Completed · <strong>{{ event.cpdUnits }} CPD units earned</strong></span><span class="att-times" *ngIf="event.checkInTime || event.checkOutTime"><ng-container *ngIf="event.checkInTime">In: {{ event.checkInTime | date:'h:mm a' }}</ng-container><ng-container *ngIf="event.checkOutTime"> · Out: {{ event.checkOutTime | date:'h:mm a' }}</ng-container></span><button class="btn-certificate" *ngIf="event.receiptGenerated || event.checkOutTime" (click)="openCertificate(event); $event.stopPropagation()" title="Download CPD Certificate"><i class="bi bi-award-fill"></i> Certificate</button></div></div>
+
+      <div class="card-footer"><span class="fee-tag" [class.free]="event.fee === 0">{{ event.fee === 0 ? 'Free' : '₱' + (event.fee | number) }}</span><div class="footer-actions"><button class="btn-detail" (click)="viewEvent(event)"><i class="bi bi-arrow-right-circle"></i> Details</button><button class="btn-qr" (click)="openMemberScanner(event); $event.stopPropagation()" title="Scan event QR"><i class="bi bi-qr-code-scan"></i></button><button class="btn-receipt" *ngIf="event.receiptGenerated" (click)="downloadReceipt(event); $event.stopPropagation()" title="Download receipt"><i class="bi bi-file-earmark-check"></i></button><ng-container *ngIf="!event.isRegistered && event.status !== 'completed'"><ng-container *ngIf="isEventFull(event) && event.waitlistEnabled"><button class="btn-waitlist" *ngIf="!event.isWaitlisted" (click)="joinWaitlist(event)"><i class="bi bi-list-ol"></i> Join Waitlist</button><button class="btn-waitlist btn-on-waitlist" *ngIf="event.isWaitlisted" (click)="leaveWaitlist(event)"><i class="bi bi-hourglass-split"></i> #{{ event.waitlistPosition }} on List</button></ng-container><span class="full-badge" *ngIf="isEventFull(event) && !event.waitlistEnabled"><i class="bi bi-slash-circle"></i> Full</span></ng-container><button class="btn-unregister" *ngIf="event.isRegistered && !event.checkInTime" (click)="toggleRegister(event)" title="Cancel registration"><i class="bi bi-x-circle"></i></button></div></div>
+    </div>
+    <div class="empty-state" *ngIf="filteredEvents.length === 0"><i class="bi bi-calendar-x"></i><p>No events found</p><button class="btn-clear" (click)="resetFilters()"><i class="bi bi-arrow-counterclockwise"></i> Clear Filters</button></div>
+  </div>
+
+  <!-- ═════════════ QR MODAL (Member QR Badge) ═════════════ -->
+  <div class="modal-backdrop" *ngIf="qrEvent" (click)="closeQrModal()"><div class="qr-modal" (click)="$event.stopPropagation()"><div class="qm-header"><div class="qm-header-left"><div class="qm-header-icon"><i class="bi bi-qr-code-scan"></i></div><div><h3>My Event QR Badge</h3><p>{{ qrEvent.title }}</p></div></div><button class="close-btn" (click)="closeQrModal()"><i class="bi bi-x-lg"></i></button></div><div class="qm-body"><div class="qr-frame"><img [src]="qrImageUrl" alt="QR Code" width="240" height="240" /><div class="qr-scan-line"></div></div><p class="qr-instruction"><i class="bi bi-info-circle-fill"></i> Use this QR at the venue for check‑in / check‑out.</p><div class="qr-att-status"><div class="qas-item" [class.qas-done]="qrEvent.checkInTime" [class.qas-pending]="!qrEvent.checkInTime"><i class="bi" [ngClass]="qrEvent.checkInTime ? 'bi-check-circle-fill' : 'bi-circle'"></i><div><strong>Check-In</strong><span>{{ qrEvent.checkInTime ? (qrEvent.checkInTime | date:'h:mm a, MMM d') : 'Not yet checked in' }}</span></div></div><div class="qas-divider"></div><div class="qas-item" [class.qas-done]="qrEvent.checkOutTime" [class.qas-pending]="!qrEvent.checkOutTime"><i class="bi" [ngClass]="qrEvent.checkOutTime ? 'bi-check-circle-fill' : 'bi-circle'"></i><div><strong>Check-Out</strong><span>{{ qrEvent.checkOutTime ? (qrEvent.checkOutTime | date:'h:mm a, MMM d') : 'Not yet checked out' }}</span></div></div></div><div class="qr-reg-details"><div class="qrd-row"><i class="bi bi-calendar3"></i><span>{{ qrEvent.month }} {{ qrEvent.day }}, {{ qrEvent.year }}</span></div><div class="qrd-row"><i class="bi bi-geo-alt-fill"></i><span>{{ qrEvent.venue }}</span></div><div class="qrd-row"><i class="bi bi-clock-fill"></i><span>{{ qrEvent.time }}</span></div><div class="qrd-row"><i class="bi bi-mortarboard-fill"></i><span>{{ qrEvent.cpdUnits }} CPD units on completion</span></div></div><div class="qr-cpd-note" *ngIf="qrEvent.checkOutTime"><i class="bi bi-patch-check-fill"></i> <strong>{{ qrEvent.cpdUnits }} CPD units credited!</strong> Attendance completed.</div></div><div class="qm-footer"><button class="btn-outline-modal" (click)="closeQrModal()">Close</button><button class="btn-qr-dl" (click)="downloadQr(qrEvent)" *ngIf="qrEvent.qrCode"><i class="bi bi-download"></i> Download QR</button><button class="btn-qr-receipt" *ngIf="qrEvent.receiptGenerated" (click)="downloadReceipt(qrEvent); closeQrModal()"><i class="bi bi-file-earmark-check-fill"></i> Receipt</button></div></div></div>
+
+  <!-- ═════════ MEMBER SCANNER MODAL (Check‑in/out via QR) ═════════ -->
+  <div class="modal-backdrop" *ngIf="memberScannerEventId !== null" (click)="closeMemberScanner()"><div class="member-scanner-modal" (click)="$event.stopPropagation()"><div class="member-scanner-card"><div class="msc-header"><i class="bi bi-qr-code-scan"></i> <span>Scan Event QR Code</span><button class="msc-close" (click)="closeMemberScanner()"><i class="bi bi-x-lg"></i></button></div><div class="msc-status-bar"><div class="msc-dot" [class.dot-live]="memberScannerActive" [class.dot-off]="!memberScannerActive"></div><span>{{ memberScannerStatus || (memberScannerActive ? 'Camera ready – point at QR code' : 'Initializing camera…') }}</span></div><div class="msc-tabs"><button class="msc-tab" [class.active]="scanMode === 'camera'" (click)="setScanMode('camera')"><i class="bi bi-camera-fill"></i> Camera</button><button class="msc-tab" [class.active]="scanMode === 'upload'" (click)="setScanMode('upload')"><i class="bi bi-image-fill"></i> Upload QR</button></div><div class="msc-viewport"><div id="member-qr-reader" *ngIf="scanMode === 'camera'"></div><div class="msc-upload-area" *ngIf="scanMode === 'upload'"><input type="file" accept="image/*" #qrFileInput (change)="onQrFileSelected(qrFileInput)" style="display: none;" /><button class="msc-upload-label" (click)="qrFileInput.click()" [class.uploading]="isUploadingQr"><i class="bi" [ngClass]="isUploadingQr ? 'bi-arrow-repeat msc-spin' : 'bi-cloud-upload-fill'"></i><span>{{ isUploadingQr ? 'Reading QR…' : 'Select image with QR code' }}</span></button></div><div class="msc-corners" *ngIf="scanMode === 'camera'"><div class="msc-corner tl"></div><div class="msc-corner tr"></div><div class="msc-corner bl"></div><div class="msc-corner br"></div></div></div><div class="msc-hint" *ngIf="!memberScanResult"><i class="bi bi-info-circle"></i> Point camera at the <strong>event QR code</strong> (displayed at venue).<br><i class="bi bi-clock-history"></i> Works for self check‑in, check‑out & registration.</div><div class="scan-result-banner" *ngIf="memberScanResult"><i class="bi bi-check-circle-fill"></i><div><strong>Attendance updated!</strong><span *ngIf="memberScanResult.action === 'CHECK_IN'">Checked in successfully.</span><span *ngIf="memberScanResult.action === 'CHECK_OUT'">Checked out – {{ memberScanResult.cpdUnits }} CPD units earned.</span><span *ngIf="memberScanResult.action === 'REGISTERED_AND_CHECKED_IN'">Registered & checked in.</span></div></div><div class="msc-direct-row" *ngIf="!memberScanResult"><button class="eqcm-direct-btn" (click)="directCheckIn(getEventById(memberScannerEventId))"><i class="bi bi-arrow-repeat"></i> Or use direct check‑in (no QR)</button></div></div></div></div>
+
+  <!-- ═════════ CPD CERTIFICATE PRINT OVERLAY ═════════ -->
+  <div class="cert-overlay" *ngIf="showCertificate" (click)="closeCertificate()"><div class="cert-modal" (click)="$event.stopPropagation()"><div class="cert-actions no-print"><div class="cert-actions-left"><i class="bi bi-award-fill cert-modal-icon"></i><span>CPD Completion Certificate</span></div><div class="cert-actions-right"><button class="ca-btn ca-print" (click)="printCertificate()"><i class="bi bi-printer-fill"></i> Save as PDF</button><button class="ca-btn ca-close" (click)="closeCertificate()"><i class="bi bi-x-lg"></i></button></div></div><div class="cert-loading no-print" *ngIf="isLoadingCertificate"><i class="bi bi-arrow-repeat spin"></i> Loading certificate…</div><div class="certificate print-target" *ngIf="certificateData && !isLoadingCertificate"><div class="cert-head"><div class="cert-logo-row"><div class="cert-logo-circle"><i class="bi bi-hospital-fill"></i></div><div><div class="cert-org">Pampanga Medical Society</div><div class="cert-org-sub">Philippine Medical Association — Pampanga Chapter</div></div></div><div class="cert-receipt-no"># {{ certificateData.receiptNumber }}</div></div><div class="cert-gold-bar"></div><div class="cert-body"><div class="cert-presents">This certifies that</div><div class="cert-name">{{ certificateData.memberName }}</div><div class="cert-presents">has successfully completed</div><div class="cert-event-title">{{ certificateData.eventTitle }}</div><div class="cert-event-meta"><span><i class="bi bi-calendar3"></i> {{ certificateData.eventDate | date:'MMMM d, y' }}</span><span *ngIf="certificateData.eventTime"><i class="bi bi-clock"></i> {{ certificateData.eventTime }}</span><span *ngIf="certificateData.venue"><i class="bi bi-geo-alt-fill"></i> {{ certificateData.venue }}</span></div><div class="cert-cpd-badge"><div class="cpd-badge-circle"><span class="cpd-num">{{ certificateData.cpdUnits }}</span><span class="cpd-lbl">CPD<br>Units</span></div><div class="cpd-badge-text"><strong>Continuing Professional Development</strong><span>Credited toward PRC 3-Year Renewal Cycle</span></div></div><div class="cert-attendance"><div class="ca-item"><i class="bi bi-box-arrow-in-right"></i><span>Check-In: <strong>{{ certificateData.checkInTime | date:'h:mm a' }}</strong></span></div><div class="ca-sep">—</div><div class="ca-item"><i class="bi bi-box-arrow-right"></i><span>Check-Out: <strong>{{ certificateData.checkOutTime | date:'h:mm a' }}</strong></span></div></div></div><div class="cert-gold-bar"></div><div class="cert-foot"><div class="cf-sig"><div class="cf-sig-line"></div><div class="cf-sig-name">PMS Secretary</div><div class="cf-sig-title">Pampanga Medical Society</div></div><div class="cf-seal"><div class="cf-seal-circle"><i class="bi bi-patch-check-fill"></i><span>PMS OFFICIAL</span></div></div><div class="cf-sig"><div class="cf-sig-line"></div><div class="cf-sig-name">PMS President</div><div class="cf-sig-title">Pampanga Medical Society</div></div></div><div class="cert-footnote">This certificate is electronically generated and valid without a handwritten signature. · PMS Digital Records</div></div></div></div>
+
+</div>

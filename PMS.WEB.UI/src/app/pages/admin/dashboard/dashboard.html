@@ -1,0 +1,308 @@
+<div class="dashboard">
+
+  <!-- ── Dashboard Header (Serial Position Effect: prime info first) ── -->
+  <div class="dash-header">
+    <div class="dash-header-left">
+      <div class="dash-greeting">
+        <span class="greeting-eyebrow">Admin Portal</span>
+        <h1 class="greeting-title">Dashboard Overview</h1>
+        <p class="greeting-sub">Pampanga Medical Society · Real-time member data</p>
+      </div>
+    </div>
+    <div class="dash-header-right">
+      <div class="dash-date-chip">
+        <i class="bi bi-calendar3"></i>
+        <span>{{ today | date:'MMMM d, yyyy' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tabs (Hick's Law: 3 clear options, icon + label) ──────────── -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn" role="tab" [class.active]="activeTab==='overview'"
+            [attr.aria-selected]="activeTab==='overview'"
+            (click)="setActiveTab('overview')">
+      <i class="bi bi-speedometer2"></i>
+      <span>Overview</span>
+    </button>
+    <button class="tab-btn" role="tab" [class.active]="activeTab==='analytics'"
+            [attr.aria-selected]="activeTab==='analytics'"
+            (click)="setActiveTab('analytics')">
+      <i class="bi bi-graph-up-arrow"></i>
+      <span>Analytics</span>
+    </button>
+    <button class="tab-btn" role="tab" [class.active]="activeTab==='reports'"
+            [attr.aria-selected]="activeTab==='reports'"
+            (click)="setActiveTab('reports')">
+      <i class="bi bi-file-earmark-bar-graph"></i>
+      <span>Reports</span>
+    </button>
+    <div class="tab-indicator"></div>
+  </div>
+
+  <div class="dashboard-content" role="tabpanel">
+
+    <!-- ════════════════════════════════════════════════════════
+         OVERVIEW TAB
+    ═══════════════════════════════════════════════════════════ -->
+    @if (activeTab === 'overview') {
+
+      <!-- Stats Grid (Fitts's Law: large targets; Von Restorff: colour accent per card) -->
+      <div class="stats-grid">
+        @if (isLoading) {
+          @for (_ of [1,2,3,4]; track $index) {
+            <div class="stat-card skeleton-card">
+              <div class="skeleton-icon"></div>
+              <div class="skeleton-lines">
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line long"></div>
+                <div class="skeleton-line medium"></div>
+              </div>
+            </div>
+          }
+        } @else {
+          @for (card of statsCards; track card.label; let i = $index) {
+            <div class="stat-card" [style.--i]="i">
+              <div class="stat-icon" [style.backgroundColor]="card.iconBg">
+                <i [class]="card.icon"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">{{ card.label }}</span>
+                @if (card.label === 'Total Income') {
+                  <h2 class="stat-value">₱{{ card.value | number }}</h2>
+                } @else {
+                  <h2 class="stat-value">{{ card.value | number }}</h2>
+                }
+                <span class="stat-trend"
+                      [class.positive]="card.trend > 0"
+                      [class.negative]="card.trend < 0"
+                      [class.neutral]="card.trend === 0">
+                  <i class="bi"
+                     [class.bi-arrow-up-short]="card.trend > 0"
+                     [class.bi-arrow-down-short]="card.trend < 0"
+                     [class.bi-dash]="card.trend === 0"></i>
+                  {{ card.trend > 0 ? '+' : '' }}{{ card.trend }}% vs last month
+                </span>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Two-column: Chart + Members (Miller's Law: chunked into 2 groups) -->
+      <div class="two-columns">
+
+        <!-- Membership Growth Chart -->
+        <div class="card" style="--i:4">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>Membership Growth</h3>
+              <span class="subtitle">Last 6 months</span>
+            </div>
+            <span class="card-badge badge-primary">Live</span>
+          </div>
+          <div class="chart-container">
+            @if (isLoading) { <div class="chart-skeleton"></div> }
+            @else            { <canvas id="memberChart"></canvas> }
+          </div>
+        </div>
+
+        <!-- Recent Members -->
+        <div class="card" style="--i:5">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>Recent Members</h3>
+              <span class="subtitle">Latest signups</span>
+            </div>
+          </div>
+          <div class="member-list">
+            @if (isLoading) {
+              @for (_ of [1,2,3,4,5]; track $index) {
+                <div class="member-item skeleton-member">
+                  <div class="skeleton-avatar"></div>
+                  <div class="skeleton-lines">
+                    <div class="skeleton-line long"></div>
+                    <div class="skeleton-line short"></div>
+                  </div>
+                </div>
+              }
+            } @else if (recentMembers.length === 0) {
+              <div class="empty-state">
+                <i class="bi bi-people"></i>
+                <p>No members yet</p>
+              </div>
+            } @else {
+              @for (m of recentMembers; track m.membership_id; let i = $index) {
+                <div class="member-item">
+                  <div class="member-avatar-circle">
+                    {{ m.full_name?.charAt(0) ?? '?' }}
+                  </div>
+                  <div class="member-details">
+                    <strong>{{ m.full_name }}</strong>
+                    <span class="member-id">{{ m.membership_id }}</span>
+                  </div>
+                  <span class="status-pill" [class.active]="m.status==='active'">
+                    {{ m.status }}
+                  </span>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity Table (Law of Proximity: rows, Gestalt grouping) -->
+      <div class="card full-width" style="--i:6">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h3>Recent Activity</h3>
+            <span class="subtitle">Audit log — last 10 entries</span>
+          </div>
+        </div>
+        <div class="table-responsive">
+          @if (isLoading) {
+            <div class="table-skeleton">
+              @for (_ of [1,2,3,4,5]; track $index) {
+                <div class="skeleton-row">
+                  <div class="skeleton-line medium"></div>
+                  <div class="skeleton-line long"></div>
+                  <div class="skeleton-line short"></div>
+                </div>
+              }
+            </div>
+          } @else if (recentActivities.length === 0) {
+            <div class="empty-state">
+              <i class="bi bi-clock-history"></i>
+              <p>No activity recorded yet</p>
+            </div>
+          } @else {
+            <table class="activity-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th><i class="bi bi-person-badge me-1"></i>User</th>
+                  <th><i class="bi bi-activity me-1"></i>Action</th>
+                  <th><i class="bi bi-clock me-1"></i>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of recentActivities; track a.timestamp; let i = $index) {
+                  <tr>
+                    <td class="row-num">{{ i + 1 }}</td>
+                    <td>{{ a.email || 'System' }}</td>
+                    <td><span class="action-chip">{{ a.action }}</span></td>
+                    <td class="ts-col">{{ a.timestamp | date:'MMM d, y · h:mm a' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ════════════════════════════════════════════════════════
+         ANALYTICS TAB
+    ═══════════════════════════════════════════════════════════ -->
+    @if (activeTab === 'analytics') {
+      <div class="two-columns">
+
+        <div class="card" style="--i:0">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>Revenue Trend</h3>
+              <span class="subtitle">Monthly income (PHP)</span>
+            </div>
+          </div>
+          <div class="chart-container"><canvas id="revenueChart"></canvas></div>
+        </div>
+
+        <!-- Summary (Gestalt Similarity: coloured left borders = semantic grouping) -->
+        <div class="card" style="--i:1">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>Member Status</h3>
+              <span class="subtitle">Current snapshot</span>
+            </div>
+          </div>
+          <div class="analytics-summary">
+            <div class="summary-item si-default">
+              <div class="si-label-group">
+                <i class="bi bi-people-fill"></i>
+                <span class="summary-label">Total Members</span>
+              </div>
+              <span class="summary-value">{{ stats.totalMembers | number }}</span>
+            </div>
+            <div class="summary-item si-green">
+              <div class="si-label-group">
+                <i class="bi bi-person-check-fill"></i>
+                <span class="summary-label">Active Members</span>
+              </div>
+              <span class="summary-value green">{{ stats.activeMembers | number }}</span>
+            </div>
+            <div class="summary-item si-orange">
+              <div class="si-label-group">
+                <i class="bi bi-hourglass-split"></i>
+                <span class="summary-label">Pending CPD Requests</span>
+              </div>
+              <span class="summary-value orange">{{ stats.pendingCpd | number }}</span>
+            </div>
+            <div class="summary-item si-blue">
+              <div class="si-label-group">
+                <i class="bi bi-calendar-event-fill"></i>
+                <span class="summary-label">Active Events</span>
+              </div>
+              <span class="summary-value blue">{{ stats.activeEvents | number }}</span>
+            </div>
+            <div class="summary-item si-primary">
+              <div class="si-label-group">
+                <i class="bi bi-cash-coin"></i>
+                <span class="summary-label">Total Revenue</span>
+              </div>
+              <span class="summary-value primary">₱{{ stats.totalIncome | number }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ════════════════════════════════════════════════════════
+         REPORTS TAB  (Tesler's Law: hide complexity, expose essentials)
+    ═══════════════════════════════════════════════════════════ -->
+    @if (activeTab === 'reports') {
+      <div class="card" style="--i:0">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h3>Generate Report</h3>
+            <span class="subtitle">Export data as PDF</span>
+          </div>
+          <i class="bi bi-file-earmark-pdf report-header-icon"></i>
+        </div>
+        <div class="report-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reportType">Report Type</label>
+              <select id="reportType" [(ngModel)]="reportType" class="form-control">
+                <option value="members">Member Report</option>
+                <option value="financial">Financial Report</option>
+                <option value="events">Events Report</option>
+                <option value="cpd">CPD Report</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reportMonth">Date Range</label>
+              <input id="reportMonth" type="month" [(ngModel)]="reportMonth" class="form-control">
+            </div>
+            <div class="form-group action-group">
+              <button class="btn-generate" (click)="generateReport()">
+                <i class="bi bi-file-pdf-fill"></i>
+                <span>Generate PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

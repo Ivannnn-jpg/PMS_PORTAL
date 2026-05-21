@@ -1,0 +1,267 @@
+<div class="detail-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <button class="back-btn" (click)="goBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <span class="breadcrumb-trail">
+        <a routerLink="/admin/members" class="crumb-link">Members</a>
+        <i class="bi bi-chevron-right crumb-sep"></i>
+        <span class="crumb-current">{{ isLoading ? 'Loading…' : (member?.first_name + ' ' + member?.last_name) }}</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <div class="spinner-ring"></div>
+    <p>Loading member profile…</p>
+  </div>
+
+  <!-- Content -->
+  <div class="detail-layout" *ngIf="!isLoading && member">
+
+    <!-- LEFT: Profile -->
+    <div class="detail-main">
+
+      <!-- Profile Card -->
+      <div class="profile-card">
+        <div class="profile-banner"></div>
+        <div class="profile-body">
+          <div class="avatar-wrap">
+            <img *ngIf="photoUrl" [src]="photoUrl" alt="photo" class="avatar-img" />
+            <div *ngIf="!photoUrl" class="avatar-initials">
+              {{ member.first_name?.[0] }}{{ member.last_name?.[0] }}
+            </div>
+            <span class="status-dot" [class.dot-active]="member.status === 'active'"
+                  [class.dot-inactive]="member.status !== 'active'"></span>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name-row">
+              <h2>{{ member.first_name }} {{ member.middle_name ? member.middle_name + ' ' : '' }}{{ member.last_name }}</h2>
+              <span class="member-id-badge">{{ memberId4Digit }}</span>
+            </div>
+            <p class="specialty">{{ member.specialty || 'No specialty listed' }}</p>
+            <div class="profile-badges">
+              <span class="badge-status" [class.active]="member.status === 'active'"
+                    [class.inactive]="member.status !== 'active'">
+                <i class="bi" [class.bi-check-circle-fill]="member.status === 'active'"
+                              [class.bi-x-circle-fill]="member.status !== 'active'"></i>
+                {{ member.status | titlecase }}
+              </span>
+              <span class="badge-health" [class]="healthLabel">
+                <i class="bi bi-heart-pulse"></i>
+                CPD {{ healthLabel === 'on-track' ? 'On Track' : healthLabel === 'caution' ? 'Caution' : 'At Risk' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit / View Form -->
+      <div class="form-card" *ngIf="!isEditMode">
+        <div class="card-section-header">
+          <i class="bi bi-person-lines-fill"></i>
+          <h3>Profile Information</h3>
+          <button class="btn-edit-profile" (click)="enterEdit()">
+            <i class="bi bi-pencil-fill"></i> Edit
+          </button>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label"><i class="bi bi-envelope"></i> Email</span>
+            <span class="info-value">{{ member.email }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label"><i class="bi bi-telephone"></i> Phone</span>
+            <span class="info-value">{{ member.phone_number || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label"><i class="bi bi-card-text"></i> License #</span>
+            <span class="info-value">{{ member.license_number || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label"><i class="bi bi-hospital"></i> Specialty</span>
+            <span class="info-value">{{ member.specialty || '—' }}</span>
+          </div>
+          <div class="info-item info-full">
+            <span class="info-label"><i class="bi bi-geo-alt"></i> Address</span>
+            <span class="info-value">{{ member.address || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label"><i class="bi bi-calendar-check"></i> Member Since</span>
+            <span class="info-value">{{ member.created_at | date:'MMM d, y' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label"><i class="bi bi-activity"></i> Status</span>
+            <span class="info-value">{{ member.status | titlecase }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Form -->
+      <div class="form-card" *ngIf="isEditMode">
+        <div class="card-section-header">
+          <i class="bi bi-pencil-fill"></i>
+          <h3>Edit Profile</h3>
+        </div>
+
+        <div class="edit-form-body">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">First Name</label>
+              <input type="text" class="form-input" [(ngModel)]="form.first_name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Middle Name</label>
+              <input type="text" class="form-input" [(ngModel)]="form.middle_name" placeholder="Optional" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input type="text" class="form-input" [(ngModel)]="form.last_name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-input" [(ngModel)]="form.email" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="text" class="form-input" [(ngModel)]="form.phone_number" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">License Number</label>
+              <input type="text" class="form-input" [(ngModel)]="form.license_number" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Specialty</label>
+              <select class="form-input" [(ngModel)]="form.specialty">
+                <option value="">Select specialty</option>
+                <option *ngFor="let s of specialties" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select class="form-input" [(ngModel)]="form.status">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address</label>
+            <textarea class="form-textarea" [(ngModel)]="form.address" rows="2"
+                      placeholder="Full address"></textarea>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">CPD Points Earned</label>
+              <input type="number" class="form-input" [(ngModel)]="form.cpd_points_earned" min="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">CPD Points Required</label>
+              <input type="number" class="form-input" [(ngModel)]="form.cpd_required" min="0" />
+            </div>
+          </div>
+
+          <div class="edit-actions">
+            <button class="btn-cancel" (click)="cancelEdit()" [disabled]="isSaving">
+              <i class="bi bi-x"></i> Cancel
+            </button>
+            <button class="btn-save" (click)="save()" [disabled]="isSaving">
+              <span *ngIf="!isSaving"><i class="bi bi-check-lg"></i> Save Changes</span>
+              <span *ngIf="isSaving"><i class="bi bi-arrow-repeat spin"></i> Saving…</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Stats Sidebar -->
+    <div class="detail-sidebar">
+
+      <!-- CPD Overview -->
+      <div class="stat-card">
+        <div class="card-section-header">
+          <i class="bi bi-mortarboard-fill"></i>
+          <h3>CPD Overview</h3>
+        </div>
+        <div class="cpd-body">
+          <div class="cpd-ring-wrap">
+            <svg class="cpd-ring" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#E2E8E6" stroke-width="8"/>
+              <circle cx="40" cy="40" r="34" fill="none"
+                      [attr.stroke]="healthLabel === 'on-track' ? '#059669' : healthLabel === 'caution' ? '#D97706' : '#DC2626'"
+                      stroke-width="8" stroke-linecap="round"
+                      [attr.stroke-dasharray]="213.6"
+                      [attr.stroke-dashoffset]="213.6 - (213.6 * cpdPct / 100)"
+                      transform="rotate(-90 40 40)"/>
+              <text x="40" y="44" text-anchor="middle" font-size="16" font-weight="800"
+                    [attr.fill]="healthLabel === 'on-track' ? '#059669' : healthLabel === 'caution' ? '#D97706' : '#DC2626'">
+                {{ cpdPct }}%
+              </text>
+            </svg>
+          </div>
+          <div class="cpd-stats">
+            <div class="cpd-stat-row">
+              <span>Points Earned</span>
+              <strong>{{ member.cpd_points_earned || 0 }}</strong>
+            </div>
+            <div class="cpd-stat-row">
+              <span>Required</span>
+              <strong>{{ member.cpd_required || 0 }}</strong>
+            </div>
+            <div class="cpd-stat-row">
+              <span>Remaining</span>
+              <strong>{{ cpdRemaining }}</strong>
+            </div>
+          </div>
+          <div class="cpd-bar-wrap">
+            <div class="cpd-bar-track">
+              <div class="cpd-bar-fill" [style.width.%]="cpdPct"
+                   [style.background]="healthLabel === 'on-track' ? '#059669' : healthLabel === 'caution' ? '#D97706' : '#DC2626'">
+              </div>
+            </div>
+            <div class="cpd-bar-label" [class]="healthLabel">
+              {{ healthLabel === 'on-track' ? '✓ On Track' : healthLabel === 'caution' ? '⚠ Needs Attention' : '✗ At Risk' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="stat-card">
+        <div class="card-section-header">
+          <i class="bi bi-bar-chart-fill"></i>
+          <h3>Quick Stats</h3>
+        </div>
+        <div class="quick-stats-body">
+          <div class="qs-item">
+            <div class="qs-icon"><i class="bi bi-calendar-event"></i></div>
+            <div><strong>{{ member.events_attended ?? '—' }}</strong><span>Events Attended</span></div>
+          </div>
+          <div class="qs-item">
+            <div class="qs-icon"><i class="bi bi-heart-pulse"></i></div>
+            <div><strong>{{ member.missions_joined ?? '—' }}</strong><span>Missions Joined</span></div>
+          </div>
+          <div class="qs-item">
+            <div class="qs-icon"><i class="bi bi-award"></i></div>
+            <div><strong>{{ member.certificates_issued ?? '—' }}</strong><span>Certificates</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+

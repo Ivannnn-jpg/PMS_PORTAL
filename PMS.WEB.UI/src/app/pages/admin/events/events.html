@@ -1,0 +1,768 @@
+<div class="events-container">
+
+  <!-- ── Page Header ── -->
+  <div class="page-nav">
+    <div class="pn-left">
+      <div class="pn-icon"><i class="bi bi-calendar-event-fill"></i></div>
+      <div class="pn-text">
+        <h1>Events Management</h1>
+        <p>Create, manage and track PMS events &amp; attendance</p>
+      </div>
+    </div>
+    <div class="pn-actions">
+      <div class="view-toggle">
+        <button class="vt-btn" [class.active]="currentView === 'calendar'" (click)="setView('calendar')">
+          <i class="bi bi-calendar3"></i><span class="vt-label">Calendar</span>
+        </button>
+        <button class="vt-btn" [class.active]="currentView === 'list'" (click)="setView('list')">
+          <i class="bi bi-list-ul"></i><span class="vt-label">All Events</span>
+        </button>
+      </div>
+      <button class="btn-create" (click)="goToCreate()">
+        <i class="bi bi-plus-lg"></i> <span class="btn-create-label">New Event</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ CALENDAR VIEW ══════════════════════════════ -->
+  <div *ngIf="currentView === 'calendar'">
+
+    <div class="cal-stats-grid">
+      <div class="cal-stat">
+        <div class="cstat-icon cstat-total"><i class="bi bi-calendar-event-fill"></i></div>
+        <div>
+          <div class="cstat-label">This month</div>
+          <div class="cstat-val">{{ calendarStats.total }}</div>
+        </div>
+      </div>
+      <div class="cal-stat">
+        <div class="cstat-icon cstat-upcoming"><i class="bi bi-clock-fill"></i></div>
+        <div>
+          <div class="cstat-label">Upcoming</div>
+          <div class="cstat-val">{{ calendarStats.upcoming }}</div>
+        </div>
+      </div>
+      <div class="cal-stat">
+        <div class="cstat-icon cstat-ongoing"><i class="bi bi-play-circle-fill"></i></div>
+        <div>
+          <div class="cstat-label">Ongoing</div>
+          <div class="cstat-val">{{ calendarStats.ongoing }}</div>
+        </div>
+      </div>
+      <div class="cal-stat">
+        <div class="cstat-icon cstat-cpd"><i class="bi bi-mortarboard-fill"></i></div>
+        <div>
+          <div class="cstat-label">CPD units</div>
+          <div class="cstat-val">{{ calendarStats.cpd }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cal-layout">
+      <!-- Calendar grid -->
+      <div class="cal-card">
+        <!-- Month header -->
+        <div class="cal-header">
+          <div class="cal-month-nav">
+            <button class="cal-nav-btn" (click)="prevMonth()"><i class="bi bi-chevron-left"></i></button>
+            <span class="cal-month-title">{{ currentMonthLabel }}</span>
+            <button class="cal-nav-btn" (click)="nextMonth()"><i class="bi bi-chevron-right"></i></button>
+          </div>
+          <div class="cal-header-right">
+            <div class="cal-legend">
+              <span class="leg-item"><span class="leg-dot leg-upcoming"></span>Upcoming</span>
+              <span class="leg-item"><span class="leg-dot leg-ongoing"></span>Ongoing</span>
+              <span class="leg-item"><span class="leg-dot leg-completed"></span>Completed</span>
+            </div>
+            <button class="btn-today" (click)="goToday()">Today</button>
+          </div>
+        </div>
+
+        <!-- Day-of-week labels -->
+        <div class="cal-dow-row">
+          <div class="cal-dow" *ngFor="let d of weekDays">{{ d }}</div>
+        </div>
+
+        <!-- Day cells -->
+        <div class="cal-grid">
+          <div
+            class="cal-cell"
+            *ngFor="let day of calendarDays"
+            [class.cal-cell--other]="!day.isCurrentMonth"
+            [class.cal-cell--today]="day.isToday"
+            [class.cal-cell--weekend]="day.isWeekend && day.isCurrentMonth"
+            [class.cal-cell--selected]="selectedDate === day.dateStr"
+            (click)="selectDate(day.dateStr)"
+          >
+            <div class="cal-day-num" [class.today-badge]="day.isToday">{{ day.day }}</div>
+            <div class="cal-dot-row" *ngIf="day.events.length > 0">
+              <span
+                class="cal-ev-dot"
+                *ngFor="let ev of day.events.slice(0, 4)"
+                [ngClass]="getEventDotClass(ev.status)"
+                [title]="ev.title"
+              ></span>
+              <span class="cal-dot-overflow" *ngIf="day.events.length > 4">+{{ day.events.length - 4 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side panel -->
+      <div class="cal-panel">
+        <ng-container *ngIf="!selectedDate">
+          <div class="cal-panel-empty">
+            <i class="bi bi-hand-index-thumb"></i>
+            <p>Select a date to view or create events</p>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="selectedDate">
+          <div class="cal-panel-header">
+            <div>
+              <div class="cal-panel-date">{{ getSelectedDateLabel() }}</div>
+              <div class="cal-panel-count">
+                <span *ngIf="selectedDateEvents.length === 0">No events scheduled</span>
+                <span *ngIf="selectedDateEvents.length === 1">1 event</span>
+                <span *ngIf="selectedDateEvents.length > 1">{{ selectedDateEvents.length }} events</span>
+              </div>
+            </div>
+            <button class="btn-create-sm" (click)="createOnDate(selectedDate!)">
+              <i class="bi bi-plus-lg"></i> Add event
+            </button>
+          </div>
+
+          <div class="cal-panel-events" *ngIf="selectedDateEvents.length > 0">
+            <div class="cal-panel-item" *ngFor="let ev of selectedDateEvents">
+              <div class="cpi-dot"
+                [class.dot-upcoming]="ev.status==='upcoming'"
+                [class.dot-ongoing]="ev.status==='ongoing'"
+                [class.dot-completed]="ev.status==='completed'">
+              </div>
+              <div class="cpi-body">
+                <div class="cpi-title">{{ ev.title }}</div>
+                <div class="cpi-meta">
+                  <span><i class="bi bi-geo-alt"></i> {{ ev.location || '—' }}</span>
+                  <span><i class="bi bi-tag"></i> {{ ev.type }}</span>
+                </div>
+                <div class="cpi-badges">
+                  <span class="cpi-status" [ngClass]="getStatusBadgeClass(ev.status)">{{ ev.status }}</span>
+                  <span class="cpi-cpd">{{ ev.cpd_units }} CPD</span>
+                  <span class="cpi-slots" *ngIf="ev.max_slots">
+                    <i class="bi bi-people"></i> {{ ev.enrolled || 0 }}/{{ ev.max_slots }}
+                  </span>
+                </div>
+              </div>
+              <div class="cpi-actions">
+                <button class="cpi-btn cpi-btn-scan" title="Attendance" (click)="openAttendanceModal(ev)"><i class="bi bi-qr-code-scan"></i></button>
+                <button class="cpi-btn cpi-btn-edit" title="Edit" (click)="goToEdit(ev)"><i class="bi bi-pencil-fill"></i></button>
+                <button class="cpi-btn cpi-btn-del" title="Delete" (click)="deleteEvent(ev.id)"><i class="bi bi-trash-fill"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cal-panel-no-events" *ngIf="selectedDateEvents.length === 0">
+            <i class="bi bi-calendar-x"></i>
+            <p>Nothing scheduled on this day.</p>
+            <button class="btn-create-date" (click)="createOnDate(selectedDate!)">
+              <i class="bi bi-plus-lg"></i> Create event on this date
+            </button>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+  </div><!-- end calendar view -->
+
+  <!-- ══════════════════════════════ LIST VIEW ══════════════════════════════ -->
+  <div *ngIf="currentView === 'list'" class="list-view">
+
+    <!-- Toolbar: search + filters -->
+    <div class="lv-toolbar">
+      <div class="lv-search">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search events or venue…"
+               [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" />
+      </div>
+      <div class="lv-filters">
+        <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()">
+          <option value="all">All Statuses</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="ongoing">Ongoing</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select [(ngModel)]="typeFilter" (ngModelChange)="applyFilters()">
+          <option value="all">All Types</option>
+          <option *ngFor="let t of distinctTypes" [value]="t">{{ t }}</option>
+        </select>
+        <select [(ngModel)]="monthFilter" (ngModelChange)="applyFilters()">
+          <option value="all">All Months</option>
+          <option *ngFor="let m of monthNames" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+      <span class="lv-result-count">{{ filteredEvents.length }} event{{ filteredEvents.length !== 1 ? 's' : '' }}</span>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="lv-table-wrap">
+      <table class="lv-table">
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Enrolled</th>
+            <th>CPD</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let ev of paginatedEvents" [ngClass]="'lv-row-' + ev.status">
+            <td class="td-title">
+              <div class="lv-ev-title">{{ ev.title }}</div>
+              <div class="lv-ev-loc" *ngIf="ev.location">
+                <i class="bi bi-geo-alt"></i> {{ ev.location }}
+              </div>
+            </td>
+            <td class="td-date">
+              <div class="lv-date-main">{{ ev.event_date | date:'MMM d, y' }}</div>
+              <div class="lv-time" *ngIf="ev.event_time">{{ ev.event_time }}</div>
+            </td>
+            <td><span class="lv-type-pill">{{ ev.type }}</span></td>
+            <td>
+              <span class="lv-status-badge" [ngClass]="getStatusBadgeClass(ev.status)">
+                {{ ev.status | titlecase }}
+              </span>
+            </td>
+            <td class="td-enroll">
+              <div class="lv-enroll-wrap">
+                <div class="lv-enroll-bar">
+                  <div class="lv-enroll-fill" [style.width.%]="getEnrollmentPct(ev)"></div>
+                </div>
+                <span class="lv-enroll-num">{{ ev.enrolled || 0 }}/{{ ev.max_slots }}</span>
+              </div>
+            </td>
+            <td class="td-cpd"><strong>{{ ev.cpd_units }}</strong></td>
+            <td class="td-actions">
+              <button class="lv-act-btn lv-act-scan" title="Attendance" (click)="openAttendanceModal(ev)">
+                <i class="bi bi-qr-code-scan"></i>
+              </button>
+              <button class="lv-act-btn lv-act-edit" title="Edit" (click)="goToEdit(ev)">
+                <i class="bi bi-pencil-fill"></i>
+              </button>
+              <button class="lv-act-btn lv-act-del" title="Delete" (click)="deleteEvent(ev.id)">
+                <i class="bi bi-trash-fill"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="paginatedEvents.length === 0">
+            <td colspan="7" class="lv-empty-row">
+              <i class="bi bi-calendar-x"></i> No events match your filters
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile cards (shown via CSS on small screens) -->
+    <div class="lv-cards">
+      <div class="lv-card" *ngFor="let ev of paginatedEvents">
+        <div class="lvc-top">
+          <span class="lv-status-badge" [ngClass]="getStatusBadgeClass(ev.status)">{{ ev.status | titlecase }}</span>
+          <span class="lv-type-pill">{{ ev.type }}</span>
+        </div>
+        <div class="lvc-title">{{ ev.title }}</div>
+        <div class="lvc-meta">
+          <span><i class="bi bi-calendar3"></i> {{ ev.event_date | date:'MMM d, y' }}</span>
+          <span *ngIf="ev.location"><i class="bi bi-geo-alt"></i> {{ ev.location }}</span>
+        </div>
+        <div class="lvc-stats">
+          <span><i class="bi bi-people"></i> {{ ev.enrolled || 0 }}/{{ ev.max_slots }}</span>
+          <span><i class="bi bi-mortarboard-fill"></i> {{ ev.cpd_units }} CPD</span>
+        </div>
+        <div class="lvc-actions">
+          <button class="lv-act-btn lv-act-scan" (click)="openAttendanceModal(ev)">
+            <i class="bi bi-qr-code-scan"></i> Attendance
+          </button>
+          <button class="lv-act-btn lv-act-edit" (click)="goToEdit(ev)">
+            <i class="bi bi-pencil-fill"></i> Edit
+          </button>
+          <button class="lv-act-btn lv-act-del" (click)="deleteEvent(ev.id)">
+            <i class="bi bi-trash-fill"></i>
+          </button>
+        </div>
+      </div>
+      <div class="lv-cards-empty" *ngIf="paginatedEvents.length === 0">
+        <i class="bi bi-calendar-x"></i>
+        <p>No events match your filters</p>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="lv-pagination" *ngIf="totalPages > 1">
+      <button class="lv-pg-btn" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <ng-container *ngFor="let p of [].constructor(totalPages); let i = index">
+        <button class="lv-pg-btn" [class.lv-pg-active]="currentPage === i + 1" (click)="changePage(i + 1)">
+          {{ i + 1 }}
+        </button>
+      </ng-container>
+      <button class="lv-pg-btn" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+
+  </div><!-- end list view -->
+
+  <!-- ══════════════════════════════ QR EXPAND MODAL ══════════════════════════════ -->
+  <div
+    class="qr-expand-overlay"
+    *ngIf="expandedQrUrl"
+    (click)="closeExpandQr()"
+  >
+    <div class="qr-expand-card" (click)="$event.stopPropagation()">
+      <div class="qr-expand-header">
+        <h4><i class="bi bi-qr-code"></i> {{ expandedQrName }}'s QR Badge</h4>
+        <button (click)="closeExpandQr()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="qr-expand-body">
+        <img
+          [src]="expandedQrUrl"
+          [alt]="expandedQrName"
+          class="qr-expand-img"
+        />
+      </div>
+      <div class="qr-expand-footer">
+        <small class="qr-expand-hint"
+          ><i class="bi bi-info-circle"></i> Format:
+          registrationId:userId:eventId</small
+        >
+        <a
+          [href]="expandedQrUrl"
+          [download]="'QR-' + expandedQrName + '.png'"
+          class="qr-expand-dl"
+        >
+          <i class="bi bi-download"></i> Download
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ ATTENDANCE MODAL ══════════════════════════════ -->
+  <div
+    class="att-overlay"
+    *ngIf="showAttendanceModal"
+    (click)="closeAttendanceModal()"
+  >
+    <div class="att-modal" (click)="$event.stopPropagation()">
+      <div class="att-header">
+        <div class="att-header-left">
+          <div class="att-event-badge"><i class="bi bi-qr-code-scan"></i></div>
+          <div>
+            <h3>{{ selectedEvent?.title }}</h3>
+            <p>
+              {{ selectedEvent?.event_date | date:'MMMM d, y' }} &nbsp;·&nbsp;
+              {{ selectedEvent?.location }}
+            </p>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div class="att-live-badge">
+            <div class="live-dot"></div>
+            LIVE
+          </div>
+          <button class="att-close-btn" (click)="closeAttendanceModal()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="att-body">
+        <!-- LEFT: Scanner -->
+        <div class="scanner-col">
+          <div class="att-summary">
+            <div class="as-chip chip-pending">
+              <i class="bi bi-hourglass-split"></i
+              ><span>{{ pendingCount }}</span><label>Pending</label>
+            </div>
+            <div class="as-chip chip-in">
+              <i class="bi bi-box-arrow-in-right"></i
+              ><span>{{ checkedInCount }}</span><label>Checked In</label>
+            </div>
+            <div class="as-chip chip-done">
+              <i class="bi bi-patch-check-fill"></i
+              ><span>{{ checkedOutCount }}</span><label>Completed</label>
+            </div>
+          </div>
+          <div style="text-align: center; margin-top: 6px">
+            <small
+              style="
+                font-size: 11px;
+                color: #7b9085;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+              "
+            >
+              <i class="bi bi-arrow-repeat"></i> Counts refresh every 30 seconds
+            </small>
+          </div>
+
+          <!-- ── Event Check-In QR (displayed at venue for members to scan) ── -->
+          <div class="event-qr-card" *ngIf="selectedEvent?.event_qr_code">
+            <div class="eqr-title">
+              <i class="bi bi-qr-code-scan"></i>
+              <span>Event Check-In QR</span>
+              <span class="eqr-badge">Display at Venue</span>
+            </div>
+            <div class="eqr-body">
+              <img
+                [src]="selectedEvent.event_qr_code"
+                alt="Event QR"
+                class="eqr-img"
+              />
+              <div class="eqr-info">
+                <p>
+                  <i class="bi bi-info-circle-fill"></i> Members scan this QR
+                  with their phone to
+                  <strong>register, check in, and check out</strong> — no admin
+                  action needed.
+                </p>
+                <a
+                  [href]="selectedEvent.event_qr_code"
+                  [download]="'EventQR-' + selectedEvent.title + '.png'"
+                  class="eqr-dl-btn"
+                >
+                  <i class="bi bi-download"></i> Download QR
+                </a>
+                <button
+                  class="eqr-regen-btn"
+                  (click)="regenerateEventQR()"
+                  title="Regenerate event QR"
+                >
+                  <i class="bi bi-arrow-repeat"></i> Regenerate
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="event-qr-card eqr-missing"
+            *ngIf="!selectedEvent?.event_qr_code"
+          >
+            <p><i class="bi bi-qr-code"></i> Event QR not generated yet.</p>
+            <button class="eqr-regen-btn" (click)="regenerateEventQR()">
+              <i class="bi bi-plus-circle"></i> Generate Event QR
+            </button>
+          </div>
+
+          <!-- ── INNOVATION 2: Timed / HMAC-signed QR ── -->
+          <div class="tqr-card">
+            <div class="tqr-header">
+              <i class="bi bi-shield-lock-fill"></i>
+              <span>Secure Timed QR</span>
+              <span class="tqr-badge">Anti-Proxy</span>
+            </div>
+
+            <p class="tqr-desc">
+              This QR code expires every <strong>30 seconds</strong> and is
+              cryptographically signed. Screenshots or forwarded codes are
+              automatically rejected — only the live code on screen is valid.
+            </p>
+
+            <!-- QR image + countdown ring -->
+            <div class="tqr-body" *ngIf="timedQrCode; else tqrIdle">
+              <div class="tqr-img-wrap">
+                <img [src]="timedQrCode" alt="Timed QR" class="tqr-img" />
+                <!-- countdown ring overlay -->
+                <svg class="tqr-ring" viewBox="0 0 100 100">
+                  <circle class="tqr-ring-bg" cx="50" cy="50" r="46"/>
+                  <circle
+                    class="tqr-ring-fill"
+                    cx="50" cy="50" r="46"
+                    [style.stroke-dashoffset]="timedQrDashOffset"
+                  />
+                </svg>
+                <div class="tqr-countdown">{{ timedQrCountdown }}s</div>
+              </div>
+
+              <div class="tqr-info">
+                <div class="tqr-status" [class.tqr-expiring]="timedQrCountdown <= 8">
+                  <i class="bi" [class.bi-shield-check]="timedQrCountdown > 8" [class.bi-exclamation-triangle-fill]="timedQrCountdown <= 8"></i>
+                  <span *ngIf="timedQrCountdown > 8">Code valid — {{ timedQrCountdown }}s remaining</span>
+                  <span *ngIf="timedQrCountdown <= 8">Refreshing soon…</span>
+                </div>
+                <p class="tqr-hint">
+                  <i class="bi bi-phone"></i>
+                  Members open the PMS app, tap <strong>Scan QR</strong>, and
+                  point their camera at this screen.
+                </p>
+                <button class="tqr-refresh-btn" (click)="fetchTimedQR()" [disabled]="timedQrLoading">
+                  <span class="spin-sm" *ngIf="timedQrLoading"></span>
+                  <i class="bi bi-arrow-repeat" *ngIf="!timedQrLoading"></i>
+                  Refresh Now
+                </button>
+              </div>
+            </div>
+
+            <ng-template #tqrIdle>
+              <div class="tqr-idle">
+                <i class="bi bi-qr-code tqr-idle-icon"></i>
+                <p>Generate a live timed code for members to scan at the venue.</p>
+                <button class="tqr-start-btn" (click)="startTimedQR()" [disabled]="timedQrLoading">
+                  <span class="spin-sm" *ngIf="timedQrLoading"></span>
+                  <i class="bi bi-play-circle-fill" *ngIf="!timedQrLoading"></i>
+                  Start Live QR
+                </button>
+              </div>
+            </ng-template>
+          </div>
+          <!-- ── end Timed QR ── -->
+
+        </div>
+
+        <!-- RIGHT: Attendee list -->
+        <div class="attendee-col">
+          <div class="attendee-list-header">
+            <h4><i class="bi bi-people-fill"></i> Registered Members</h4>
+            <span class="reg-count">{{ registrations.length }} registered</span>
+          </div>
+
+          <div class="attendee-list">
+            <div
+              class="attendee-row"
+              *ngFor="let reg of registrations"
+              [class.row-completed]="reg.check_out_time"
+              [class.row-checkin]="reg.check_in_time && !reg.check_out_time"
+            >
+              <div class="ar-avatar">
+                <img *ngIf="getRegPhoto(reg)" [src]="getRegPhoto(reg)" [alt]="reg.user_name"
+                     style="width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:50%;display:block;" />
+                <i *ngIf="!getRegPhoto(reg)" class="bi bi-person-fill"></i>
+              </div>
+
+              <div class="ar-info">
+                <strong>{{ reg.user_name || '—' }}</strong>
+                <small>{{ reg.email }}</small>
+              </div>
+
+              <div class="ar-times">
+                <div class="ar-time" *ngIf="reg.check_in_time">
+                  <i class="bi bi-box-arrow-in-right"></i>{{ reg.check_in_time |
+                  date:'h:mm a' }}
+                </div>
+                <div class="ar-time checkout" *ngIf="reg.check_out_time">
+                  <i class="bi bi-box-arrow-right"></i>{{ reg.check_out_time |
+                  date:'h:mm a' }}
+                </div>
+              </div>
+
+              <div class="ar-status">
+                <span class="att-badge" [ngClass]="getStatusClass(reg)"
+                  >{{ getAttendanceStatus(reg) }}</span
+                >
+              </div>
+
+              <div class="ar-qr-mini" *ngIf="reg.qr_code; else noQr">
+                <img
+                  [src]="reg.qr_code"
+                  [alt]="reg.user_name"
+                  class="ar-qr-img"
+                />
+                <div class="ar-qr-btns">
+                  <button
+                    class="qr-mini-btn"
+                    title="View QR"
+                    (click)="expandQr(reg)"
+                  >
+                    <i class="bi bi-zoom-in"></i>
+                  </button>
+                  <button
+                    class="qr-mini-btn"
+                    title="Download QR"
+                    (click)="downloadQr(reg)"
+                  >
+                    <i class="bi bi-download"></i>
+                  </button>
+                </div>
+              </div>
+
+              <ng-template #noQr>
+                <div class="ar-qr-mini ar-qr-missing">
+                  <button
+                    class="btn-gen-qr"
+                    (click)="generateMissingQr(reg)"
+                    [disabled]="isGeneratingQr[reg.id]"
+                    title="Generate QR"
+                  >
+                    <i
+                      class="bi"
+                      [ngClass]="isGeneratingQr[reg.id] ? 'bi-arrow-repeat spin' : 'bi-qr-code'"
+                    ></i>
+                    <span
+                      >{{ isGeneratingQr[reg.id] ? 'Gen…' : 'Gen QR' }}</span
+                    >
+                  </button>
+                </div>
+              </ng-template>
+
+              <div class="ar-action">
+                <button
+                  *ngIf="reg.check_out_time"
+                  class="receipt-btn"
+                  title="Download Receipt"
+                  (click)="downloadReceipt(reg)"
+                >
+                  <i class="bi bi-file-earmark-check-fill"></i>
+                </button>
+                <button
+                  class="preview-btn"
+                  title="Preview Member"
+                  (click)="openMemberPreview(reg); $event.stopPropagation()"
+                >
+                  <i class="bi bi-person-lines-fill"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="attendee-empty" *ngIf="registrations.length === 0">
+              <i class="bi bi-people"></i>
+              <p>No registrations yet</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="att-footer">
+        <div class="att-footer-stats">
+          <span class="fs-item fs-done"
+            ><i class="bi bi-patch-check-fill"></i> {{ checkedOutCount }}
+            completed</span
+          >
+          <span class="fs-item fs-in"
+            ><i class="bi bi-box-arrow-in-right"></i> {{ checkedInCount }}
+            checked in</span
+          >
+          <span class="fs-item fs-pending"
+            ><i class="bi bi-hourglass-split"></i> {{ pendingCount }}
+            pending</span
+          >
+        </div>
+        <button class="btn-close-modal" (click)="closeAttendanceModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ MEMBER PREVIEW ══════════════════════════════ -->
+  <div class="mp-overlay" *ngIf="previewReg" (click)="closeMemberPreview()">
+    <div class="mp-panel" (click)="$event.stopPropagation()">
+      <div class="mp-panel-header">
+        <div class="mp-panel-title">
+          <i class="bi bi-person-badge-fill"></i><span>Member Preview</span>
+        </div>
+        <button class="mp-close-btn" (click)="closeMemberPreview()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="mp-identity">
+        <div class="mp-avatar">
+          <img
+            *ngIf="getRegPhoto(previewReg)"
+            [src]="getRegPhoto(previewReg)"
+            [alt]="previewReg.user_name"
+            style="object-position:center top;"
+          />
+          <div *ngIf="!getRegPhoto(previewReg)" class="mp-avatar-fallback">
+            <i class="bi bi-person-fill"></i>
+          </div>
+        </div>
+        <div class="mp-name-block">
+          <h3>
+            {{ previewReg.user_name || '—' }}<span *ngIf="previewReg.user_name"
+              >, M.D.</span
+            >
+          </h3>
+          <p>{{ previewReg.email }}</p>
+          <span class="mp-att-badge" [ngClass]="getStatusClass(previewReg)">
+            <i class="bi bi-circle-fill"></i> {{ getAttendanceStatus(previewReg)
+            }}
+          </span>
+        </div>
+      </div>
+
+      <div class="mp-section">
+        <div class="mp-section-title">
+          <i class="bi bi-clock-history"></i> Attendance
+        </div>
+        <div class="mp-info-row">
+          <span>Check-In</span
+          ><strong *ngIf="previewReg.check_in_time"
+            >{{ previewReg.check_in_time | date:'h:mm a, MMM d' }}</strong
+          ><strong *ngIf="!previewReg.check_in_time" class="mp-none"
+            >Not yet</strong
+          >
+        </div>
+        <div class="mp-info-row">
+          <span>Check-Out</span
+          ><strong *ngIf="previewReg.check_out_time"
+            >{{ previewReg.check_out_time | date:'h:mm a, MMM d' }}</strong
+          ><strong *ngIf="!previewReg.check_out_time" class="mp-none"
+            >Not yet</strong
+          >
+        </div>
+        <div class="mp-info-row" *ngIf="previewReg.cpd_units">
+          <span>CPD Units</span
+          ><strong>{{ previewReg.cpd_units }} units</strong>
+        </div>
+      </div>
+
+      <div class="mp-section" *ngIf="previewReg.qr_code">
+        <div class="mp-section-title">
+          <i class="bi bi-qr-code-scan"></i> Event QR Code
+        </div>
+        <div class="mp-qr-wrap">
+          <img
+            [src]="previewReg.qr_code"
+            [alt]="previewReg.user_name"
+            class="mp-qr-img"
+          />
+          <button class="mp-qr-dl" (click)="downloadQr(previewReg)">
+            <i class="bi bi-download"></i> Download QR
+          </button>
+        </div>
+      </div>
+
+      <div class="mp-section" *ngIf="!previewReg.qr_code">
+        <div class="mp-section-title">
+          <i class="bi bi-qr-code"></i> Event QR Code
+        </div>
+        <div class="mp-no-qr">
+          <i class="bi bi-qr-code"></i>
+          <span>QR not yet generated</span>
+          <button
+            class="mp-gen-qr"
+            (click)="generateMissingQr(previewReg)"
+            [disabled]="isGeneratingQr[previewReg.id]"
+          >
+            <i
+              class="bi"
+              [ngClass]="isGeneratingQr[previewReg.id] ? 'bi-arrow-repeat spin' : 'bi-qr-code-scan'"
+            ></i>
+            {{ isGeneratingQr[previewReg.id] ? 'Generating…' : 'Generate QR' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="mp-panel-footer">
+        <button class="mp-footer-close" (click)="closeMemberPreview()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

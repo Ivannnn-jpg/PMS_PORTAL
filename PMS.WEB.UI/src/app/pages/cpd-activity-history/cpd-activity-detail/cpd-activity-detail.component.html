@@ -1,0 +1,141 @@
+<div class="detail-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <button class="back-btn" (click)="goBack()"><i class="bi bi-arrow-left"></i></button>
+      <div class="breadcrumb-trail">
+        <a routerLink="/member/cpd" [queryParams]="{tab:'history'}" class="crumb-link">Activity History</a>
+        <i class="bi bi-chevron-right crumb-sep"></i>
+        <span class="crumb-current">{{ isLoading ? 'Loading…' : (item?.title || 'Activity Detail') }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading activity…</p>
+  </div>
+
+  <!-- Content -->
+  <div class="detail-layout" *ngIf="!isLoading && item">
+    <div class="detail-main">
+
+      <!-- Title card -->
+      <div class="detail-card">
+        <div class="card-header">
+          <div class="title-icon" [ngClass]="item.source === 'participation' ? 'icon-event' : 'icon-submission'">
+            <i class="bi" [ngClass]="icon"></i>
+          </div>
+          <div class="title-info">
+            <h2>{{ item.title }}</h2>
+            <span class="source-badge" [ngClass]="item.source">
+              {{ item.source === 'participation' ? 'Event Participation' : 'CPD Submission' }}
+            </span>
+          </div>
+          <span class="status-pill" [ngClass]="statusClass">{{ statusLabel | titlecase }}</span>
+        </div>
+      </div>
+
+      <!-- Details card -->
+      <div class="detail-card">
+        <div class="section-header">
+          <i class="bi bi-info-circle-fill"></i>
+          <h3>Activity Details</h3>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Category</span>
+            <span class="info-value">{{ item.category || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Provider / Organizer</span>
+            <span class="info-value">{{ item.provider || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Location</span>
+            <span class="info-value">{{ item.location || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Activity Date</span>
+            <span class="info-value">{{ item.activity_date ? (item.activity_date | date:'longDate') : '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">CPD Units</span>
+            <span class="info-value units-badge">{{ item.units }} unit{{ item.units !== 1 ? 's' : '' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Source</span>
+            <span class="info-value">{{ item.source === 'participation' ? 'Event Attendance' : 'Manual Submission' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status card for submissions -->
+      <div class="detail-card" *ngIf="item.source === 'submission'">
+        <div class="section-header">
+          <i class="bi bi-shield-check"></i>
+          <h3>Review Status</h3>
+        </div>
+        <div class="status-block">
+          <span class="status-pill lg" [ngClass]="statusClass">
+            <i class="bi" [ngClass]="icon"></i>
+            {{ statusLabel | titlecase }}
+          </span>
+          <p class="status-note" *ngIf="item.request_status === 'pending'">
+            Your submission is under review. You will be notified once it's processed.
+          </p>
+          <p class="status-note approved" *ngIf="item.request_status === 'approved'">
+            Your CPD submission has been approved and the units have been credited.
+          </p>
+          <p class="status-note rejected" *ngIf="item.request_status === 'rejected'">
+            Your submission was rejected. Please check your supporting documents and resubmit.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="detail-sidebar">
+      <div class="detail-card sidebar-card">
+        <div class="section-header">
+          <i class="bi bi-bar-chart-line"></i>
+          <h3>Summary</h3>
+        </div>
+        <div class="summary-items">
+          <div class="sum-item">
+            <i class="bi bi-award-fill"></i>
+            <div>
+              <span class="sum-label">CPD Units</span>
+              <span class="sum-val">{{ item.units }}</span>
+            </div>
+          </div>
+          <div class="sum-item">
+            <i class="bi bi-calendar-event"></i>
+            <div>
+              <span class="sum-label">Date</span>
+              <span class="sum-val">{{ item.activity_date ? (item.activity_date | date:'MMM d, y') : '—' }}</span>
+            </div>
+          </div>
+          <div class="sum-item">
+            <i class="bi bi-tag-fill"></i>
+            <div>
+              <span class="sum-label">Category</span>
+              <span class="sum-val">{{ item.category || '—' }}</span>
+            </div>
+          </div>
+          <div class="sum-item">
+            <i class="bi bi-building"></i>
+            <div>
+              <span class="sum-label">Provider</span>
+              <span class="sum-val">{{ item.provider || '—' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

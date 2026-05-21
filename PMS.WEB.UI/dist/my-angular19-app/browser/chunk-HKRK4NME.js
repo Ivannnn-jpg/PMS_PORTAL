@@ -1,0 +1,260 @@
+import {
+  CommonModule,
+  Component,
+  setClassMetadata,
+  ɵsetClassDebugInfo,
+  ɵɵdefineComponent,
+  ɵɵelement,
+  ɵɵelementEnd,
+  ɵɵelementStart,
+  ɵɵtext
+} from "./chunk-NHDL425O.js";
+import "./chunk-YP43Q66R.js";
+
+// src/app/pages/privacy-policy/privacy-policy.component.ts
+var PrivacyPolicyComponent = class _PrivacyPolicyComponent {
+  static \u0275fac = function PrivacyPolicyComponent_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _PrivacyPolicyComponent)();
+  };
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _PrivacyPolicyComponent, selectors: [["app-privacy-policy"]], decls: 184, vars: 0, consts: [[1, "static-page"], [1, "page-header"], [1, "page-icon-wrap"], [1, "bi", "bi-shield-lock-fill"], [1, "page-title"], [1, "page-subtitle"], [1, "intro-card"], [1, "policy-section"], [1, "ps-num"], [1, "ps-body"], [1, "contact-grid"], [1, "bi", "bi-envelope-fill"], [1, "bi", "bi-telephone-fill"], [1, "bi", "bi-geo-alt-fill"], [2, "margin-top", "12px"]], template: function PrivacyPolicyComponent_Template(rf, ctx) {
+    if (rf & 1) {
+      \u0275\u0275elementStart(0, "div", 0)(1, "div", 1)(2, "div", 2);
+      \u0275\u0275element(3, "i", 3);
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(4, "div")(5, "h1", 4);
+      \u0275\u0275text(6, "Privacy Policy");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(7, "p", 5);
+      \u0275\u0275text(8, "Effective January 1, 2025 \xB7 Last updated May 7, 2026");
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(9, "div", 6)(10, "p");
+      \u0275\u0275text(11, 'The Pampanga Medical Society ("PMS," "we," "our") is committed to protecting the privacy and security of your personal information. This Privacy Policy explains how we collect, use, store, and protect data you provide through the PMS Portal in compliance with the ');
+      \u0275\u0275elementStart(12, "strong");
+      \u0275\u0275text(13, "Data Privacy Act of 2012 (Republic Act 10173)");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(14, ".");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(15, "div", 7)(16, "div", 8);
+      \u0275\u0275text(17, "1");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(18, "div", 9)(19, "h3");
+      \u0275\u0275text(20, "Information We Collect");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(21, "p");
+      \u0275\u0275text(22, "When you register or use the PMS Portal we collect:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(23, "ul")(24, "li")(25, "strong");
+      \u0275\u0275text(26, "Personal Information:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(27, " Full name, date of birth, home address, contact number, email address.");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(28, "li")(29, "strong");
+      \u0275\u0275text(30, "Professional Data:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(31, " PRC license number, specialty, residency training, board exam details.");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(32, "li")(33, "strong");
+      \u0275\u0275text(34, "CPD Records:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(35, " Seminars attended, CPD units earned, certificates uploaded.");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(36, "li")(37, "strong");
+      \u0275\u0275text(38, "Financial Data:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(39, " Dues payment records (no card numbers are stored \u2014 payments are processed externally).");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(40, "li")(41, "strong");
+      \u0275\u0275text(42, "Activity Logs:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(43, " Portal login timestamps, actions taken within the system.");
+      \u0275\u0275elementEnd()()()();
+      \u0275\u0275elementStart(44, "div", 7)(45, "div", 8);
+      \u0275\u0275text(46, "2");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(47, "div", 9)(48, "h3");
+      \u0275\u0275text(49, "How We Use Your Information");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(50, "p");
+      \u0275\u0275text(51, "Your data is used exclusively for:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(52, "ul")(53, "li");
+      \u0275\u0275text(54, "Maintaining your PMS membership record and status");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(55, "li");
+      \u0275\u0275text(56, "Tracking and reporting CPD compliance to PRC");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(57, "li");
+      \u0275\u0275text(58, "Issuing membership certificates and ID cards");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(59, "li");
+      \u0275\u0275text(60, "Processing annual dues and sending renewal reminders");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(61, "li");
+      \u0275\u0275text(62, "Organizing elections, surveys, and medical missions");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(63, "li");
+      \u0275\u0275text(64, "Sending official PMS announcements and event notifications");
+      \u0275\u0275elementEnd()()()();
+      \u0275\u0275elementStart(65, "div", 7)(66, "div", 8);
+      \u0275\u0275text(67, "3");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(68, "div", 9)(69, "h3");
+      \u0275\u0275text(70, "Data Sharing");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(71, "p");
+      \u0275\u0275text(72, "PMS does ");
+      \u0275\u0275elementStart(73, "strong");
+      \u0275\u0275text(74, "not");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(75, " sell or rent your personal information to third parties. We may share data only with:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(76, "ul")(77, "li");
+      \u0275\u0275text(78, "The ");
+      \u0275\u0275elementStart(79, "strong");
+      \u0275\u0275text(80, "Professional Regulation Commission (PRC)");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(81, " for CPD verification and license renewal purposes.");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(82, "li");
+      \u0275\u0275text(83, "The ");
+      \u0275\u0275elementStart(84, "strong");
+      \u0275\u0275text(85, "Philippine Medical Association (PMA)");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(86, " for national membership coordination.");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(87, "li");
+      \u0275\u0275text(88, "Government health agencies (DOH, LGUs) for medical mission coordination \u2014 with member consent.");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(89, "li");
+      \u0275\u0275text(90, "Legal authorities, when required by law or court order.");
+      \u0275\u0275elementEnd()()()();
+      \u0275\u0275elementStart(91, "div", 7)(92, "div", 8);
+      \u0275\u0275text(93, "4");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(94, "div", 9)(95, "h3");
+      \u0275\u0275text(96, "Data Security");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(97, "p");
+      \u0275\u0275text(98, "We implement industry-standard security measures including:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(99, "ul")(100, "li");
+      \u0275\u0275text(101, "Encrypted data transmission (HTTPS/TLS)");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(102, "li");
+      \u0275\u0275text(103, "Hashed and salted password storage");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(104, "li");
+      \u0275\u0275text(105, "JWT-based session authentication with expiry");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(106, "li");
+      \u0275\u0275text(107, "Role-based access control (admin vs. member)");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(108, "li");
+      \u0275\u0275text(109, "Regular system audits and access logs");
+      \u0275\u0275elementEnd()()()();
+      \u0275\u0275elementStart(110, "div", 7)(111, "div", 8);
+      \u0275\u0275text(112, "5");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(113, "div", 9)(114, "h3");
+      \u0275\u0275text(115, "Your Rights (Data Privacy Act of 2012)");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(116, "p");
+      \u0275\u0275text(117, "As a data subject, you have the right to:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(118, "ul")(119, "li")(120, "strong");
+      \u0275\u0275text(121, "Access");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(122, " \u2014 Request a copy of your personal data we hold");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(123, "li")(124, "strong");
+      \u0275\u0275text(125, "Correction");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(126, " \u2014 Request correction of inaccurate data");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(127, "li")(128, "strong");
+      \u0275\u0275text(129, "Erasure");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(130, " \u2014 Request deletion of your data (subject to legal retention requirements)");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(131, "li")(132, "strong");
+      \u0275\u0275text(133, "Portability");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(134, " \u2014 Receive your data in a commonly used format");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(135, "li")(136, "strong");
+      \u0275\u0275text(137, "Object");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(138, " \u2014 Object to processing for direct marketing");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(139, "p");
+      \u0275\u0275text(140, "To exercise these rights, email ");
+      \u0275\u0275elementStart(141, "strong");
+      \u0275\u0275text(142, "privacy@pampangamedical.org");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(143, " or contact the PMS Secretariat.");
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(144, "div", 7)(145, "div", 8);
+      \u0275\u0275text(146, "6");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(147, "div", 9)(148, "h3");
+      \u0275\u0275text(149, "Data Retention");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(150, "p");
+      \u0275\u0275text(151, "Member records are retained for the duration of membership plus ");
+      \u0275\u0275elementStart(152, "strong");
+      \u0275\u0275text(153, "5 years");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(154, " after termination, in compliance with PRC record-keeping requirements. CPD records are retained for a minimum of ");
+      \u0275\u0275elementStart(155, "strong");
+      \u0275\u0275text(156, "10 years");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(157, ".");
+      \u0275\u0275elementEnd()()();
+      \u0275\u0275elementStart(158, "div", 7)(159, "div", 8);
+      \u0275\u0275text(160, "7");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(161, "div", 9)(162, "h3");
+      \u0275\u0275text(163, "Contact & Complaints");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(164, "p");
+      \u0275\u0275text(165, "For privacy concerns, contact our Data Protection Officer:");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(166, "div", 10)(167, "div");
+      \u0275\u0275element(168, "i", 11);
+      \u0275\u0275text(169, " privacy@pampangamedical.org");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(170, "div");
+      \u0275\u0275element(171, "i", 12);
+      \u0275\u0275text(172, " (045) 800-1234");
+      \u0275\u0275elementEnd();
+      \u0275\u0275elementStart(173, "div");
+      \u0275\u0275element(174, "i", 13);
+      \u0275\u0275text(175, " PMA Building, San Fernando, Pampanga");
+      \u0275\u0275elementEnd()();
+      \u0275\u0275elementStart(176, "p", 14);
+      \u0275\u0275text(177, "Complaints may also be filed with the ");
+      \u0275\u0275elementStart(178, "strong");
+      \u0275\u0275text(179, "National Privacy Commission");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(180, " at ");
+      \u0275\u0275elementStart(181, "em");
+      \u0275\u0275text(182, "www.privacy.gov.ph");
+      \u0275\u0275elementEnd();
+      \u0275\u0275text(183, ".");
+      \u0275\u0275elementEnd()()()();
+    }
+  }, dependencies: [CommonModule], styles: ['\n\n[_nghost-%COMP%] {\n  --primary:#14362D;\n  --accent:#2E7D6B;\n  --accent-light:#E8F5F0;\n  --bg:#F4F7F6;\n  --card:#FFFFFF;\n  --border:#E2E8E6;\n  --text:#0F2018;\n  --text-2:#4B5C55;\n  --text-3:#7B9085;\n  --shadow-sm:0 1px 3px rgba(0,0,0,.06);\n  --shadow-md:0 4px 12px rgba(0,0,0,.08);\n  --r:12px;\n  --r-lg:18px;\n  --r-xl:24px;\n  --t:200ms ease;\n}\n.static-page[_ngcontent-%COMP%] {\n  width: 100%;\n  padding: 28px 32px;\n  background: var(--bg);\n  min-height: 100vh;\n  font-family:\n    "Inter",\n    system-ui,\n    sans-serif;\n}\n@media (max-width: 768px) {\n  .static-page[_ngcontent-%COMP%] {\n    padding: 16px;\n  }\n}\n.page-header[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  margin-bottom: 28px;\n}\n.page-header[_ngcontent-%COMP%]   .page-icon-wrap[_ngcontent-%COMP%] {\n  width: 52px;\n  height: 52px;\n  border-radius: 14px;\n  background: var(--primary);\n  color: white;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n}\n.page-header[_ngcontent-%COMP%]   .page-title[_ngcontent-%COMP%] {\n  font-size: 24px;\n  font-weight: 700;\n  margin: 0 0 2px;\n  color: var(--text);\n}\n.page-header[_ngcontent-%COMP%]   .page-subtitle[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: var(--text-3);\n  margin: 0;\n}\n.intro-card[_ngcontent-%COMP%] {\n  background: var(--accent-light);\n  border: 1px solid var(--border);\n  border-radius: var(--r-lg);\n  padding: 20px 24px;\n  margin-bottom: 24px;\n  font-size: 13.5px;\n  color: var(--primary);\n  line-height: 1.65;\n}\n.policy-section[_ngcontent-%COMP%] {\n  display: flex;\n  gap: 20px;\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--r-lg);\n  padding: 22px 24px;\n  margin-bottom: 14px;\n  box-shadow: var(--shadow-sm);\n  transition: var(--t);\n}\n.policy-section[_ngcontent-%COMP%]:hover {\n  box-shadow: var(--shadow-md);\n  border-color: var(--accent);\n}\n@media (max-width: 600px) {\n  .policy-section[_ngcontent-%COMP%] {\n    flex-direction: column;\n    gap: 12px;\n  }\n}\n.ps-num[_ngcontent-%COMP%] {\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  background: var(--primary);\n  color: white;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 14px;\n  font-weight: 800;\n  flex-shrink: 0;\n  margin-top: 2px;\n}\n.ps-body[_ngcontent-%COMP%] {\n  flex: 1;\n}\n.ps-body[_ngcontent-%COMP%]   h3[_ngcontent-%COMP%] {\n  font-size: 15px;\n  font-weight: 700;\n  color: var(--text);\n  margin: 0 0 10px;\n}\n.ps-body[_ngcontent-%COMP%]   p[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: var(--text-2);\n  line-height: 1.65;\n  margin: 0 0 10px;\n}\n.ps-body[_ngcontent-%COMP%]   p[_ngcontent-%COMP%]:last-child {\n  margin-bottom: 0;\n}\n.ps-body[_ngcontent-%COMP%]   ul[_ngcontent-%COMP%] {\n  margin: 8px 0 0;\n  padding-left: 20px;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n.ps-body[_ngcontent-%COMP%]   ul[_ngcontent-%COMP%]   li[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: var(--text-2);\n  line-height: 1.55;\n}\n.ps-body[_ngcontent-%COMP%]   strong[_ngcontent-%COMP%] {\n  color: var(--text);\n}\n.contact-grid[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  margin-top: 12px;\n}\n.contact-grid[_ngcontent-%COMP%]   div[_ngcontent-%COMP%] {\n  font-size: 13px;\n  color: var(--text-2);\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.contact-grid[_ngcontent-%COMP%]   div[_ngcontent-%COMP%]   i[_ngcontent-%COMP%] {\n  color: var(--accent);\n  font-size: 15px;\n}\n/*# sourceMappingURL=privacy-policy.component.css.map */'] });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(PrivacyPolicyComponent, [{
+    type: Component,
+    args: [{ selector: "app-privacy-policy", standalone: true, imports: [CommonModule], template: '<div class="static-page">\n\n  <div class="page-header">\n    <div class="page-icon-wrap"><i class="bi bi-shield-lock-fill"></i></div>\n    <div>\n      <h1 class="page-title">Privacy Policy</h1>\n      <p class="page-subtitle">Effective January 1, 2025 \xB7 Last updated May 7, 2026</p>\n    </div>\n  </div>\n\n  <!-- Intro -->\n  <div class="intro-card">\n    <p>The Pampanga Medical Society ("PMS," "we," "our") is committed to protecting the privacy and security of your personal information. This Privacy Policy explains how we collect, use, store, and protect data you provide through the PMS Portal in compliance with the <strong>Data Privacy Act of 2012 (Republic Act 10173)</strong>.</p>\n  </div>\n\n  <!-- Sections -->\n  <div class="policy-section">\n    <div class="ps-num">1</div>\n    <div class="ps-body">\n      <h3>Information We Collect</h3>\n      <p>When you register or use the PMS Portal we collect:</p>\n      <ul>\n        <li><strong>Personal Information:</strong> Full name, date of birth, home address, contact number, email address.</li>\n        <li><strong>Professional Data:</strong> PRC license number, specialty, residency training, board exam details.</li>\n        <li><strong>CPD Records:</strong> Seminars attended, CPD units earned, certificates uploaded.</li>\n        <li><strong>Financial Data:</strong> Dues payment records (no card numbers are stored \u2014 payments are processed externally).</li>\n        <li><strong>Activity Logs:</strong> Portal login timestamps, actions taken within the system.</li>\n      </ul>\n    </div>\n  </div>\n\n  <div class="policy-section">\n    <div class="ps-num">2</div>\n    <div class="ps-body">\n      <h3>How We Use Your Information</h3>\n      <p>Your data is used exclusively for:</p>\n      <ul>\n        <li>Maintaining your PMS membership record and status</li>\n        <li>Tracking and reporting CPD compliance to PRC</li>\n        <li>Issuing membership certificates and ID cards</li>\n        <li>Processing annual dues and sending renewal reminders</li>\n        <li>Organizing elections, surveys, and medical missions</li>\n        <li>Sending official PMS announcements and event notifications</li>\n      </ul>\n    </div>\n  </div>\n\n  <div class="policy-section">\n    <div class="ps-num">3</div>\n    <div class="ps-body">\n      <h3>Data Sharing</h3>\n      <p>PMS does <strong>not</strong> sell or rent your personal information to third parties. We may share data only with:</p>\n      <ul>\n        <li>The <strong>Professional Regulation Commission (PRC)</strong> for CPD verification and license renewal purposes.</li>\n        <li>The <strong>Philippine Medical Association (PMA)</strong> for national membership coordination.</li>\n        <li>Government health agencies (DOH, LGUs) for medical mission coordination \u2014 with member consent.</li>\n        <li>Legal authorities, when required by law or court order.</li>\n      </ul>\n    </div>\n  </div>\n\n  <div class="policy-section">\n    <div class="ps-num">4</div>\n    <div class="ps-body">\n      <h3>Data Security</h3>\n      <p>We implement industry-standard security measures including:</p>\n      <ul>\n        <li>Encrypted data transmission (HTTPS/TLS)</li>\n        <li>Hashed and salted password storage</li>\n        <li>JWT-based session authentication with expiry</li>\n        <li>Role-based access control (admin vs. member)</li>\n        <li>Regular system audits and access logs</li>\n      </ul>\n    </div>\n  </div>\n\n  <div class="policy-section">\n    <div class="ps-num">5</div>\n    <div class="ps-body">\n      <h3>Your Rights (Data Privacy Act of 2012)</h3>\n      <p>As a data subject, you have the right to:</p>\n      <ul>\n        <li><strong>Access</strong> \u2014 Request a copy of your personal data we hold</li>\n        <li><strong>Correction</strong> \u2014 Request correction of inaccurate data</li>\n        <li><strong>Erasure</strong> \u2014 Request deletion of your data (subject to legal retention requirements)</li>\n        <li><strong>Portability</strong> \u2014 Receive your data in a commonly used format</li>\n        <li><strong>Object</strong> \u2014 Object to processing for direct marketing</li>\n      </ul>\n      <p>To exercise these rights, email <strong>privacy&#64;pampangamedical.org</strong> or contact the PMS Secretariat.</p>\n    </div>\n  </div>\n\n  <div class="policy-section">\n    <div class="ps-num">6</div>\n    <div class="ps-body">\n      <h3>Data Retention</h3>\n      <p>Member records are retained for the duration of membership plus <strong>5 years</strong> after termination, in compliance with PRC record-keeping requirements. CPD records are retained for a minimum of <strong>10 years</strong>.</p>\n    </div>\n  </div>\n\n  <div class="policy-section">\n    <div class="ps-num">7</div>\n    <div class="ps-body">\n      <h3>Contact &amp; Complaints</h3>\n      <p>For privacy concerns, contact our Data Protection Officer:</p>\n      <div class="contact-grid">\n        <div><i class="bi bi-envelope-fill"></i> privacy&#64;pampangamedical.org</div>\n        <div><i class="bi bi-telephone-fill"></i> (045) 800-1234</div>\n        <div><i class="bi bi-geo-alt-fill"></i> PMA Building, San Fernando, Pampanga</div>\n      </div>\n      <p style="margin-top:12px;">Complaints may also be filed with the <strong>National Privacy Commission</strong> at <em>www.privacy.gov.ph</em>.</p>\n    </div>\n  </div>\n\n</div>\n', styles: ['/* src/app/pages/privacy-policy/privacy-policy.component.scss */\n:host {\n  --primary:#14362D;\n  --accent:#2E7D6B;\n  --accent-light:#E8F5F0;\n  --bg:#F4F7F6;\n  --card:#FFFFFF;\n  --border:#E2E8E6;\n  --text:#0F2018;\n  --text-2:#4B5C55;\n  --text-3:#7B9085;\n  --shadow-sm:0 1px 3px rgba(0,0,0,.06);\n  --shadow-md:0 4px 12px rgba(0,0,0,.08);\n  --r:12px;\n  --r-lg:18px;\n  --r-xl:24px;\n  --t:200ms ease;\n}\n.static-page {\n  width: 100%;\n  padding: 28px 32px;\n  background: var(--bg);\n  min-height: 100vh;\n  font-family:\n    "Inter",\n    system-ui,\n    sans-serif;\n}\n@media (max-width: 768px) {\n  .static-page {\n    padding: 16px;\n  }\n}\n.page-header {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  margin-bottom: 28px;\n}\n.page-header .page-icon-wrap {\n  width: 52px;\n  height: 52px;\n  border-radius: 14px;\n  background: var(--primary);\n  color: white;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n}\n.page-header .page-title {\n  font-size: 24px;\n  font-weight: 700;\n  margin: 0 0 2px;\n  color: var(--text);\n}\n.page-header .page-subtitle {\n  font-size: 13px;\n  color: var(--text-3);\n  margin: 0;\n}\n.intro-card {\n  background: var(--accent-light);\n  border: 1px solid var(--border);\n  border-radius: var(--r-lg);\n  padding: 20px 24px;\n  margin-bottom: 24px;\n  font-size: 13.5px;\n  color: var(--primary);\n  line-height: 1.65;\n}\n.policy-section {\n  display: flex;\n  gap: 20px;\n  background: var(--card);\n  border: 1px solid var(--border);\n  border-radius: var(--r-lg);\n  padding: 22px 24px;\n  margin-bottom: 14px;\n  box-shadow: var(--shadow-sm);\n  transition: var(--t);\n}\n.policy-section:hover {\n  box-shadow: var(--shadow-md);\n  border-color: var(--accent);\n}\n@media (max-width: 600px) {\n  .policy-section {\n    flex-direction: column;\n    gap: 12px;\n  }\n}\n.ps-num {\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  background: var(--primary);\n  color: white;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 14px;\n  font-weight: 800;\n  flex-shrink: 0;\n  margin-top: 2px;\n}\n.ps-body {\n  flex: 1;\n}\n.ps-body h3 {\n  font-size: 15px;\n  font-weight: 700;\n  color: var(--text);\n  margin: 0 0 10px;\n}\n.ps-body p {\n  font-size: 13px;\n  color: var(--text-2);\n  line-height: 1.65;\n  margin: 0 0 10px;\n}\n.ps-body p:last-child {\n  margin-bottom: 0;\n}\n.ps-body ul {\n  margin: 8px 0 0;\n  padding-left: 20px;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n.ps-body ul li {\n  font-size: 13px;\n  color: var(--text-2);\n  line-height: 1.55;\n}\n.ps-body strong {\n  color: var(--text);\n}\n.contact-grid {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  margin-top: 12px;\n}\n.contact-grid div {\n  font-size: 13px;\n  color: var(--text-2);\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.contact-grid div i {\n  color: var(--accent);\n  font-size: 15px;\n}\n/*# sourceMappingURL=privacy-policy.component.css.map */\n'] }]
+  }], null, null);
+})();
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(PrivacyPolicyComponent, { className: "PrivacyPolicyComponent", filePath: "app/pages/privacy-policy/privacy-policy.component.ts", lineNumber: 11 });
+})();
+export {
+  PrivacyPolicyComponent
+};
+//# sourceMappingURL=chunk-HKRK4NME.js.map

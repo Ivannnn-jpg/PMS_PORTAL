@@ -1,0 +1,67 @@
+<header class="header">
+  <div class="left">
+    <button class="menu-btn" (click)="toggleSidebar.emit()">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search members, events..." />
+    </div>
+  </div>
+
+  <div class="right">
+    <!-- Notifications -->
+    <div class="dropdown" (click)="toggleNotifications(); $event.stopPropagation()">
+      <div class="icon">
+        <i class="bi bi-bell"></i>
+        <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      </div>
+      <div class="dropdown-menu notif-menu" *ngIf="showNotifications" (click)="$event.stopPropagation()">
+        <div class="menu-header">
+          <h6>Notifications</h6>
+          <button *ngIf="unreadCount > 0" class="refresh-btn mark-read-btn" (click)="markAllRead()">
+            Mark all read
+          </button>
+        </div>
+        <ng-container>
+          <div *ngFor="let n of notifications"
+               class="dropdown-item"
+               [class.unread]="!n.is_read"
+               (click)="markRead(n.notifId)">
+            <div class="notif-icon">
+              <i class="bi"
+                 [class.bi-bell-fill]="n.type === 'activity'"
+                 [class.bi-megaphone-fill]="n.type === 'announcement'"></i>
+            </div>
+            <div class="notif-body">
+              <strong>{{ n.title }}</strong>
+              <p *ngIf="n.message">{{ n.message }}</p>
+              <small>{{ n.time }}</small>
+            </div>
+          </div>
+          <div *ngIf="notifications.length === 0" class="empty">No notifications</div>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="dropdown" (click)="toggleProfile(); $event.stopPropagation()">
+      <div class="profile">
+        <div class="avatar-initials">{{ adminName.charAt(0).toUpperCase() }}</div>
+        <span class="profile-name">{{ adminName }}</span>
+        <i class="bi bi-chevron-down small-chevron"></i>
+      </div>
+      <div class="dropdown-menu profile-menu" *ngIf="showProfile" (click)="$event.stopPropagation()">
+        <div class="profile-info">
+          <div class="avatar-initials lg">{{ adminName.charAt(0).toUpperCase() }}</div>
+          <div>
+            <strong>{{ adminName }}</strong>
+            <small>Administrator</small>
+          </div>
+        </div>
+        <hr />
+        <a (click)="logout()"><i class="bi bi-box-arrow-right"></i> Logout</a>
+      </div>
+    </div>
+  </div>
+</header>

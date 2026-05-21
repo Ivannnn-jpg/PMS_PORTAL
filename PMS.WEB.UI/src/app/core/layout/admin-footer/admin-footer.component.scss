@@ -1,0 +1,186 @@
+:host {
+  --primary-dark: #0D2820;
+  --accent: #2E7D6B;
+  --accent-light: #3D9E88;
+  --text-inv: rgba(255,255,255,0.9);
+  --text-inv-2: rgba(255,255,255,0.6);
+  --text-inv-3: rgba(255,255,255,0.32);
+  --border-inv: rgba(255,255,255,0.08);
+  --r: 10px;
+  --t: 180ms ease;
+}
+
+.admin-footer {
+  background: var(--primary-dark);
+  border-top: 1px solid var(--border-inv);
+  font-family: 'Inter', system-ui, sans-serif;
+  width: 100%;
+}
+
+/* ── Body ── */
+.af-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 40px;
+  padding: 40px 32px 36px;
+
+  @media (max-width: 960px) { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 600px) { grid-template-columns: 1fr; gap: 28px; padding: 28px 20px 24px; }
+}
+
+.af-col { display: flex; flex-direction: column; }
+
+/* ── Column Header ── */
+.af-col-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  i { font-size: 14px; color: var(--accent-light); }
+  h4 {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-inv-3);
+  }
+}
+
+/* ── System Info ── */
+.af-info-list { display: flex; flex-direction: column; gap: 13px; }
+.af-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  > i { font-size: 14px; color: var(--accent-light); margin-top: 1px; flex-shrink: 0; }
+
+  > div { display: flex; flex-direction: column; gap: 2px; }
+}
+.af-info-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-inv-3);
+}
+.af-info-val {
+  font-size: 12.5px;
+  color: var(--text-inv-2);
+  line-height: 1.4;
+}
+
+/* ── Contact ── */
+.af-contact-list { display: flex; flex-direction: column; gap: 12px; }
+.af-contact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-inv-2);
+  line-height: 1.5;
+
+  i { font-size: 13px; color: var(--accent-light); flex-shrink: 0; margin-top: 2px; }
+}
+
+/* ── Status Card ── */
+.af-status-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-inv);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+.af-status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.af-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 8px rgba(34,197,94,0.7);
+  flex-shrink: 0;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(34,197,94,0.7); }
+  50%       { box-shadow: 0 0 14px rgba(34,197,94,1); }
+}
+.af-status-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4ADE80;
+}
+.af-status-rows { display: flex; flex-direction: column; gap: 8px; }
+.af-status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-inv-2);
+}
+.af-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 20px;
+
+  &.green { background: rgba(34,197,94,0.15); color: #4ADE80; border: 1px solid rgba(34,197,94,0.3); }
+}
+
+/* ── Accreditation ── */
+.af-accred-list { display: flex; flex-direction: column; gap: 9px; }
+.af-accred-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.af-accred-label {
+  font-size: 12px;
+  color: var(--text-inv-2);
+}
+.af-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid;
+  flex-shrink: 0;
+  min-width: 42px;
+  text-align: center;
+
+  &.prc { background: rgba(46,125,107,0.2); border-color: rgba(46,125,107,0.5); color: #6DD9C0; }
+  &.pma { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.4); color: #93C5FD; }
+  &.doh { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); color: #FCD34D; }
+}
+
+/* ── Copyright Bar ── */
+.af-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 32px;
+  border-top: 1px solid var(--border-inv);
+  font-size: 12px;
+  color: var(--text-inv-3);
+  flex-wrap: wrap;
+  gap: 8px;
+
+  @media (max-width: 600px) { padding: 12px 20px; flex-direction: column; align-items: flex-start; }
+}
+.af-bar-left { display: flex; align-items: center; gap: 5px; }
+.af-bar-right { display: flex; align-items: center; gap: 8px; }
+.af-sep { opacity: 0.4; }
+.af-uptime-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 6px rgba(34,197,94,0.6);
+  flex-shrink: 0;
+}

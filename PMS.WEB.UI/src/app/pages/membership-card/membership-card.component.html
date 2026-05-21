@@ -1,0 +1,279 @@
+<div class="mc-page">
+
+  <div class="page-header">
+    <div class="ph-left">
+      <div class="ph-icon"><i class="bi bi-credit-card-2-front-fill"></i></div>
+      <div>
+        <h1 class="ph-title">Membership Card</h1>
+        <p class="ph-sub">Your official Pampanga Medical Society digital membership ID</p>
+      </div>
+    </div>
+    <button class="btn-print" (click)="printCard()" *ngIf="digitalIdRequest?.status === 'approved'">
+      <i class="bi bi-printer-fill"></i> Print Card
+    </button>
+  </div>
+
+  <!-- Dues banners hidden from UI; backend logic is preserved -->
+  <!-- dues-banner unpaid, pending, rejected intentionally not shown -->
+
+  <div class="mc-loading" *ngIf="isLoading">
+    <div class="mc-spinner"></div>
+    <p>Loading your profile…</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+
+    <div class="did-loading" *ngIf="isLoadingDigitalId">
+      <div class="mc-spinner"></div>
+      <span>Checking card status…</span>
+    </div>
+
+    <ng-container *ngIf="!isLoadingDigitalId && !digitalIdRequest">
+      <div class="did-request-hero">
+        <div class="drh-icon-wrap">
+          <div class="drh-icon"><i class="bi bi-credit-card-2-front-fill"></i></div>
+        </div>
+        <h2 class="drh-title">Request Your Membership Card</h2>
+        <p class="drh-desc">
+          Apply for your official PMS Digital Membership Card.
+          Once approved by the admin, your card will be issued instantly.
+        </p>
+
+        <div class="drh-steps">
+          <div class="drh-step">
+            <div class="drh-step-num">1</div>
+            <span>Submit request</span>
+          </div>
+          <i class="bi bi-arrow-right drh-step-arr"></i>
+          <div class="drh-step">
+            <div class="drh-step-num">2</div>
+            <span>Admin reviews</span>
+          </div>
+          <i class="bi bi-arrow-right drh-step-arr"></i>
+          <div class="drh-step">
+            <div class="drh-step-num">3</div>
+            <span>Card issued</span>
+          </div>
+        </div>
+
+        <div class="drh-profile-preview" *ngIf="profile">
+          <div class="drh-avatar">
+            <img *ngIf="profilePictureUrl" [src]="profilePictureUrl" [alt]="fullName" />
+            <span *ngIf="!profilePictureUrl">{{ initials }}</span>
+          </div>
+          <div class="drh-profile-info">
+            <div class="drh-name">{{ fullName }}, M.D.</div>
+            <div class="drh-spec">{{ specialty }}</div>
+            <div class="drh-prc" *ngIf="prcLicense !== 'N/A'">PRC No. {{ prcLicense }}</div>
+          </div>
+        </div>
+
+        <button class="drh-btn" (click)="requestDigitalId()" [disabled]="isRequestingId">
+          <i class="bi" [ngClass]="isRequestingId ? 'bi-arrow-clockwise' : 'bi-send-fill'"></i>
+          {{ isRequestingId ? 'Submitting…' : 'Request Membership Card' }}
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!isLoadingDigitalId && digitalIdRequest?.status === 'pending'">
+      <div class="did-status-card pending">
+        <div class="dsc-icon"><i class="bi bi-hourglass-split"></i></div>
+        <div class="dsc-body">
+          <h3>Request Under Review</h3>
+          <p>
+            Submitted on <strong>{{ digitalIdRequest.requested_at | date:'MMMM d, yyyy' }}</strong>.
+            The admin will verify your profile and issue your card shortly.
+          </p>
+          <div class="dsc-office-note">
+            <i class="bi bi-building-fill"></i>
+            <div>
+              <strong>Action Required — Visit the PMS Office</strong>
+              <span>
+                Please visit the Pampanga Medical Society office in person to settle your membership dues.
+                Your card will be activated once payment has been received and verified by the admin.
+              </span>
+            </div>
+          </div>
+          <div class="dsc-timeline">
+            <div class="dsc-tl-step done">
+              <i class="bi bi-check-circle-fill"></i>
+              <span>Request submitted</span>
+            </div>
+            <div class="dsc-tl-step active">
+              <i class="bi bi-hourglass-split"></i>
+              <span>Admin review</span>
+            </div>
+            <div class="dsc-tl-step">
+              <i class="bi bi-credit-card-2-front"></i>
+              <span>Card issued</span>
+            </div>
+          </div>
+        </div>
+        <span class="dsc-badge pending-badge">
+          <i class="bi bi-clock"></i> Pending
+        </span>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!isLoadingDigitalId && digitalIdRequest?.status === 'rejected'">
+      <div class="did-status-card rejected">
+        <div class="dsc-icon"><i class="bi bi-x-circle-fill"></i></div>
+        <div class="dsc-body">
+          <h3>Request Rejected</h3>
+          <p *ngIf="digitalIdRequest.reject_reason">
+            Reason: <em>{{ digitalIdRequest.reject_reason }}</em>
+          </p>
+          <p>Please resolve the issue and re-submit your application.</p>
+        </div>
+        <span class="dsc-badge rejected-badge">
+          <i class="bi bi-x-lg"></i> Rejected
+        </span>
+      </div>
+      <div class="did-resubmit">
+        <button class="drh-btn small" (click)="requestDigitalId()" [disabled]="isRequestingId">
+          <i class="bi bi-arrow-clockwise"></i>
+          {{ isRequestingId ? 'Submitting…' : 'Re-submit Request' }}
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!isLoadingDigitalId && digitalIdRequest?.status === 'approved'">
+
+      <div class="did-approved-banner">
+        <i class="bi bi-patch-check-fill"></i>
+        <span>Membership Card Active</span>
+        <span class="dab-range">
+          {{ digitalIdRequest.valid_from | date:'MMM yyyy' }} –
+          {{ digitalIdRequest.valid_until | date:'MMM yyyy' }}
+        </span>
+      </div>
+
+      <div class="mc-card-wrap" id="printable-card">
+        <div class="mc-id-wrap" [class.flipped]="showMcBack">
+          <div class="mc-card-inner">
+
+            <div class="mc-card-face mc-card-front">
+              <div class="mc-card-band">
+                <span class="mc-wordmark">PMS</span>
+                <span class="mc-card-label">MEMBERSHIP CARD</span>
+              </div>
+
+              <div class="mc-card-body">
+                <div class="mc-avatar-wrap">
+                  <img *ngIf="profilePictureUrl" [src]="profilePictureUrl" [alt]="fullName" class="mc-avatar-img" />
+                  <span *ngIf="!profilePictureUrl" class="mc-avatar-init">{{ initials }}</span>
+                </div>
+
+                <div class="mc-card-info">
+                  <h2 class="mc-card-name">{{ fullName }}, M.D.</h2>
+                  <p class="mc-card-spec">{{ specialty }}</p>
+                  <div class="mc-fields-grid">
+                    <div class="mc-field">
+                      <span class="mc-fkey">PRC No.</span>
+                      <span class="mc-fval">{{ prcLicense }}</span>
+                    </div>
+                    <div class="mc-field">
+                      <span class="mc-fkey">Member ID</span>
+                      <span class="mc-fval">{{ digitalIdRequest.id_number }}</span>
+                    </div>
+                    <div class="mc-field">
+                      <span class="mc-fkey">Valid Until</span>
+                      <span class="mc-fval">{{ digitalIdRequest.valid_until | date:'MMM d, yyyy' }}</span>
+                    </div>
+                    <div class="mc-field">
+                      <span class="mc-fkey">Since</span>
+                      <span class="mc-fval">{{ memberSince }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mc-qr-block">
+                  <img *ngIf="memberQrUrl && !isLoadingQr" [src]="memberQrUrl" width="88" height="88" alt="Member QR" class="mc-qr-img" />
+                  <div *ngIf="isLoadingQr" class="mc-qr-spin"><i class="bi bi-arrow-clockwise"></i></div>
+                  <div *ngIf="!memberQrUrl && !isLoadingQr" class="mc-qr-empty">
+                    <i class="bi bi-qr-code"></i>
+                  </div>
+                  <span class="mc-qr-hint">Scan to verify</span>
+                  <button class="mc-qr-regen" (click)="loadMemberQr()" title="Refresh QR" *ngIf="!isLoadingQr">
+                    <i class="bi bi-arrow-clockwise"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mc-tier-strip">
+                <i class="bi bi-patch-check-fill"></i> Regular Member
+              </div>
+
+              <button class="mc-flip-btn" (click)="showMcBack = !showMcBack">
+                <i class="bi bi-arrow-repeat"></i> View Back
+              </button>
+            </div>
+
+            <div class="mc-card-face mc-card-back">
+              <div class="mc-card-band">
+                <span class="mc-wordmark">PMS</span>
+                <span class="mc-card-label">MEMBER SINCE {{ memberSince }}</span>
+              </div>
+
+              <div class="mc-back-grid">
+                <div class="mc-back-item">
+                  <span class="mc-bk">Member ID</span>
+                  <span class="mc-bv">{{ digitalIdRequest.id_number }}</span>
+                </div>
+                <div class="mc-back-item">
+                  <span class="mc-bk">Specialty</span>
+                  <span class="mc-bv">{{ specialty }}</span>
+                </div>
+                <div class="mc-back-item">
+                  <span class="mc-bk">Valid From</span>
+                  <span class="mc-bv">{{ digitalIdRequest.valid_from | date:'MMM d, yyyy' }}</span>
+                </div>
+                <div class="mc-back-item">
+                  <span class="mc-bk">Valid Until</span>
+                  <span class="mc-bv">{{ digitalIdRequest.valid_until | date:'MMM d, yyyy' }}</span>
+                </div>
+              </div>
+
+              <div class="mc-sig-row">
+                <div class="mc-sig-block">
+                  <div class="mc-sig-line"></div>
+                  <span>PMS President</span>
+                </div>
+                <div class="mc-sig-block">
+                  <div class="mc-sig-line"></div>
+                  <span>Secretary General</span>
+                </div>
+              </div>
+
+              <div class="mc-back-contact">
+                <span><i class="bi bi-envelope-fill"></i> pms&#64;pampanga.med.ph</span>
+                <span><i class="bi bi-globe"></i> pampanga.med.ph</span>
+              </div>
+
+              <button class="mc-flip-btn" (click)="showMcBack = !showMcBack">
+                <i class="bi bi-arrow-repeat"></i> View Front
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="did-actions">
+        <button class="did-act-flip" (click)="showMcBack = !showMcBack">
+          <i class="bi" [class.bi-arrow-repeat]="!showMcBack" [class.bi-arrow-left]="showMcBack"></i>
+          {{ showMcBack ? 'View Front' : 'View Back' }}
+        </button>
+        <button class="did-act-print" (click)="printMemberCard()">
+          <i class="bi bi-printer-fill"></i> Print / Save
+        </button>
+        <button class="did-act-qr" *ngIf="memberQrUrl" (click)="downloadQr()">
+          <i class="bi bi-download"></i> Download QR
+        </button>
+      </div>
+
+    </ng-container>
+
+  </ng-container>
+
+</div>

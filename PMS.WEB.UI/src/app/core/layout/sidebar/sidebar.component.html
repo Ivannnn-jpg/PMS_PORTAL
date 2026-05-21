@@ -1,0 +1,88 @@
+<div class="sidebar-wrapper" [class.collapsed]="collapsed">
+  <div class="sidebar-inner">
+
+    <!-- Brand -->
+    <div class="brand-area">
+      <div class="logo-icon">
+        <img src="assets/images/brand/pms.png" alt="PMS" class="brand-logo-img" />
+      </div>
+      <span class="brand-text" *ngIf="!collapsed">PMS Portal</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+
+        <!-- Overview -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="toggleMenu('overview')" title="Overview">
+            <span class="nav-icon"><i class="bi bi-grid-fill"></i></span>
+            <span class="nav-label" *ngIf="!collapsed">Overview</span>
+            <i class="bi" *ngIf="!collapsed" [ngClass]="isOpen.overview ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </a>
+          <ul class="submenu" [class.open]="isOpen.overview" *ngIf="!collapsed">
+            <li><a class="sub-link" routerLink="/member/dashboard"    routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a class="sub-link" routerLink="/member/announcement" routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-megaphone"></i> Announcements</a></li>
+          </ul>
+        </li>
+
+        <!-- Member Profile -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="toggleMenu('member')" title="Member Profile">
+            <span class="nav-icon"><i class="bi bi-person-badge-fill"></i></span>
+            <span class="nav-label" *ngIf="!collapsed">Member Profile</span>
+            <i class="bi" *ngIf="!collapsed" [ngClass]="isOpen.member ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </a>
+          <ul class="submenu" [class.open]="isOpen.member" *ngIf="!collapsed">
+            <li><a class="sub-link" routerLink="/member/member-profile" routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-person-badge"></i> My Profile</a></li>
+            <li><a class="sub-link" routerLink="/member/membership"    routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-credit-card-2-front-fill"></i> Membership Card</a></li>
+<li><a class="sub-link" routerLink="/member/upload"         routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-folder-fill"></i> Documents</a></li>
+          </ul>
+        </li>
+
+        <!-- Events & CPD -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="toggleMenu('events')" title="Events & CPD">
+            <span class="nav-icon"><i class="bi bi-calendar-event-fill"></i></span>
+            <span class="nav-label" *ngIf="!collapsed">Events & CPD</span>
+            <i class="bi" *ngIf="!collapsed" [ngClass]="isOpen.events ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </a>
+          <ul class="submenu" [class.open]="isOpen.events" *ngIf="!collapsed">
+            <li><a class="sub-link" routerLink="/member/events"               routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-calendar-check"></i> Events</a></li>
+            <li><a class="sub-link" routerLink="/member/cpd"                  routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-graph-up-arrow"></i> CPD Tracking</a></li>
+            <li><a class="sub-link" routerLink="/member/certificates"         routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-award"></i> Certificates</a></li>
+            <li><a class="sub-link" routerLink="/member/survey"               routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-clipboard-data"></i> Surveys</a></li>
+          </ul>
+        </li>
+
+        <!-- Community -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="toggleMenu('operations')" title="Community">
+            <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+            <span class="nav-label" *ngIf="!collapsed">Community</span>
+            <i class="bi" *ngIf="!collapsed" [ngClass]="isOpen.operations ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </a>
+          <ul class="submenu" [class.open]="isOpen.operations" *ngIf="!collapsed">
+            <li><a class="sub-link" routerLink="/member/voting"      routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-check2-square"></i> Voting</a></li>
+            <li><a class="sub-link" routerLink="/member/missions"    routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-hospital"></i> Missions & Volunteering</a></li>
+            <li><a class="sub-link" routerLink="/member/reputation"  routerLinkActive="active" (click)="onSubLinkClick()"><i class="bi bi-trophy-fill"></i> Reputation</a></li>
+          </ul>
+        </li>
+
+      </ul>
+    </nav>
+
+    <!-- User card (bottom) -->
+    <div class="user-profile" *ngIf="!collapsed">
+      <div class="user-avatar-ring">
+        <img *ngIf="avatarUrl" [src]="avatarUrl" alt="User" class="avatar">
+        <div *ngIf="!avatarUrl" class="avatar avatar-initials">{{ initials }}</div>
+      </div>
+      <div class="user-info">
+        <div class="user-name">{{ displayName }}</div>
+        <div class="user-specialty">{{ displayRole }}</div>
+      </div>
+    </div>
+
+  </div>
+</div>

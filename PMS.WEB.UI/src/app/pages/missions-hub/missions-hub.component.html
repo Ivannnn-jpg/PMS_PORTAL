@@ -1,0 +1,21 @@
+<div class="missions-hub-page">
+
+  <!-- Tab Strip -->
+  <div class="missions-hub-tabs">
+    <button
+      *ngFor="let tab of tabs"
+      class="missions-tab-btn"
+      [class.active]="activeTab === tab.key"
+      (click)="setTab(tab.key)">
+      <i class="bi" [ngClass]="tab.icon"></i>
+      <span>{{ tab.label }}</span>
+    </button>
+  </div>
+
+  <!-- Tab Panels -->
+  <div class="missions-hub-content">
+    <app-medical-missions      *ngIf="activeTab === 'browse'"></app-medical-missions>
+    <app-voluntary-activities  *ngIf="activeTab === 'my-activity'"></app-voluntary-activities>
+  </div>
+
+</div>

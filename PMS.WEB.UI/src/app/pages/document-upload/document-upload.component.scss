@@ -1,0 +1,604 @@
+// ============================================================
+// Document Upload Component — Enhanced SCSS
+// ============================================================
+
+:host {
+  --primary: #14362D;
+  --primary-hover: #0E2A23;
+  --accent: #2E7D6B;
+  --accent-light: #E8F5F0;
+  --bg: #F4F7F6;
+  --card: #FFFFFF;
+  --border: #C9D9D3;
+  --text-dark: #0A1C16;
+  --text-medium: #1E3A32;
+  --text-muted: #2C5F53;
+  --success: #16A34A;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --r: 12px;
+  --r-lg: 18px;
+  --t: 200ms ease;
+}
+
+// ============================================================
+// Page Container
+// ============================================================
+.docupload-page {
+  width: 100%;
+  padding: 28px 32px;
+  background: var(--bg);
+  min-height: 100vh;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--text-dark);
+  box-sizing: border-box;
+
+  @media (max-width: 1024px) { padding: 20px 24px; }
+  @media (max-width: 768px)  { padding: 16px; }
+}
+
+// ============================================================
+// Page Header
+// ============================================================
+.page-header {
+  margin-bottom: 28px;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    i { font-size: 26px; }
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0 0 3px;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-medium);
+    margin: 0;
+  }
+}
+
+// ============================================================
+// Two‑Column Grid
+// ============================================================
+.upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ============================================================
+// Upload Card (Left)
+// ============================================================
+.upload-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--t);
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+}
+
+// Drop / Upload Zone
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--r);
+  padding: 36px 20px;
+  text-align: center;
+  background: var(--bg);
+  transition: var(--t);
+
+  &.dragging {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .uz-icon i {
+    font-size: 48px;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .uz-text {
+    margin-bottom: 16px;
+
+    strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+    span {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-medium);
+    }
+    .file-ready {
+      color: var(--success);
+    }
+    small {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+  }
+
+  .uz-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .uz-hint {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+}
+
+// Buttons inside upload zone
+.btn-camera, .btn-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--t);
+  border: 1px solid var(--border);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.btn-camera {
+  background: var(--card);
+  color: var(--text-medium);
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+}
+
+.btn-browse {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+  &:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+// Document Type Selector
+.doctype-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.doctype-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.doctype-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.doctype-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--card);
+  cursor: pointer;
+  transition: var(--t);
+
+  &:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateY(-2px);
+  }
+
+  &.selected {
+    border-color: var(--accent);
+    background: rgba(46,125,107,0.1);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .dt-icon {
+    font-size: 26px;
+  }
+
+  .dt-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-medium);
+    text-align: center;
+  }
+}
+
+// Upload Submit/Cancel Actions
+.upload-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn-submit {
+  flex: 1;
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 10px 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: var(--t);
+  box-shadow: var(--shadow-sm);
+
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+.btn-cancel {
+  background: var(--card);
+  color: var(--text-medium);
+  border: 1px solid var(--border);
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--t);
+
+  &:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: #FEF2F2;
+  }
+}
+
+// ============================================================
+// Documents Panel (Right)
+// ============================================================
+.documents-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--t);
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+
+    h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin: 0;
+      i {
+        margin-right: 8px;
+        color: var(--accent);
+      }
+    }
+
+    .doc-count {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-medium);
+      background: var(--bg);
+      padding: 3px 10px;
+      border-radius: 30px;
+    }
+  }
+}
+
+// Loading State
+.loading-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 20px 0;
+
+  .spinner-sm {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    animation: spin .7s linear infinite;
+    flex-shrink: 0;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// Empty State
+.empty-docs {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+
+  i {
+    font-size: 40px;
+    display: block;
+    margin-bottom: 10px;
+    opacity: 0.6;
+  }
+  p {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+  small {
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+// Document List
+.doc-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--border);
+  transition: var(--t);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: var(--accent-light);
+    padding-left: 8px;
+    border-radius: var(--r);
+  }
+
+  .doc-icon {
+    font-size: 30px;
+    flex-shrink: 0;
+  }
+
+  .doc-info {
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .doc-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .doc-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+  }
+
+  .doc-format {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .doc-date {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .doc-status-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 30px;
+    white-space: nowrap;
+    flex-shrink: 0;
+
+    &.pending {
+      background: #FFFBEB;
+      color: var(--warning);
+    }
+    &.verified {
+      background: #DCFCE7;
+      color: var(--success);
+    }
+    &.rejected {
+      background: #FEE2E2;
+      color: var(--danger);
+    }
+  }
+
+  .doc-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+}
+
+// Icon Buttons
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  transition: var(--t);
+  i { font-size: 15px; }
+
+  &:hover {
+    background: var(--bg);
+    color: var(--text-dark);
+  }
+  &.danger:hover {
+    color: var(--danger);
+    background: rgba(220,38,38,0.08);
+  }
+}
+
+// ============================================================
+// Steps Card (How it works)
+// ============================================================
+.steps-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--t);
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .steps-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .steps-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-body {
+      .step-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text-dark);
+        margin-bottom: 3px;
+      }
+      .step-sub {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-medium);
+        line-height: 1.4;
+      }
+    }
+  }
+}

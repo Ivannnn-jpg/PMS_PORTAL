@@ -1,0 +1,13 @@
+.auth-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #f0f2f5;  /* Light gray background for auth pages */
+  color: #1a1a1a;        /* Dark text for readability */
+}
+
+/* Override any dark theme inheritance */
+.auth-wrapper * {
+  color: inherit;
+}

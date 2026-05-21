@@ -1,0 +1,92 @@
+<div class="checkin-page">
+  <div class="checkin-card">
+
+    <!-- PMS Header -->
+    <div class="ck-header">
+      <div class="ck-logo"><i class="bi bi-heart-pulse-fill"></i></div>
+      <div class="ck-org">
+        <span class="ck-org-name">Pampanga Medical Society</span>
+        <span class="ck-org-sub">Event Check-In</span>
+      </div>
+    </div>
+
+    <!-- ── Loading ── -->
+    <div *ngIf="state === 'loading'" class="ck-body ck-loading">
+      <div class="ck-spinner"></div>
+      <p>Processing your check-in…</p>
+    </div>
+
+    <!-- ── Success ── -->
+    <div *ngIf="state === 'success'" class="ck-body ck-success">
+      <div class="ck-icon-wrap success-icon">
+        <i class="bi" [ngClass]="actionIcon"></i>
+      </div>
+      <h2 class="ck-title">{{ actionLabel }}!</h2>
+      <p class="ck-subtitle" *ngIf="eventTitle">{{ eventTitle }}</p>
+
+      <!-- CHECK_OUT: show CPD earned -->
+      <div class="ck-cpd-badge" *ngIf="action === 'CHECK_OUT' && cpdUnits > 0">
+        <i class="bi bi-award-fill"></i>
+        <span>{{ cpdUnits }} CPD Unit{{ cpdUnits !== 1 ? 's' : '' }} Awarded</span>
+      </div>
+
+      <!-- REGISTERED_AND_CHECKED_IN -->
+      <div class="ck-note" *ngIf="action === 'REGISTERED_AND_CHECKED_IN'">
+        <i class="bi bi-info-circle"></i>
+        You've been registered and checked in to this event.
+      </div>
+
+      <button class="ck-btn primary" (click)="goToEvents()">
+        <i class="bi bi-calendar-check"></i> View My Events
+      </button>
+    </div>
+
+    <!-- ── Already done ── -->
+    <div *ngIf="state === 'already-done'" class="ck-body ck-already">
+      <div class="ck-icon-wrap info-icon">
+        <i class="bi bi-check2-circle"></i>
+      </div>
+      <h2 class="ck-title">Already Complete</h2>
+      <p class="ck-subtitle">Your attendance for this event has already been fully recorded.</p>
+      <button class="ck-btn primary" (click)="goToEvents()">
+        <i class="bi bi-calendar-check"></i> View My Events
+      </button>
+    </div>
+
+    <!-- ── Not registered ── -->
+    <div *ngIf="state === 'not-registered'" class="ck-body ck-warn">
+      <div class="ck-icon-wrap warn-icon">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <h2 class="ck-title">Not Registered</h2>
+      <p class="ck-subtitle">
+        You're not registered for this event yet. Register first to check in.
+      </p>
+      <button class="ck-btn primary" (click)="goToEvents()">
+        <i class="bi bi-calendar-plus"></i> Browse Events
+      </button>
+    </div>
+
+    <!-- ── Error ── -->
+    <div *ngIf="state === 'error'" class="ck-body ck-error">
+      <div class="ck-icon-wrap error-icon">
+        <i class="bi bi-x-circle-fill"></i>
+      </div>
+      <h2 class="ck-title">Check-In Failed</h2>
+      <p class="ck-subtitle">{{ errorMessage }}</p>
+      <button class="ck-btn secondary" (click)="goToEvents()">
+        <i class="bi bi-arrow-left"></i> Back to Events
+      </button>
+    </div>
+
+    <!-- Unauthorized (shouldn't reach here — redirect happens in ts) -->
+    <div *ngIf="state === 'unauthorized'" class="ck-body ck-error">
+      <div class="ck-icon-wrap error-icon">
+        <i class="bi bi-lock-fill"></i>
+      </div>
+      <h2 class="ck-title">Sign In Required</h2>
+      <p class="ck-subtitle">Please sign in to your PMS account to check in.</p>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,877 @@
+<!-- Loading state -->
+<div
+  *ngIf="isLoading"
+  class="d-flex justify-content-center align-items-center p-5"
+>
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading profile...</span>
+  </div>
+</div>
+
+<div class="member-profile-page" *ngIf="!isLoading && current">
+  <!-- ── License Expiry Banner ── -->
+  <div
+    class="alert-banner warning"
+    *ngIf="licenseDaysLeft <= 90 && licenseDaysLeft > 30"
+  >
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div class="alert-text">
+      <strong>PRC License expires in {{ licenseDaysLeft }} days</strong> —
+      {{ current.licExpiry | date: "MMMM d, yyyy" }}.
+      <span *ngIf="remainingCpdForRenewal > 0"
+        >Complete {{ remainingCpdForRenewal }} more CPD units to qualify.</span
+      >
+      <span *ngIf="remainingCpdForRenewal === 0"
+        >You meet the CPD requirement for renewal.</span
+      >
+    </div>
+    <button class="btn-alert" (click)="renewLicense()">Renew License</button>
+  </div>
+  <div
+    class="alert-banner danger"
+    *ngIf="licenseDaysLeft <= 30 && licenseDaysLeft > 0"
+  >
+    <i class="bi bi-shield-exclamation"></i>
+    <div class="alert-text">
+      <strong>URGENT — License expires in {{ licenseDaysLeft }} days.</strong>
+      Submit renewal immediately to avoid suspension.
+    </div>
+    <button class="btn-alert" (click)="renewLicense()">Renew Now</button>
+  </div>
+  <div class="alert-banner expired" *ngIf="licenseDaysLeft <= 0">
+    <i class="bi bi-shield-x"></i>
+    <div class="alert-text">
+      <strong>License Expired.</strong> You cannot practice medicine until your
+      PRC license is reinstated.
+    </div>
+    <button class="btn-alert" (click)="renewLicense()">
+      Reinstate License
+    </button>
+  </div>
+
+  <!-- ── Page Title Bar ── -->
+  <div class="mp-title-bar">
+    <div class="mp-title-left">
+      <div class="mp-title-icon"><i class="bi bi-person-badge-fill"></i></div>
+      <div>
+        <h1 class="mp-title">Member Profile</h1>
+        <p class="mp-subtitle">{{ current.name }}, M.D. · {{ current.specialty }}</p>
+      </div>
+    </div>
+    <div class="mp-status-pill" [class.mp-active]="current.isActive">
+      <i class="bi bi-circle-fill"></i>
+      {{ current.isActive ? 'Active Member' : 'Inactive' }}
+    </div>
+  </div>
+
+  <!-- ── Hero Row: Avatar + Quick Stats ── -->
+  <div class="hero-row">
+    <!-- Avatar / Profile Summary Card -->
+    <div class="profile-summary-card">
+      <div class="avatar-circle" [class.avatar-clickable]="!!profilePictureUrl"
+           (click)="profilePictureUrl && openPhotoLightbox()">
+        <img
+          *ngIf="profilePictureUrl"
+          [src]="profilePictureUrl"
+          alt="Profile photo"
+          class="avatar-photo"
+        />
+        <span *ngIf="!profilePictureUrl">{{ current.initials }}</span>
+        <div class="avatar-view-hint" *ngIf="profilePictureUrl">
+          <i class="bi bi-eye-fill"></i>
+        </div>
+      </div>
+      <h2 class="psc-name">{{ current.name }}, M.D.</h2>
+      <p class="psc-spec">{{ current.specialty }}<span *ngIf="current.subSpecialty"> · {{ current.subSpecialty }}</span></p>
+      <div class="psc-meta">
+        <span><i class="bi bi-card-text"></i> {{ current.prcLicense }}</span>
+        <span><i class="bi bi-calendar3"></i> Since {{ current.since | date:'yyyy' }}</span>
+      </div>
+      <a routerLink="/member/membership" class="psc-card-link">
+        <i class="bi bi-credit-card-2-front-fill"></i> View Membership Card
+      </a>
+    </div>
+
+    <!-- Quick Stats Panel -->
+    <div class="quick-stats">
+      <div
+        class="qs-item"
+        [class.compliant]="current.isCpdCompliant"
+        [class.non-compliant]="!current.isCpdCompliant"
+      >
+        <div class="qs-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="qs-detail">
+          <span class="qs-label">CPD Compliance</span>
+          <span class="qs-value"
+            >{{ current.cpdUnits }}/{{ current.cpdRequired }}</span
+          >
+          <span class="qs-badge">{{
+            current.isCpdCompliant ? "Compliant" : "Needs units"
+          }}</span>
+        </div>
+        <div class="mini-bar-track">
+          <div
+            class="mini-bar-fill"
+            [style.width.%]="(current.cpdUnits / current.cpdRequired) * 100"
+          ></div>
+        </div>
+      </div>
+      <div class="qs-item">
+        <div class="qs-icon"><i class="bi bi-card-checklist"></i></div>
+        <div class="qs-detail">
+          <span class="qs-label">Membership Status</span>
+          <span class="qs-value">{{
+            current.isActive ? "Active" : "Inactive"
+          }}</span>
+          <span
+            class="qs-badge"
+            [class.paid]="current.paymentStatus === 'paid'"
+            [class.unpaid]="current.paymentStatus !== 'paid'"
+            >Dues {{ current.paymentStatus | titlecase }}</span
+          >
+        </div>
+      </div>
+      <div class="qs-item">
+        <div class="qs-icon"><i class="bi bi-award-fill"></i></div>
+        <div class="qs-detail">
+          <span class="qs-label">Certificates</span>
+          <span class="qs-value">{{ current.certsEarned }}</span>
+          <span class="qs-badge"
+            >{{ current.eventsAttended }} events attended</span
+          >
+        </div>
+      </div>
+      <div class="qs-item">
+        <div class="qs-icon"><i class="bi bi-calendar3"></i></div>
+        <div class="qs-detail">
+          <span class="qs-label">License Expiry</span>
+          <span class="qs-value" [class.expiring]="licenseDaysLeft <= 90"
+            >{{ licenseDaysLeft }} days</span
+          >
+          <span class="qs-badge">{{
+            current.licExpiry | date: "MMM yyyy"
+          }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div class="tabs-bar">
+    <button class="tab-nav-btn" (click)="prevTab()" [disabled]="tabIndex === 0" title="Previous tab">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+    <div class="tabs-scroll">
+      <button
+        *ngFor="let t of tabs; let i = index"
+        class="tab-btn"
+        [class.active]="activeTab === t"
+        (click)="setTab(i)">
+        {{ t }}
+      </button>
+    </div>
+    <button class="tab-nav-btn" (click)="nextTab()" [disabled]="tabIndex === tabs.length - 1" title="Next tab">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+
+  <!-- ── Overview ── -->
+  <div class="tab-panel" *ngIf="activeTab === 'Overview'">
+    <div class="two-col">
+      <div class="info-card">
+        <div class="card-head">
+          <i class="bi bi-person-vcard"></i> Personal Information
+        </div>
+        <div class="info-rows">
+          <div class="ir">
+            <span>Full Name</span><strong>{{ current.name }}, M.D.</strong>
+          </div>
+          <div class="ir">
+            <span>Email</span><strong>{{ current.email }}</strong>
+          </div>
+          <div class="ir">
+            <span>Phone</span><strong>{{ current.phoneNumber }}</strong>
+          </div>
+          <div class="ir">
+            <span>Address</span><strong>{{ current.address }}</strong>
+          </div>
+          <div class="ir">
+            <span>Specialty</span><strong>{{ current.specialty }}</strong>
+          </div>
+          <div class="ir" *ngIf="current.subSpecialty">
+            <span>Sub-specialty</span
+            ><strong>{{ current.subSpecialty }}</strong>
+          </div>
+          <div class="ir">
+            <span>PRC License No.</span
+            ><strong>{{ current.prcLicense }}</strong>
+          </div>
+          <div class="ir">
+            <span>Member Since</span
+            ><strong>{{ current.since | date: "MMMM d, yyyy" }}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="card-head">
+          <i class="bi bi-clipboard2-pulse"></i> Membership Status
+        </div>
+        <div class="info-rows">
+          <div class="ir">
+            <span>Status</span>
+            <span
+              class="pill"
+              [class.green]="current.isActive"
+              [class.red]="!current.isActive"
+            >
+              <i
+                class="bi"
+                [class.bi-check-circle-fill]="current.isActive"
+                [class.bi-x-circle-fill]="!current.isActive"
+              ></i>
+              {{ current.isActive ? "Active" : "Inactive" }}
+            </span>
+          </div>
+          <div class="ir">
+            <span>CPD Compliance</span>
+            <span
+              class="pill"
+              [class.green]="current.isCpdCompliant"
+              [class.orange]="!current.isCpdCompliant"
+            >
+              {{ current.isCpdCompliant ? "Compliant" : "Non-compliant" }}
+            </span>
+          </div>
+          <div class="ir">
+            <span>CPD Units Earned</span
+            ><strong>{{ current.cpdUnits }} / {{ current.cpdRequired }}</strong>
+          </div>
+          <div class="ir">
+            <span>Events Attended</span
+            ><strong>{{ current.eventsAttended }}</strong>
+          </div>
+          <div class="ir">
+            <span>Certificates Earned</span
+            ><strong>{{ current.certsEarned }}</strong>
+          </div>
+          <div class="ir">
+            <span>Professional Track</span><strong>{{ current.track }}</strong>
+          </div>
+          <div class="ir">
+            <span>Membership Tier</span><strong>{{ current.tier }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── My Dues Status ── -->
+    <div class="mp-dues-card" *ngIf="!isDuesLoading && duesData">
+      <div class="mp-dues-header">
+        <i class="bi bi-wallet2"></i>
+        <span>Annual Membership Dues — {{ duesData.year }}</span>
+        <a routerLink="/member/accounting" class="mp-dues-view-all">View full history →</a>
+      </div>
+      <div class="mp-dues-body">
+        <div class="mp-dues-status" [ngClass]="duesStatusClass">
+          <i class="bi" [ngClass]="{
+            'bi-check-circle-fill': duesData.status === 'paid',
+            'bi-hourglass-split':   duesData.status === 'pending',
+            'bi-exclamation-triangle-fill': duesData.status === 'unpaid',
+            'bi-x-circle-fill':     duesData.status === 'rejected'
+          }"></i>
+          <div class="mp-dues-status-info">
+            <strong>{{ duesStatusLabel }}</strong>
+            <span>₱{{ duesData.dues_amount | number }}.00 annual dues</span>
+            <small *ngIf="duesData.status === 'paid'">
+              Verified {{ duesData.latest_payment?.verified_at | date:'MMMM d, yyyy' }}
+            </small>
+            <small *ngIf="duesData.status === 'pending'">
+              Submitted {{ duesData.latest_payment?.submitted_at | date:'MMMM d, yyyy' }} — awaiting admin review
+            </small>
+          </div>
+        </div>
+        <a routerLink="/member/pay-dues" class="mp-pay-btn" *ngIf="canPayDues">
+          <i class="bi bi-credit-card-fill"></i> Pay Dues Now
+        </a>
+      </div>
+    </div>
+
+    <!-- ── My Event QR Badges ── -->
+    <div class="event-qr-section" *ngIf="myEventRegistrations.length > 0">
+      <div class="eqs-header">
+        <i class="bi bi-qr-code-scan"></i>
+        <h4>My Event QR Badges</h4>
+        <span class="eqs-count">{{ myEventRegistrations.length }} registration{{ myEventRegistrations.length !== 1 ? 's' : '' }}</span>
+      </div>
+      <div class="eqs-grid">
+        <div class="eqs-card" *ngFor="let reg of myEventRegistrations">
+          <div class="eqs-qr-wrap" (click)="openEventQr(reg)">
+            <img [src]="reg.qr_code" [alt]="reg.title" class="eqs-qr-img" />
+            <div class="eqs-qr-overlay">
+              <i class="bi bi-zoom-in"></i>
+            </div>
+          </div>
+          <div class="eqs-info">
+            <strong class="eqs-title">{{ reg.title }}</strong>
+            <span class="eqs-date">{{ reg.event_date | date:'MMM d, y' }}</span>
+            <span class="eqs-att" [ngClass]="getAttStatusClass(reg)">
+              <i class="bi" [ngClass]="{
+                'bi-hourglass-split': !reg.check_in_time,
+                'bi-box-arrow-in-right': reg.check_in_time && !reg.check_out_time,
+                'bi-patch-check-fill': reg.check_out_time
+              }"></i>
+              {{ getAttStatusLabel(reg) }}
+            </span>
+            <div class="eqs-actions">
+              <button class="eqs-btn" (click)="openEventQr(reg)" title="View QR">
+                <i class="bi bi-eye-fill"></i>
+              </button>
+              <button class="eqs-btn" (click)="downloadEventQr(reg)" title="Download QR">
+                <i class="bi bi-download"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading registrations -->
+    <div class="eqs-loading" *ngIf="isLoadingRegs">
+      <div class="eqs-spinner"></div>
+      <span>Loading event QR badges…</span>
+    </div>
+  </div>
+
+  <!-- ── CPD / Training ── -->
+  <div class="tab-panel" *ngIf="activeTab === 'CPD / Training'">
+    <div class="cpd-hero-card">
+      <div class="cpd-hero-left">
+        <div
+          class="cpd-ring"
+          [style]="'--pct:' + (current.cpdUnits / current.cpdRequired) * 100"
+        >
+          <svg viewBox="0 0 80 80">
+            <circle class="track" cx="40" cy="40" r="34" />
+            <circle
+              class="fill"
+              cx="40"
+              cy="40"
+              r="34"
+              [style.strokeDashoffset]="
+                213.6 - (213.6 * current.cpdUnits) / current.cpdRequired
+              "
+            />
+          </svg>
+          <div class="ring-label">
+            <strong>{{ current.cpdUnits }}</strong
+            ><span>units</span>
+          </div>
+        </div>
+      </div>
+      <div class="cpd-hero-right">
+        <h3>CPD Compliance Progress</h3>
+        <p class="cpd-period">
+          PRC 3-year requirement period · Target:
+          {{ current.cpdRequired }} units
+        </p>
+        <div class="cpd-bar-outer">
+          <div
+            class="cpd-bar-inner"
+            [style.width.%]="(current.cpdUnits / current.cpdRequired) * 100"
+          ></div>
+        </div>
+        <div class="cpd-status-row">
+          <span
+            class="cpd-chip"
+            [class.met]="current.cpdUnits >= current.cpdRequired"
+            [class.short]="current.cpdUnits < current.cpdRequired"
+          >
+            <i
+              class="bi"
+              [class.bi-check-circle-fill]="
+                current.cpdUnits >= current.cpdRequired
+              "
+              [class.bi-hourglass-split]="
+                current.cpdUnits < current.cpdRequired
+              "
+            ></i>
+            {{
+              current.cpdUnits >= current.cpdRequired
+                ? "Requirement Met"
+                : remainingCpdForRenewal + " units remaining"
+            }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Dues notice in CPD tab ── -->
+    <div class="mp-dues-compact" *ngIf="!isDuesLoading && duesData && duesData.status !== 'paid'">
+      <i class="bi bi-wallet2"></i>
+      <span>
+        <strong>Dues {{ duesStatusLabel }}</strong> — Unpaid dues may affect your membership standing and CPD enrollment eligibility.
+      </span>
+      <a routerLink="/member/pay-dues" class="mp-dues-compact-btn" *ngIf="canPayDues">Pay Now</a>
+      <span class="mp-dues-pending-note" *ngIf="duesData.status === 'pending'">Pending verification</span>
+    </div>
+
+    <div class="activity-list">
+      <div class="activity-item" *ngFor="let act of current.cpdActivities">
+        <div class="act-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+        <div class="act-body">
+          <div class="act-name">{{ act.name }}</div>
+          <div class="act-meta">
+            <i class="bi bi-building"></i> {{ act.org }} &nbsp;·&nbsp;
+            <i class="bi bi-calendar3"></i> {{ act.date }}
+          </div>
+        </div>
+        <span
+          class="act-type"
+          [ngClass]="act.type.replace(' ', '').toLowerCase()"
+          >{{ act.type }}</span
+        >
+        <span class="act-units">+{{ act.units }} units</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ── Specialty ── -->
+  <div class="tab-panel" *ngIf="activeTab === 'Specialty'">
+    <div class="specialty-tab-header">
+      <h3>
+        <i class="bi bi-hospital-fill"></i> Specialty & Professional Profile
+      </h3>
+      <button class="btn-edit-save" (click)="toggleSpecialtyEdit()">
+        {{ specialtyEditMode ? "✓ Save Changes" : "✏️ Edit Profile" }}
+      </button>
+    </div>
+
+    <!-- ── Dues notice in Specialty tab ── -->
+    <div class="mp-dues-compact" *ngIf="!isDuesLoading && duesData && duesData.status !== 'paid'" style="margin-bottom: 16px;">
+      <i class="bi bi-wallet2"></i>
+      <span>
+        <strong>Dues {{ duesStatusLabel }}</strong> — Good standing requires up-to-date dues. License renewal may be blocked until dues are settled.
+      </span>
+      <a routerLink="/member/pay-dues" class="mp-dues-compact-btn" *ngIf="canPayDues">Pay Now</a>
+      <span class="mp-dues-pending-note" *ngIf="duesData.status === 'pending'">Pending verification</span>
+    </div>
+
+    <div
+      class="alert-banner warning"
+      *ngIf="specialtyLicenseDaysLeft <= 90 && specialtyLicenseDaysLeft > 30"
+    >
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div>
+        License expires in
+        <strong>{{ specialtyLicenseDaysLeft }} days</strong> — need
+        <strong>{{ remainingCpdForRenewal }}</strong> more CPD units.
+      </div>
+      <button class="btn-alert" (click)="requestRenewal()">
+        Request Renewal
+      </button>
+    </div>
+    <div
+      class="alert-banner danger"
+      *ngIf="specialtyLicenseDaysLeft <= 30 && specialtyLicenseDaysLeft > 0"
+    >
+      <i class="bi bi-shield-exclamation"></i>
+      <div>
+        <strong>URGENT:</strong> License expires in
+        {{ specialtyLicenseDaysLeft }} days!
+      </div>
+      <button class="btn-alert" (click)="requestRenewal()">Renew Now</button>
+    </div>
+
+    <div class="specialty-grid">
+      <!-- Primary Specialty Card -->
+      <div class="info-card">
+        <div class="card-head">
+          <i class="bi bi-hospital-fill"></i> Primary Specialty
+          <span class="verified-chip" *ngIf="specialtyProfile.isVerified"
+            >✔ Verified</span
+          >
+        </div>
+        <div *ngIf="!specialtyEditMode">
+          <div class="specialty-hero">
+            <div class="specialty-emoji">
+              {{ specialtyProfile.specialtyIcon }}
+            </div>
+            <div>
+              <div class="spec-name">{{ specialtyProfile.specialty }}</div>
+              <div class="spec-sub" *ngIf="specialtyProfile.subSpecialty">
+                {{ specialtyProfile.subSpecialty }}
+              </div>
+              <div
+                class="prc-tag"
+                [class.expiring]="specialtyLicenseDaysLeft <= 90"
+              >
+                PRC: {{ specialtyProfile.prcLicense || current.prcLicense }}
+              </div>
+            </div>
+          </div>
+          <div class="info-rows">
+            <div class="ir">
+              <span>Board Certified</span
+              ><strong>{{ specialtyProfile.boardCertYear || "N/A" }}</strong>
+            </div>
+            <div class="ir">
+              <span>License Expiry</span
+              ><strong [class.expiring]="specialtyLicenseDaysLeft <= 90">{{
+                specialtyProfile.licenseExpiry
+              }}</strong>
+            </div>
+            <div class="ir">
+              <span>Training Institution</span
+              ><strong>{{
+                specialtyProfile.trainingInstitution || "N/A"
+              }}</strong>
+            </div>
+            <div class="ir">
+              <span>Years in Practice</span
+              ><strong>{{ specialtyProfile.yearsInPractice || "N/A" }}</strong>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="specialtyEditMode" class="edit-form">
+          <div class="form-row-2">
+            <div class="form-grp">
+              <label>Specialty</label>
+              <select
+                [(ngModel)]="specialtyProfile.specialty"
+                class="form-input"
+              >
+                <option *ngFor="let s of specialties" [value]="s">
+                  {{ s }}
+                </option>
+              </select>
+            </div>
+            <div class="form-grp">
+              <label>Sub-specialty</label>
+              <input
+                [(ngModel)]="specialtyProfile.subSpecialty"
+                class="form-input"
+                placeholder="e.g. Endocrinology"
+              />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-grp">
+              <label>PRC License No.</label>
+              <input
+                [(ngModel)]="specialtyProfile.prcLicense"
+                class="form-input"
+              />
+            </div>
+            <div class="form-grp">
+              <label>License Expiry</label>
+              <input
+                [(ngModel)]="specialtyProfile.licenseExpiryRaw"
+                type="date"
+                class="form-input"
+              />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-grp">
+              <label>Training Institution</label>
+              <input
+                [(ngModel)]="specialtyProfile.trainingInstitution"
+                class="form-input"
+              />
+            </div>
+            <div class="form-grp">
+              <label>Years in Practice</label>
+              <input
+                type="number"
+                [(ngModel)]="specialtyProfile.yearsInPractice"
+                class="form-input"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CPD & Renewal -->
+      <div class="info-card">
+        <div class="card-head">
+          <i class="bi bi-clipboard2-check"></i> License Renewal Requirements
+        </div>
+        <div class="info-rows">
+          <div class="ir">
+            <span>Required CPD (3-year cycle)</span
+            ><strong>{{ cpdRequired }} units</strong>
+          </div>
+          <div class="ir">
+            <span>Earned CPD units</span
+            ><strong class="text-success">{{ current.cpdUnits }} units</strong>
+          </div>
+          <div class="ir">
+            <span>Remaining</span>
+            <strong
+              [class.text-danger]="remainingCpdForRenewal > 0"
+              [class.text-success]="remainingCpdForRenewal === 0"
+            >
+              {{
+                remainingCpdForRenewal === 0
+                  ? "Requirement met ✓"
+                  : remainingCpdForRenewal + " units"
+              }}
+            </strong>
+          </div>
+        </div>
+        <div class="cpd-bar-outer mt-2">
+          <div class="cpd-bar-inner" [style.width.%]="cpdProgressPercent"></div>
+        </div>
+        <div class="req-checklist">
+          <div
+            class="req-item"
+            [class.done]="specialtyProfile.licenseRenewalFeePaid"
+          >
+            <span class="req-dot">{{
+              specialtyProfile.licenseRenewalFeePaid ? "✓" : "○"
+            }}</span>
+            Renewal fee paid (₱1,200)
+          </div>
+          <div class="req-item" [class.done]="specialtyProfile.goodStanding">
+            <span class="req-dot">{{
+              specialtyProfile.goodStanding ? "✓" : "○"
+            }}</span>
+            Certificate of Good Standing
+          </div>
+        </div>
+        <button
+          class="btn-primary full-width mt-2"
+          (click)="requestRenewal()"
+          [disabled]="!isEligibleForRenewal"
+        >
+          {{
+            isEligibleForRenewal
+              ? "Proceed to License Renewal"
+              : "Not yet eligible"
+          }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Memberships -->
+    <div class="info-card mt-card">
+      <div class="card-head">
+        <span><i class="bi bi-people-fill"></i> Professional Memberships</span>
+        <button
+          class="btn-ghost-sm"
+          *ngIf="specialtyEditMode"
+          (click)="addMembership()"
+        >
+          + Add
+        </button>
+      </div>
+      <div class="membership-list">
+        <div
+          class="membership-row"
+          *ngFor="let m of specialtyProfile.memberships; let i = index"
+        >
+          <span class="m-icon">{{ m.icon }}</span>
+          <div class="m-body">
+            <div class="m-name">{{ m.name }}</div>
+            <div class="m-role">{{ m.role }}</div>
+          </div>
+          <span
+            class="status-chip"
+            [class.active]="m.active"
+            [class.expired]="!m.active"
+            >{{ m.active ? "Active" : "Expired" }}</span
+          >
+          <button
+            class="icon-btn danger"
+            *ngIf="specialtyEditMode"
+            (click)="removeMembership(i)"
+          >
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+        <div
+          class="empty-row"
+          *ngIf="specialtyProfile.memberships.length === 0"
+        >
+          No memberships added.
+        </div>
+      </div>
+    </div>
+
+    <!-- Fellowships -->
+    <div class="info-card mt-card">
+      <div class="card-head">
+        <span
+          ><i class="bi bi-award-fill"></i> Fellowships & Advanced
+          Certifications</span
+        >
+        <button
+          class="btn-ghost-sm"
+          *ngIf="specialtyEditMode"
+          (click)="addFellowship()"
+        >
+          + Add
+        </button>
+      </div>
+      <div class="membership-list">
+        <div
+          class="membership-row"
+          *ngFor="let f of specialtyProfile.fellowships; let i = index"
+        >
+          <span class="m-icon">{{ f.icon }}</span>
+          <div class="m-body">
+            <div class="m-name">{{ f.name }}</div>
+            <div class="m-role">{{ f.organization }} · {{ f.year }}</div>
+          </div>
+          <span
+            class="status-chip"
+            [class.active]="f.isActive"
+            [class.expired]="!f.isActive"
+            >{{ f.isActive ? "Active" : "Expired" }}</span
+          >
+          <button
+            class="icon-btn danger"
+            *ngIf="specialtyEditMode"
+            (click)="removeFellowship(i)"
+          >
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+        <div
+          class="empty-row"
+          *ngIf="specialtyProfile.fellowships.length === 0"
+        >
+          No fellowships added yet.
+        </div>
+      </div>
+    </div>
+
+    <!-- Clinical Interests -->
+    <div class="info-card mt-card">
+      <div class="card-head">
+        <i class="bi bi-bullseye"></i> Clinical Interests & Expertise
+      </div>
+      <div class="interest-tags">
+        <span
+          class="interest-tag"
+          *ngFor="
+            let interest of specialtyProfile.clinicalInterests;
+            let i = index
+          "
+        >
+          {{ interest }}
+          <button
+            *ngIf="specialtyEditMode"
+            (click)="removeInterest(i)"
+            class="remove-interest"
+          >
+            ×
+          </button>
+        </span>
+        <ng-container *ngIf="specialtyEditMode">
+          <button
+            *ngIf="!showInterestInput"
+            class="interest-tag add-tag"
+            (click)="showInterestInput = true"
+          >
+            + Add Interest
+          </button>
+          <div *ngIf="showInterestInput" class="interest-add-row">
+            <input
+              class="interest-input"
+              [(ngModel)]="newInterestInput"
+              placeholder="e.g. Diabetes Management"
+              (keyup.enter)="confirmAddInterest()"
+              (keyup.escape)="cancelAddInterest()"
+            />
+            <button class="btn-ghost-sm" (click)="confirmAddInterest()">
+              Add
+            </button>
+            <button class="btn-ghost-sm" (click)="cancelAddInterest()">
+              Cancel
+            </button>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Distribution -->
+    <div class="info-card mt-card">
+      <div class="card-head">
+        <i class="bi bi-bar-chart-steps"></i> Specialty Distribution in PMS
+      </div>
+      <div class="dist-list">
+        <div class="dist-row" *ngFor="let spec of specialtyDistribution">
+          <div class="dist-label">
+            <span>{{ spec.icon }}</span
+            ><span>{{ spec.name }}</span>
+            <span class="you-tag" *ngIf="spec.isYours">You</span>
+          </div>
+          <div class="dist-bar-wrap">
+            <div
+              class="dist-bar"
+              [style.width.%]="spec.percentage"
+              [class.yours]="spec.isYours"
+            ></div>
+          </div>
+          <span class="dist-count">{{ spec.count }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-inline" *ngIf="showSpecialtyToast">
+      {{ specialtyToastMsg }}
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Profile Photo Lightbox ── -->
+<div class="photo-lightbox" *ngIf="showPhotoLightbox" (click)="closePhotoLightbox()">
+  <div class="plb-backdrop"></div>
+  <div class="plb-content" (click)="$event.stopPropagation()">
+    <button class="plb-close" (click)="closePhotoLightbox()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+    <div class="plb-name">{{ current.name }}, M.D.</div>
+    <img [src]="profilePictureUrl" [alt]="current.name" class="plb-img" />
+  </div>
+</div>
+
+<!-- ── Event QR Expand Modal ── -->
+<div class="prof-qr-overlay" *ngIf="activeEventQr" (click)="closeEventQr()">
+  <div class="prof-qr-card" (click)="$event.stopPropagation()">
+    <div class="prof-qr-header">
+      <div class="pqh-left">
+        <div class="pqh-icon"><i class="bi bi-qr-code-scan"></i></div>
+        <div>
+          <h4>{{ activeEventQr.title }}</h4>
+          <span>{{ activeEventQr.event_date | date:'MMMM d, y' }}</span>
+        </div>
+      </div>
+      <button (click)="closeEventQr()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="prof-qr-body">
+      <img [src]="activeEventQr.qr_code" [alt]="activeEventQr.title" class="prof-qr-img" />
+      <div class="prof-qr-att">
+        <span class="pqa-chip" [ngClass]="getAttStatusClass(activeEventQr)">
+          <i class="bi" [ngClass]="{
+            'bi-hourglass-split': !activeEventQr.check_in_time,
+            'bi-box-arrow-in-right': activeEventQr.check_in_time && !activeEventQr.check_out_time,
+            'bi-patch-check-fill': activeEventQr.check_out_time
+          }"></i>
+          {{ getAttStatusLabel(activeEventQr) }}
+        </span>
+      </div>
+      <p class="prof-qr-hint">Present this QR to the admin at the event entrance.</p>
+    </div>
+    <div class="prof-qr-footer">
+      <button class="prof-qr-close" (click)="closeEventQr()">Close</button>
+      <button class="prof-qr-dl" (click)="downloadEventQr(activeEventQr)">
+        <i class="bi bi-download"></i> Download
+      </button>
+    </div>
+  </div>
+</div>
+

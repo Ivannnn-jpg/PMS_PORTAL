@@ -1,0 +1,67 @@
+<div class="sidebar-wrapper" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen">
+  <div class="brand-area">
+    <div class="logo-icon">
+      <img src="assets/images/brand/pms.png" alt="PMS" class="brand-logo-img" />
+    </div>
+    <span class="brand-text" *ngIf="!collapsed">PMS Admin</span>
+  </div>
+
+  <nav>
+    <a routerLink="/admin/dashboard"     routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Dashboard</span>
+    </a>
+
+    <!-- Members & Verification merged -->
+    <a routerLink="/admin/members"       routerLinkActive="active" [routerLinkActiveOptions]="{exact:false}" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-people-fill"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Members</span>
+    </a>
+    <a routerLink="/admin/member-verify" routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-qr-code-scan"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">QR Verify</span>
+    </a>
+    <a routerLink="/admin/digital-id" routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-credit-card-2-front-fill"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Digital IDs</span>
+    </a>
+
+    <a routerLink="/admin/announcements" routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-megaphone-fill"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Announcements</span>
+    </a>
+    <a routerLink="/admin/events"        routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-calendar-event-fill"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Events</span>
+    </a>
+    <a routerLink="/admin/missions"      routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Missions</span>
+    </a>
+    <a routerLink="/admin/cpd-requests"  routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-journal-check"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">CPD Requests</span>
+    </a>
+    <a routerLink="/admin/certificates"  routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-award-fill"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Certificates</span>
+    </a>
+    <a routerLink="/admin/accounting"    routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-cash-coin"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Accounting</span>
+    </a>
+    <a routerLink="/admin/elections"     routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-person-check-fill"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Elections</span>
+    </a>
+    <a routerLink="/admin/surveys"       routerLinkActive="active" (click)="onNavClick()">
+      <span class="nav-icon"><i class="bi bi-bar-chart-fill"></i></span>
+      <span class="nav-label" *ngIf="!collapsed">Surveys</span>
+    </a>
+  </nav>
+
+  <div class="logout" (click)="logout()">
+    <i class="bi bi-box-arrow-left"></i>
+    <span class="nav-label" *ngIf="!collapsed">Logout</span>
+  </div>
+</div>

@@ -1,0 +1,186 @@
+<div class="subs-page">
+
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="ph-left">
+      <div class="ph-icon"><i class="bi bi-send-check-fill"></i></div>
+      <div>
+        <h1 class="ph-title">CPD Submission Tracker</h1>
+        <p class="ph-sub">Track external CPD credit requests and their approval status</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Summary Chips ── -->
+  <div class="summary-row" *ngIf="!isLoading">
+    <div class="sum-chip chip-pending">
+      <div class="sc-icon"><i class="bi bi-hourglass-split"></i></div>
+      <div class="sc-body">
+        <div class="sc-val">{{ pendingCount }}</div>
+        <div class="sc-lbl">Pending Review</div>
+      </div>
+    </div>
+    <div class="sum-chip chip-approved">
+      <div class="sc-icon"><i class="bi bi-patch-check-fill"></i></div>
+      <div class="sc-body">
+        <div class="sc-val">{{ approvedCount }}</div>
+        <div class="sc-lbl">Approved</div>
+      </div>
+    </div>
+    <div class="sum-chip chip-rejected">
+      <div class="sc-icon"><i class="bi bi-x-circle-fill"></i></div>
+      <div class="sc-body">
+        <div class="sc-val">{{ rejectedCount }}</div>
+        <div class="sc-lbl">Rejected</div>
+      </div>
+    </div>
+    <div class="sum-chip chip-units">
+      <div class="sc-icon"><i class="bi bi-mortarboard-fill"></i></div>
+      <div class="sc-body">
+        <div class="sc-val">{{ approvedUnits }}</div>
+        <div class="sc-lbl">Units Credited</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Filter Tabs ── -->
+  <div class="tab-bar" *ngIf="!isLoading">
+    <button *ngFor="let tab of tabs"
+            class="tab-btn"
+            [class.active]="statusFilter === tab.key"
+            (click)="statusFilter = tab.key">
+      <i class="bi" [ngClass]="tab.icon"></i>
+      {{ tab.label }}
+    </button>
+  </div>
+
+  <!-- ── Loading ── -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading submissions…</p>
+  </div>
+
+  <!-- ── Submission List ── -->
+  <div class="subs-list" *ngIf="!isLoading">
+    <div class="sub-card" *ngFor="let sub of filtered" (click)="openDetail(sub)">
+
+      <!-- Status ribbon -->
+      <div class="status-ribbon" [ngClass]="'ribbon-' + sub.status"></div>
+
+      <!-- Card body -->
+      <div class="sub-card-inner">
+        <div class="sub-left">
+          <div class="status-icon-wrap" [ngClass]="'si-' + sub.status">
+            <i class="bi" [ngClass]="{
+              'bi-hourglass-split':   sub.status === 'pending',
+              'bi-patch-check-fill':  sub.status === 'approved',
+              'bi-x-circle-fill':     sub.status === 'rejected'
+            }"></i>
+          </div>
+        </div>
+
+        <div class="sub-body">
+          <div class="sub-top-row">
+            <h3 class="sub-title">{{ sub.title }}</h3>
+            <span class="status-badge" [ngClass]="'badge-' + sub.status">
+              {{ sub.status | titlecase }}
+            </span>
+          </div>
+
+          <div class="sub-meta-row">
+            <span *ngIf="sub.provider"><i class="bi bi-building"></i> {{ sub.provider }}</span>
+            <span *ngIf="sub.category"><i class="bi bi-tag"></i> {{ sub.category }}</span>
+            <span *ngIf="sub.activity_date"><i class="bi bi-calendar3"></i> {{ formatDate(sub.activity_date) }}</span>
+          </div>
+
+          <div class="sub-footer-row">
+            <span class="units-badge"><i class="bi bi-mortarboard-fill"></i> {{ sub.units }} CPD Unit{{ sub.units !== 1 ? 's' : '' }}</span>
+            <span class="sub-date">Submitted {{ formatDate(sub.created_at) }}</span>
+            <button class="view-btn"><i class="bi bi-eye"></i> View</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rejected notes inline -->
+      <div class="rejection-note" *ngIf="sub.status === 'rejected' && sub.notes">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>{{ sub.notes }}</span>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="filtered.length === 0">
+      <i class="bi bi-inbox"></i>
+      <p>No {{ statusFilter === 'all' ? '' : statusFilter + ' ' }}submissions found</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── Detail Modal ── -->
+<div class="modal-backdrop" *ngIf="selectedItem" (click)="closeDetail()">
+  <div class="detail-modal" (click)="$event.stopPropagation()">
+    <div class="dm-header">
+      <h3><i class="bi bi-file-earmark-text"></i> Submission Detail</h3>
+      <button class="close-btn" (click)="closeDetail()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="dm-body">
+      <!-- Status banner -->
+      <div class="dm-status-banner" [ngClass]="'banner-' + selectedItem.status">
+        <i class="bi" [ngClass]="{
+          'bi-hourglass-split':   selectedItem.status === 'pending',
+          'bi-patch-check-fill':  selectedItem.status === 'approved',
+          'bi-x-circle-fill':     selectedItem.status === 'rejected'
+        }"></i>
+        <span>{{ selectedItem.status | titlecase }}</span>
+        <small *ngIf="selectedItem.status === 'pending'">— Under review by the CPD committee</small>
+        <small *ngIf="selectedItem.status === 'approved'">— CPD units have been credited to your record</small>
+        <small *ngIf="selectedItem.status === 'rejected'">— See notes below for reason</small>
+      </div>
+
+      <h2 class="dm-title">{{ selectedItem.title }}</h2>
+
+      <div class="dm-grid">
+        <div class="dm-item">
+          <i class="bi bi-building"></i>
+          <div><label>Provider</label><span>{{ selectedItem.provider || '—' }}</span></div>
+        </div>
+        <div class="dm-item">
+          <i class="bi bi-tag-fill"></i>
+          <div><label>Category</label><span>{{ selectedItem.category || '—' }}</span></div>
+        </div>
+        <div class="dm-item">
+          <i class="bi bi-calendar3"></i>
+          <div><label>Activity Date</label><span>{{ formatDate(selectedItem.activity_date) }}</span></div>
+        </div>
+        <div class="dm-item">
+          <i class="bi bi-mortarboard-fill"></i>
+          <div><label>CPD Units</label><span>{{ selectedItem.units }}</span></div>
+        </div>
+        <div class="dm-item">
+          <i class="bi bi-send"></i>
+          <div><label>Date Submitted</label><span>{{ formatDate(selectedItem.created_at) }}</span></div>
+        </div>
+      </div>
+
+      <!-- Rejection notes -->
+      <div class="dm-notes" *ngIf="selectedItem.notes">
+        <h4><i class="bi bi-chat-left-text-fill"></i> Committee Notes</h4>
+        <p>{{ selectedItem.notes }}</p>
+      </div>
+
+      <!-- Approved unit credit -->
+      <div class="dm-approved-box" *ngIf="selectedItem.status === 'approved'">
+        <div class="dab-val">+{{ selectedItem.units }}</div>
+        <div class="dab-lbl">CPD Units Credited to Your Record</div>
+      </div>
+    </div>
+
+    <div class="dm-footer">
+      <button class="btn-outline" (click)="closeDetail()">Close</button>
+      <a routerLink="/member/cpd" class="btn-primary">
+        <i class="bi bi-graph-up-arrow"></i> View CPD Progress
+      </a>
+    </div>
+  </div>
+</div>

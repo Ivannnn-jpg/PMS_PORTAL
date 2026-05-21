@@ -1,0 +1,563 @@
+// ── Design tokens ────────────────────────────────────────────────────────────
+$primary    : #14362D;
+$accent     : #2E7D6B;
+$accent-lt  : #E8F5F0;
+$bg         : #F0F4F3;
+$text       : #1A2E28;
+$muted      : #6B8C83;
+$border     : #C8DDD8;
+$danger     : #C0392B;
+$warn       : #E67E22;
+
+// ── Page wrapper ─────────────────────────────────────────────────────────────
+.verify-page {
+  min-height: 100vh;
+  background: $bg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+// ── Loading ───────────────────────────────────────────────────────────────────
+.verify-loading {
+  text-align: center;
+  color: $muted;
+
+  .spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid $border;
+    border-top-color: $primary;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  p { font-size: .95rem; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// ── Card ──────────────────────────────────────────────────────────────────────
+.verify-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 32px rgba(20, 54, 45, .12);
+  width: 100%;
+  max-width: 520px;
+  overflow: hidden;
+}
+
+// ── Card header ───────────────────────────────────────────────────────────────
+.card-header {
+  background: $primary;
+  padding: 28px 32px 24px;
+  text-align: center;
+  color: #fff;
+
+  .org-logo {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 10px;
+
+    .org-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: screen;
+      filter: drop-shadow(0 0 6px rgba(0, 200, 140, .4));
+    }
+  }
+
+  .org-name {
+    display: block;
+    font-size: .75rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: .75;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .pin-subtitle {
+    font-size: .82rem;
+    opacity: .7;
+    margin: 6px 0 0;
+  }
+}
+
+// ── Error card ────────────────────────────────────────────────────────────────
+.error-card {
+  text-align: center;
+  padding: 48px 32px;
+
+  .err-icon {
+    font-size: 3rem;
+    color: $danger;
+    margin-bottom: 16px;
+  }
+
+  h2 { color: $danger; margin: 0 0 10px; }
+
+  .err-msg {
+    color: $muted;
+    font-size: .9rem;
+    margin-bottom: 24px;
+  }
+
+  .btn-back {
+    display: inline-block;
+    background: $primary;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: .88rem;
+    font-weight: 600;
+    transition: background .2s;
+
+    &:hover { background: $accent; }
+  }
+}
+
+// ── Certificate info block ────────────────────────────────────────────────────
+.cert-info-block {
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid $border;
+}
+
+.cert-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+  background: $accent-lt;
+  color: $primary;
+  border: 1px solid rgba($primary, .2);
+
+  &.type-membership  { background: #EAF0FF; color: #2155CD; border-color: rgba(#2155CD, .2); }
+  &.type-cpd         { background: #E8F5F0; color: $primary; }
+  &.type-specialty   { background: #F3E8FF; color: #6B21A8; border-color: rgba(#6B21A8, .2); }
+  &.type-goodstanding{ background: #E8F8F5; color: #0E6655; border-color: rgba(#0E6655, .2); }
+  &.type-attendance  { background: #FEF3E2; color: #A04000; border-color: rgba(#A04000, .2); }
+  &.type-service     { background: #E8F8F5; color: #0E6655; border-color: rgba(#0E6655, .2); }
+}
+
+.cert-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: $text;
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+
+// ── Meta grid ─────────────────────────────────────────────────────────────────
+.cert-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+
+  @media (max-width: 400px) { grid-template-columns: 1fr; }
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  .meta-label {
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: $muted;
+  }
+
+  .meta-value {
+    font-size: .88rem;
+    font-weight: 600;
+    color: $text;
+
+    &.masked {
+      font-family: monospace;
+      letter-spacing: 2px;
+      color: $muted;
+    }
+
+    &.cert-no {
+      font-family: monospace;
+      font-size: .9rem;
+      color: $primary;
+      letter-spacing: 1px;
+    }
+  }
+}
+
+// ── Status badge ──────────────────────────────────────────────────────────────
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 600;
+
+  &.active  { background: #E8F5F0; color: $primary; }
+  &.revoked { background: #FDECEA; color: $danger; }
+  &.expired { background: #FEF3E2; color: $warn; }
+}
+
+// ── Lock / no-pin notices ─────────────────────────────────────────────────────
+.lock-notice,
+.no-pin-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  margin: 0 28px 20px;
+  border-radius: 10px;
+
+  .bi { font-size: 1.3rem; margin-top: 2px; flex-shrink: 0; }
+
+  p { margin: 4px 0 0; font-size: .84rem; line-height: 1.5; }
+  strong { font-size: .9rem; }
+}
+
+.lock-notice {
+  background: #FEF3E2;
+  color: $warn;
+  border: 1px solid rgba($warn, .25);
+}
+
+.no-pin-notice {
+  background: #EAF4FF;
+  color: #1A5276;
+  border: 1px solid rgba(#1A5276, .2);
+}
+
+// ── CTA block ─────────────────────────────────────────────────────────────────
+.verify-cta {
+  padding: 20px 28px 24px;
+  text-align: center;
+
+  .cta-hint {
+    font-size: .85rem;
+    color: $muted;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    .bi { color: $accent; }
+  }
+}
+
+.btn-verify {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: $primary;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 28px;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+
+  &:hover { background: $accent; transform: translateY(-1px); }
+  &:active { transform: translateY(0); }
+}
+
+// ── Card footer ───────────────────────────────────────────────────────────────
+.card-footer {
+  padding: 12px 28px;
+  background: #F8FAFA;
+  border-top: 1px solid $border;
+  font-size: .75rem;
+  color: $muted;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  .bi { color: $accent; }
+}
+
+// ── PIN card ──────────────────────────────────────────────────────────────────
+.pin-card {
+  .pin-cert-ref {
+    padding: 14px 28px;
+    background: $accent-lt;
+    border-bottom: 1px solid $border;
+    font-size: .84rem;
+    color: $text;
+    text-align: center;
+
+    .pin-cert-label {
+      color: $muted;
+      margin-right: 4px;
+    }
+  }
+}
+
+// ── PIN boxes ─────────────────────────────────────────────────────────────────
+.pin-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 28px 8px;
+
+  &.shake {
+    animation: shake .4s ease;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-8px); }
+  40%       { transform: translateX(8px); }
+  60%       { transform: translateX(-5px); }
+  80%       { transform: translateX(5px); }
+}
+
+.pin-box {
+  width: 58px;
+  height: 68px;
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: $primary;
+  border: 2px solid $border;
+  border-radius: 10px;
+  background: #FAFAFA;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+  caret-color: transparent;
+
+  &:focus {
+    border-color: $accent;
+    box-shadow: 0 0 0 3px rgba($accent, .18);
+    background: #fff;
+  }
+
+  &.filled {
+    border-color: $primary;
+    background: $accent-lt;
+  }
+
+  @media (max-width: 380px) { width: 48px; height: 58px; font-size: 1.3rem; }
+}
+
+.pin-error-msg {
+  text-align: center;
+  color: $danger;
+  font-size: .84rem;
+  font-weight: 600;
+  padding: 8px 28px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+// ── PIN actions ───────────────────────────────────────────────────────────────
+.pin-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  gap: 12px;
+}
+
+.btn-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: $muted;
+  font-size: .88rem;
+  cursor: pointer;
+  padding: 6px 0;
+  transition: color .2s;
+
+  &:hover { color: $primary; }
+}
+
+.btn-submit-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: $primary;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 28px;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 148px;
+  transition: background .2s, opacity .2s;
+
+  &:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+
+  &:not(:disabled):hover { background: $accent; }
+
+  .btn-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(#fff, .4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: inline-block;
+  }
+}
+
+.pin-hint {
+  padding: 0 28px 20px;
+  font-size: .78rem;
+  color: $muted;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  .bi { color: $accent; }
+}
+
+// ── Verified card ─────────────────────────────────────────────────────────────
+.verified-banner {
+  background: linear-gradient(135deg, $primary, $accent);
+  color: #fff;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+
+  .bi { font-size: 1.1rem; }
+}
+
+.cert-full-block {
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid $border;
+  text-align: center;
+
+  .cert-badge { margin-bottom: 12px; }
+
+  .cert-full-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: $text;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .cert-holder-name {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: $primary;
+    margin-bottom: 20px;
+    border-bottom: 2px solid $accent-lt;
+    display: inline-block;
+    padding-bottom: 6px;
+  }
+
+  .cert-meta-grid { text-align: left; margin-top: 16px; }
+
+  .cert-description {
+    margin-top: 16px;
+    text-align: left;
+
+    p {
+      margin: 4px 0 0;
+      font-size: .88rem;
+      color: $muted;
+      line-height: 1.5;
+    }
+  }
+}
+
+// ── Verified actions ──────────────────────────────────────────────────────────
+.verified-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 28px;
+  flex-wrap: wrap;
+}
+
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: $primary;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 24px;
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s;
+
+  &:hover { background: $accent; }
+}
+
+.btn-verify-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1px solid $border;
+  color: $muted;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: .88rem;
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+
+  &:hover { border-color: $primary; color: $primary; }
+}
+
+.session-notice {
+  padding: 0 28px 16px;
+  text-align: center;
+  font-size: .75rem;
+  color: $muted;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  .bi { color: $warn; }
+}

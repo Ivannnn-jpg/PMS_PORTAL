@@ -1,0 +1,165 @@
+<div class="register-page">
+
+  <!-- ══ Premium Background ══ -->
+  <div class="reg-bg">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-hex"></div>
+    <div class="bg-spotlight"></div>
+    <div class="bg-medical">
+      <span class="med-icon m1"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span class="med-icon m2"><i class="bi bi-capsule"></i></span>
+      <span class="med-icon m3"><i class="bi bi-activity"></i></span>
+      <span class="med-icon m4"><i class="bi bi-plus-circle-fill"></i></span>
+      <span class="med-icon m5"><i class="bi bi-lungs-fill"></i></span>
+    </div>
+    <svg class="bg-ecg" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path class="ecg-path" d="
+        M-60,60 L120,60 L148,60 L162,30 L176,90 L190,8 L204,90 L218,60 L400,60
+        L428,60 L442,30 L456,90 L470,8 L484,90 L498,60 L680,60
+        L708,60 L722,30 L736,90 L750,8 L764,90 L778,60 L960,60
+        L988,60 L1002,30 L1016,90 L1030,8 L1044,90 L1058,60 L1500,60
+      "/>
+    </svg>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- ══ Register Card ══ -->
+  <div class="reg-card">
+
+    <div class="card-top">
+      <div class="card-logo"><i class="bi bi-person-plus-fill"></i></div>
+      <div>
+        <h2>Create Account</h2>
+        <p>Join the Pampanga Medical Society</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+
+      <!-- Name row -->
+      <div class="field-row">
+        <div class="form-group">
+          <label>First Name <span class="req">*</span></label>
+          <input type="text" class="form-control" name="first_name" [(ngModel)]="first_name" required placeholder="Juan"/>
+        </div>
+        <div class="form-group">
+          <label>Middle Name</label>
+          <input type="text" class="form-control" name="middle_name" [(ngModel)]="middle_name" placeholder="(optional)"/>
+        </div>
+        <div class="form-group">
+          <label>Last Name <span class="req">*</span></label>
+          <input type="text" class="form-control" name="last_name" [(ngModel)]="last_name" required placeholder="Dela Cruz"/>
+        </div>
+      </div>
+
+      <!-- License + Phone -->
+      <div class="field-row half">
+        <div class="form-group">
+          <label><i class="bi bi-card-text"></i> License No.</label>
+          <input type="text" class="form-control" name="license_number" [(ngModel)]="license_number" placeholder="PRC-XXXXXXX"/>
+        </div>
+        <div class="form-group">
+          <label><i class="bi bi-telephone-fill"></i> Phone Number</label>
+          <input type="text" class="form-control" name="phone_number" [(ngModel)]="phone_number" placeholder="+63 9XX XXX XXXX"/>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="form-group">
+        <label><i class="bi bi-geo-alt-fill"></i> Address</label>
+        <textarea class="form-control" name="address" [(ngModel)]="address" rows="2" placeholder="City, Province"></textarea>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label><i class="bi bi-envelope-fill"></i> Email Address <span class="req">*</span></label>
+        <div class="input-wrap">
+          <input type="email" class="form-control" name="email" [(ngModel)]="email" required placeholder="doctor&#64;example.com"/>
+          <i class="bi bi-person-circle input-icon"></i>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label><i class="bi bi-lock-fill"></i> Password <span class="req">*</span></label>
+        <div class="input-wrap">
+          <input [type]="showPassword ? 'text' : 'password'"
+                 class="form-control" name="password"
+                 [(ngModel)]="password" required
+                 placeholder="Min. 8 characters"/>
+          <i class="bi toggle-pwd"
+             [class.bi-eye]="!showPassword"
+             [class.bi-eye-slash]="showPassword"
+             (click)="showPassword = !showPassword"></i>
+        </div>
+
+        <!-- Strength meter -->
+        <div class="strength-row" *ngIf="password">
+          <div class="strength-bar">
+            <div class="sb-seg" [class.filled]="passwordStrength >= 1" [attr.data-lvl]="passwordStrength"></div>
+            <div class="sb-seg" [class.filled]="passwordStrength >= 2" [attr.data-lvl]="passwordStrength"></div>
+            <div class="sb-seg" [class.filled]="passwordStrength >= 3" [attr.data-lvl]="passwordStrength"></div>
+            <div class="sb-seg" [class.filled]="passwordStrength >= 4" [attr.data-lvl]="passwordStrength"></div>
+          </div>
+          <span class="strength-label" [style.color]="strengthColor">{{ strengthLabel }}</span>
+        </div>
+
+        <!-- Criteria chips -->
+        <div class="strength-checks" *ngIf="password">
+          <span [class.ok]="hasLength"><i class="bi bi-check-lg"></i> 8+ chars</span>
+          <span [class.ok]="hasUpper"><i class="bi bi-check-lg"></i> Uppercase</span>
+          <span [class.ok]="hasNumber"><i class="bi bi-check-lg"></i> Number</span>
+          <span [class.ok]="hasSymbol"><i class="bi bi-check-lg"></i> Symbol</span>
+        </div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-group">
+        <label><i class="bi bi-lock-check-fill"></i> Confirm Password <span class="req">*</span></label>
+        <div class="input-wrap">
+          <input [type]="showConfirmPassword ? 'text' : 'password'"
+                 class="form-control" name="confirmPassword"
+                 [(ngModel)]="confirmPassword" required
+                 placeholder="Re-enter password"/>
+          <i class="bi toggle-pwd"
+             [class.bi-eye]="!showConfirmPassword"
+             [class.bi-eye-slash]="showConfirmPassword"
+             (click)="showConfirmPassword = !showConfirmPassword"></i>
+        </div>
+        <!-- Match hint -->
+        <div class="match-hint" *ngIf="confirmPassword"
+             [class.match-ok]="passwordsMatch"
+             [class.match-no]="!passwordsMatch">
+          <i class="bi" [class.bi-check-circle-fill]="passwordsMatch" [class.bi-x-circle-fill]="!passwordsMatch"></i>
+          {{ passwordsMatch ? 'Passwords match' : 'Passwords do not match' }}
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert-error">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <button type="submit" class="btn-signup"
+              [disabled]="isSubmitting || registerForm.invalid || !canSubmit">
+        <span class="btn-spinner" *ngIf="isSubmitting"></span>
+        <i class="bi bi-person-check-fill" *ngIf="!isSubmitting"></i>
+        {{ isSubmitting ? 'Creating account…' : 'Create Account' }}
+      </button>
+
+    </form>
+
+    <div class="form-login">
+      Already have an account?
+      <a [routerLink]="['/auth/login']">Sign in here</a>
+    </div>
+
+    <div class="card-footer-note">
+      <i class="bi bi-shield-lock-fill"></i>
+      &copy; {{ currentYear }} Pampanga Medical Society
+    </div>
+
+  </div>
+</div>

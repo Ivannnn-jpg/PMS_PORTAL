@@ -1,0 +1,248 @@
+﻿<div class="verify-page">
+
+  <!-- LOADING -->
+  <div class="verify-loading" *ngIf="stage === 'loading'">
+    <div class="spinner"></div>
+    <p>Loading certificate...</p>
+  </div>
+
+  <!-- ERROR -->
+  <div class="verify-card" *ngIf="stage === 'error'">
+    <div class="card-header">
+      <span class="org-name">Pampanga Medical Society</span>
+      <h2 class="card-title">Certificate Verification</h2>
+    </div>
+    <div class="error-card">
+      <div class="err-icon"><i class="bi bi-shield-x-fill"></i></div>
+      <h2>Verification Failed</h2>
+      <p class="err-msg">{{ errorMsg }}</p>
+      <a href="/" class="btn-back"><i class="bi bi-house-fill"></i> Return Home</a>
+    </div>
+    <div class="card-footer">
+      <i class="bi bi-shield-lock-fill"></i> Powered by PMS Digital Verification
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="verify-card" *ngIf="stage === 'preview' && preview">
+    <div class="card-header">
+      <span class="org-name">Pampanga Medical Society</span>
+      <h2 class="card-title">Certificate Verification</h2>
+      <p class="pin-subtitle">Enter your PIN to access this certificate</p>
+    </div>
+    <div class="cert-info-block">
+      <span class="cert-badge" [ngClass]="'type-' + (preview.type || '')">
+        <i class="bi bi-patch-check-fill"></i>
+        {{ typelabel(preview.type) }}
+      </span>
+      <div class="cert-title">{{ preview.title }}</div>
+      <div class="cert-meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Certificate Holder</span>
+          <span class="meta-value masked">{{ preview.masked_name }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Certificate No.</span>
+          <span class="meta-value cert-no">{{ preview.masked_cert_no }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Status</span>
+          <span class="status-badge" [ngClass]="preview.status">
+            <i class="bi bi-circle-fill" style="font-size:.5rem"></i>
+            {{ preview.status | titlecase }}
+          </span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Issue Date</span>
+          <span class="meta-value">{{ preview.issue_date | date:'MMMM d, yyyy' }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="lock-notice" *ngIf="preview.is_locked">
+      <i class="bi bi-lock-fill"></i>
+      <div>
+        <strong>Temporarily Locked</strong>
+        <p>Too many failed PIN attempts. Please try again later.</p>
+      </div>
+    </div>
+    <div class="verify-cta" *ngIf="!preview.is_locked">
+      <p class="cta-hint">
+        <i class="bi bi-key-fill"></i>
+        Enter the last 4 digits of your PRC license to verify
+      </p>
+      <button class="btn-verify" (click)="goToPin()">
+        <i class="bi bi-shield-lock-fill"></i> Enter PIN to Verify
+      </button>
+    </div>
+    <div class="card-footer">
+      <i class="bi bi-shield-lock-fill"></i> Powered by PMS Digital Verification
+    </div>
+  </div>
+
+  <!-- PIN ENTRY -->
+  <div class="verify-card pin-card" *ngIf="stage === 'pin'">
+    <div class="card-header">
+      <span class="org-name">Pampanga Medical Society</span>
+      <h2 class="card-title">Enter PIN</h2>
+      <p class="pin-subtitle">Last 4 digits of your PRC License Number</p>
+    </div>
+    <div class="pin-cert-ref" *ngIf="preview">
+      <span class="pin-cert-label">Verifying:</span>
+      <strong>{{ preview.title }}</strong>
+    </div>
+    <div class="pin-boxes" [class.shake]="pinShake" (paste)="onPinPaste($event)">
+      <input
+        #pinInput
+        *ngFor="let d of pinDigits; let i = index"
+        type="text"
+        inputmode="numeric"
+        maxlength="1"
+        class="pin-box"
+        [class.filled]="d !== ''"
+        [value]="d"
+        (keydown)="onPinKeydown($event, i)"
+        autocomplete="off"
+        readonly
+      />
+    </div>
+    <div class="pin-error-msg" *ngIf="pinError">
+      <i class="bi bi-exclamation-circle-fill"></i> {{ pinError }}
+    </div>
+    <p class="pin-hint">
+      <i class="bi bi-info-circle"></i>
+      This is the last 4 digits of the PRC license number on file.
+    </p>
+    <div class="pin-actions">
+      <button class="btn-back-link" (click)="backToPreview()">
+        <i class="bi bi-arrow-left"></i> Back
+      </button>
+      <button
+        class="btn-submit-pin"
+        [disabled]="!pinComplete || isSubmittingPin"
+        (click)="submitPin()">
+        <span class="btn-spinner" *ngIf="isSubmittingPin"></span>
+        <i class="bi bi-shield-check" *ngIf="!isSubmittingPin"></i>
+        {{ isSubmittingPin ? 'Verifying...' : 'Verify' }}
+      </button>
+    </div>
+    <div class="card-footer">
+      <i class="bi bi-shield-lock-fill"></i> Powered by PMS Digital Verification
+    </div>
+  </div>
+
+  <!-- VERIFIED (PIN success) -->
+  <div class="verify-card" *ngIf="stage === 'verified' && fullCert">
+    <div class="verified-banner">
+      <i class="bi bi-patch-check-fill"></i>
+      Certificate Verified - Authentic
+    </div>
+    <div class="cert-full-block">
+      <span class="cert-badge" [ngClass]="'type-' + (fullCert.type || '')">
+        <i class="bi bi-patch-check-fill"></i>
+        {{ typelabel(fullCert.type) }}
+      </span>
+      <div class="cert-full-title">{{ fullCert.title }}</div>
+      <div class="cert-holder-name">{{ fullCert.member_name }}</div>
+      <div class="cert-meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Certificate No.</span>
+          <span class="meta-value cert-no">{{ fullCert.certificate_no }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Status</span>
+          <span class="status-badge" [ngClass]="fullCert.status">
+            <i class="bi bi-circle-fill" style="font-size:.5rem"></i>
+            {{ fullCert.status | titlecase }}
+          </span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Issue Date</span>
+          <span class="meta-value">{{ fullCert.issue_date | date:'MMMM d, yyyy' }}</span>
+        </div>
+        <div class="meta-item" *ngIf="fullCert.expiry_date">
+          <span class="meta-label">Expiry Date</span>
+          <span class="meta-value">{{ fullCert.expiry_date | date:'MMMM d, yyyy' }}</span>
+        </div>
+        <div class="meta-item" *ngIf="fullCert.email">
+          <span class="meta-label">Email</span>
+          <span class="meta-value">{{ fullCert.email }}</span>
+        </div>
+        <div class="meta-item" *ngIf="fullCert.membership_id">
+          <span class="meta-label">Membership ID</span>
+          <span class="meta-value">{{ fullCert.membership_id }}</span>
+        </div>
+      </div>
+      <div class="cert-description" *ngIf="fullCert.description">
+        <span class="meta-label">Description</span>
+        <p>{{ fullCert.description }}</p>
+      </div>
+    </div>
+    <p class="session-notice">
+      <i class="bi bi-clock-fill"></i>
+      Session valid for {{ sessionMinutes() }} minutes
+    </p>
+    <div class="verified-actions">
+      <button class="btn-download" (click)="downloadCert()">
+        <i class="bi bi-download"></i> Download / Print
+      </button>
+      <button class="btn-verify-again" (click)="verifyAgain()">
+        <i class="bi bi-arrow-counterclockwise"></i> Verify Again
+      </button>
+    </div>
+    <div class="card-footer">
+      <i class="bi bi-shield-lock-fill"></i> Powered by PMS Digital Verification
+    </div>
+  </div>
+
+  <!-- NO-PIN VERIFIED (event attendance cert) -->
+  <div class="verify-card" *ngIf="stage === 'noPinVerified' && fullCert">
+    <div class="verified-banner">
+      <i class="bi bi-check-circle-fill"></i>
+      Attendance Certificate - Verified
+    </div>
+    <div class="cert-full-block">
+      <span class="cert-badge type-attendance">
+        <i class="bi bi-patch-check-fill"></i> Attendance
+      </span>
+      <div class="cert-full-title">{{ fullCert.title }}</div>
+      <div class="cert-holder-name">{{ fullCert.member_name }}</div>
+      <div class="cert-meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Certificate No.</span>
+          <span class="meta-value cert-no">{{ fullCert.certificate_no }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Status</span>
+          <span class="status-badge active">
+            <i class="bi bi-circle-fill" style="font-size:.5rem"></i> Active
+          </span>
+        </div>
+        <div class="meta-item" *ngIf="fullCert.event_date || fullCert.issue_date">
+          <span class="meta-label">Event / Issue Date</span>
+          <span class="meta-value">{{ (fullCert.event_date || fullCert.issue_date) | date:'MMMM d, yyyy' }}</span>
+        </div>
+        <div class="meta-item" *ngIf="fullCert.venue">
+          <span class="meta-label">Venue</span>
+          <span class="meta-value">{{ fullCert.venue }}</span>
+        </div>
+        <div class="meta-item" *ngIf="fullCert.cpd_units">
+          <span class="meta-label">CPD Units</span>
+          <span class="meta-value">{{ fullCert.cpd_units }}</span>
+        </div>
+        <div class="meta-item" *ngIf="fullCert.email">
+          <span class="meta-label">Email</span>
+          <span class="meta-value">{{ fullCert.email }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="verified-actions">
+      <button class="btn-verify-again" (click)="verifyAgain()">
+        <i class="bi bi-arrow-counterclockwise"></i> Verify Another
+      </button>
+    </div>
+    <div class="card-footer">
+      <i class="bi bi-shield-lock-fill"></i> Powered by PMS Digital Verification
+    </div>
+  </div>
+
+</div>

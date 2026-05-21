@@ -1,0 +1,179 @@
+<div class="login-page">
+
+  <!-- ── Premium Background ── -->
+  <div class="login-bg">
+
+    <!-- Depth gradient orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-orb orb-4"></div>
+
+    <!-- Hexagonal mesh overlay -->
+    <div class="bg-hex"></div>
+
+    <!-- Glowing spotlight behind panel -->
+    <div class="bg-spotlight"></div>
+
+    <!-- Floating medical crosses -->
+    <div class="bg-crosses">
+      <span class="cross c1"><i class="bi bi-plus-lg"></i></span>
+      <span class="cross c2"><i class="bi bi-plus-lg"></i></span>
+      <span class="cross c3"><i class="bi bi-plus-lg"></i></span>
+      <span class="cross c4"><i class="bi bi-plus-lg"></i></span>
+      <span class="cross c5"><i class="bi bi-plus-lg"></i></span>
+      <span class="cross c6"><i class="bi bi-heart-pulse"></i></span>
+      <span class="cross c7"><i class="bi bi-shield-heart"></i></span>
+    </div>
+
+    <!-- ECG / Heartbeat line -->
+    <svg class="bg-ecg" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path class="ecg-path" d="
+        M-60,60 L120,60 L148,60 L162,30 L176,90 L190,8 L204,90 L218,60 L400,60
+        L428,60 L442,30 L456,90 L470,8 L484,90 L498,60 L680,60
+        L708,60 L722,30 L736,90 L750,8 L764,90 L778,60 L960,60
+        L988,60 L1002,30 L1016,90 L1030,8 L1044,90 L1058,60 L1240,60
+        L1268,60 L1282,30 L1296,90 L1310,8 L1324,90 L1338,60 L1500,60
+      "/>
+    </svg>
+
+  </div>
+
+  <!-- ── Split Panel ── -->
+  <div class="login-panel">
+
+    <!-- Left: Brand info -->
+    <div class="brand-panel">
+      <div class="brand-logo">
+        <img src="assets/images/brand/pms.png" alt="Pampanga Medical Society" class="brand-logo-img" />
+      </div>
+      <h1 class="brand-title">PMS Admin Portal</h1>
+      <p class="brand-sub">Pampanga Medical Society</p>
+
+      <div class="brand-divider"></div>
+
+      <ul class="brand-features">
+        <li>
+          <div class="feat-icon"><i class="bi bi-people-fill"></i></div>
+          <div>
+            <strong>Member Management</strong>
+            <span>Manage doctor profiles, dues, and CPD records</span>
+          </div>
+        </li>
+        <li>
+          <div class="feat-icon"><i class="bi bi-ballot-fill"></i></div>
+          <div>
+            <strong>Elections &amp; Surveys</strong>
+            <span>Run elections and gather member feedback</span>
+          </div>
+        </li>
+        <li>
+          <div class="feat-icon"><i class="bi bi-journal-check"></i></div>
+          <div>
+            <strong>CPD Compliance</strong>
+            <span>Track and verify continuing education records</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="brand-badges">
+        <span class="brand-badge">PRC Accredited</span>
+        <span class="brand-badge">PMA Affiliated</span>
+        <span class="brand-badge">DOH Registered</span>
+      </div>
+    </div>
+
+    <!-- Right: Login form -->
+    <div class="form-panel">
+      <div class="form-card">
+
+        <div class="form-header">
+          <div class="form-icon"><i class="bi bi-lock-fill"></i></div>
+          <div>
+            <h2>Admin Sign In</h2>
+            <p>Authorized personnel only</p>
+          </div>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+
+          <div class="form-group">
+            <label for="email"><i class="bi bi-envelope-fill"></i> Email Address</label>
+            <div class="input-wrap">
+              <input
+                id="email"
+                type="email"
+                class="form-control"
+                [(ngModel)]="email"
+                name="email"
+                #emailField="ngModel"
+                required
+                email
+                autofocus
+                placeholder="admin&#64;pampangamedical.org"
+              />
+              <i class="bi bi-person-circle input-icon"></i>
+            </div>
+            <div class="field-error" *ngIf="emailField.invalid && emailField.touched">
+              <i class="bi bi-exclamation-circle-fill"></i>
+              <span *ngIf="emailField.errors?.['required']">Email is required</span>
+              <span *ngIf="emailField.errors?.['email']">Enter a valid email</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password"><i class="bi bi-lock-fill"></i> Password</label>
+            <div class="input-wrap">
+              <input
+                id="password"
+                [type]="showPassword ? 'text' : 'password'"
+                class="form-control"
+                [(ngModel)]="password"
+                name="password"
+                #passwordField="ngModel"
+                required
+                placeholder="••••••••"
+              />
+              <i
+                class="bi toggle-pwd"
+                [class.bi-eye]="!showPassword"
+                [class.bi-eye-slash]="showPassword"
+                (click)="togglePassword()"
+              ></i>
+            </div>
+            <div class="field-error" *ngIf="passwordField.invalid && passwordField.touched">
+              <i class="bi bi-exclamation-circle-fill"></i> Password is required
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-label">
+              <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe" />
+              <span>Remember me</span>
+            </label>
+            <a routerLink="/admin/forgot-password" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-signin" [disabled]="loginForm.invalid || isLoading">
+            <span class="btn-spinner" *ngIf="isLoading"></span>
+            <i class="bi bi-box-arrow-in-right" *ngIf="!isLoading"></i>
+            {{ isLoading ? 'Signing in…' : 'Sign In' }}
+          </button>
+
+          <div class="alert-error" *ngIf="errorMessage">
+            <i class="bi bi-shield-exclamation"></i>
+            <span>{{ errorMessage }}</span>
+          </div>
+
+        </form>
+
+        <div class="form-footer">
+          <i class="bi bi-shield-lock-fill"></i>
+          &copy; {{ currentYear }} Pampanga Medical Society &mdash; Secure Admin Access
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

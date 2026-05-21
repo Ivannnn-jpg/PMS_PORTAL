@@ -1,0 +1,148 @@
+<div class="history-container">
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="bi bi-arrow-repeat spin"></i> Loading activities…
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+
+    <!-- Compliance Banner -->
+    <div class="compliance-banner" [class.met]="remaining === 0" [class.short]="remaining > 0">
+      <div class="cb-left">
+        <div class="cb-ring">
+          <svg viewBox="0 0 80 80">
+            <circle class="cb-track" cx="40" cy="40" r="34"/>
+            <circle class="cb-fill" cx="40" cy="40" r="34"
+                    [style.strokeDashoffset]="213.6 - (213.6 * percentComplete / 100)"/>
+          </svg>
+          <div class="cb-ring-inner">
+            <strong>{{ compliance }}%</strong>
+          </div>
+        </div>
+        <div class="cb-info">
+          <h3>CPD Compliance Progress</h3>
+          <p>PRC 3-year requirement · 2024–2026</p>
+          <div class="cb-bar-outer">
+            <div class="cb-bar-fill" [style.width.%]="percentComplete"></div>
+          </div>
+          <div class="cb-bar-labels">
+            <span>0 units</span>
+            <span>{{ required }} required</span>
+          </div>
+        </div>
+      </div>
+      <div class="cb-stats">
+        <div class="cb-stat">
+          <span class="cs-value">{{ totalEarned }}</span>
+          <span class="cs-label">Earned</span>
+        </div>
+        <div class="cb-divider"></div>
+        <div class="cb-stat">
+          <span class="cs-value">{{ required }}</span>
+          <span class="cs-label">Required</span>
+        </div>
+        <div class="cb-divider"></div>
+        <div class="cb-stat" [class.cs-warn]="remaining > 0" [class.cs-good]="remaining === 0">
+          <span class="cs-value">{{ remaining }}</span>
+          <span class="cs-label">Remaining</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-row">
+      <div class="search-wrap">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search activities…" [(ngModel)]="searchTerm">
+        <button class="clear-btn" *ngIf="searchTerm" (click)="searchTerm = ''">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+      <div class="filter-chips">
+        <button class="fchip" [class.active]="sourceFilter === 'all'" (click)="sourceFilter = 'all'">All</button>
+        <button class="fchip" [class.active]="sourceFilter === 'participation'" (click)="sourceFilter = 'participation'">
+          <i class="bi bi-calendar-event"></i> Events
+        </button>
+        <button class="fchip" [class.active]="sourceFilter === 'submission'" (click)="sourceFilter = 'submission'">
+          <i class="bi bi-send"></i> Submissions
+        </button>
+      </div>
+      <div class="filter-chips" *ngIf="sourceFilter === 'submission'">
+        <button class="fchip fchip-sm" [class.active]="statusFilter === 'all'" (click)="statusFilter = 'all'">All Status</button>
+        <button class="fchip fchip-sm fchip-pending" [class.active]="statusFilter === 'pending'" (click)="statusFilter = 'pending'">Pending</button>
+        <button class="fchip fchip-sm fchip-approved" [class.active]="statusFilter === 'approved'" (click)="statusFilter = 'approved'">Approved</button>
+        <button class="fchip fchip-sm fchip-rejected" [class.active]="statusFilter === 'rejected'" (click)="statusFilter = 'rejected'">Rejected</button>
+      </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="result-meta" *ngIf="filteredItems.length !== historyItems.length">
+      <i class="bi bi-funnel-fill"></i>
+      Showing {{ filteredItems.length }} of {{ historyItems.length }} activities
+      <button class="clear-all" (click)="clearFilters()">Clear filters</button>
+    </div>
+
+    <!-- Activity List -->
+    <div class="activity-list" *ngIf="filteredItems.length > 0">
+      <div class="activity-card" *ngFor="let item of filteredItems" (click)="viewDetail(item)" style="cursor:pointer;" role="button" tabindex="0" (keydown.enter)="viewDetail(item)">
+        <div class="ac-icon" [ngClass]="getItemIconClass(item)">
+          <i class="bi" [ngClass]="getItemIcon(item)"></i>
+        </div>
+        <div class="ac-body">
+          <div class="ac-title-row">
+            <h4>{{ item.title }}</h4>
+            <div class="ac-badges">
+              <span class="source-badge" [class.badge-event]="item.source === 'participation'"
+                    [class.badge-sub]="item.source === 'submission'">
+                {{ item.source === 'participation' ? 'Event' : 'Submission' }}
+              </span>
+              <span class="status-badge"
+                    *ngIf="item.source === 'submission'"
+                    [class.badge-pending]="item.request_status === 'pending'"
+                    [class.badge-approved]="item.request_status === 'approved'"
+                    [class.badge-rejected]="item.request_status === 'rejected'">
+                {{ item.request_status | titlecase }}
+              </span>
+            </div>
+          </div>
+          <div class="ac-meta">
+            <span *ngIf="item.provider">
+              <i class="bi bi-building"></i> {{ item.provider }}
+            </span>
+            <span *ngIf="item.category && item.source === 'submission'">
+              <i class="bi bi-tag"></i> {{ item.category }}
+            </span>
+            <span>
+              <i class="bi bi-calendar3"></i> {{ item.activity_date | date:'MMM d, y' }}
+            </span>
+          </div>
+        </div>
+        <div class="ac-units" [class.units-earned]="item.source === 'participation' || item.request_status === 'approved'"
+                              [class.units-pending]="item.source === 'submission' && item.request_status === 'pending'"
+                              [class.units-rejected]="item.request_status === 'rejected'">
+          <span class="units-value">
+            <ng-container *ngIf="item.request_status !== 'rejected'">+{{ item.units }}</ng-container>
+            <ng-container *ngIf="item.request_status === 'rejected'">{{ item.units }}</ng-container>
+          </span>
+          <span class="units-label">units</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="filteredItems.length === 0 && historyItems.length > 0">
+      <i class="bi bi-search"></i>
+      <h4>No activities match your filters</h4>
+      <p>Try adjusting your search or filter criteria.</p>
+      <button class="btn-outline" (click)="clearFilters()">Clear All Filters</button>
+    </div>
+
+    <div class="empty-state" *ngIf="historyItems.length === 0">
+      <i class="bi bi-journal-x"></i>
+      <h4>No activities yet</h4>
+      <p>Attend PMS events or submit external CPD credits to see your history here.</p>
+    </div>
+
+  </ng-container>
+</div>

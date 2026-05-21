@@ -1,0 +1,91 @@
+<footer class="admin-footer">
+
+  <!-- ── 3-Column Body ── -->
+  <!-- <div class="af-body">
+
+    <div class="af-col">
+      <div class="af-col-header">
+        <i class="bi bi-cpu-fill"></i>
+        <h4>System Info</h4>
+      </div>
+      <div class="af-info-list">
+        <div class="af-info-row" *ngFor="let item of systemInfo">
+          <i class="bi {{ item.icon }}"></i>
+          <div>
+            <span class="af-info-label">{{ item.label }}</span>
+            <span class="af-info-val" [innerHTML]="item.value"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="af-col">
+      <div class="af-col-header">
+        <i class="bi bi-building-fill"></i>
+        <h4>Secretariat Contact</h4>
+      </div>
+      <div class="af-contact-list">
+        <div class="af-contact-row" *ngFor="let item of contactInfo">
+          <i class="bi {{ item.icon }}"></i>
+          <span [innerHTML]="item.value"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="af-col">
+      <div class="af-col-header">
+        <i class="bi bi-activity"></i>
+        <h4>System Status</h4>
+      </div>
+      <div class="af-status-card">
+        <div class="af-status-indicator">
+          <span class="af-status-dot"></span>
+          <span class="af-status-text">All Systems Operational</span>
+        </div>
+        <div class="af-status-rows">
+          <div class="af-status-row">
+            <span>API Server</span>
+            <span class="af-chip green">Online</span>
+          </div>
+          <div class="af-status-row">
+            <span>Database</span>
+            <span class="af-chip green">Online</span>
+          </div>
+          <div class="af-status-row">
+            <span>Auth Service</span>
+            <span class="af-chip green">Online</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="af-accred-block">
+        <div class="af-col-header" style="margin-top:20px;">
+          <i class="bi bi-patch-check-fill"></i>
+          <h4>Accreditation</h4>
+        </div>
+        <div class="af-accred-list">
+          <div class="af-accred-row" *ngFor="let a of accreditations">
+            <span class="af-badge {{ a.cls }}">{{ a.code }}</span>
+            <span class="af-accred-label">{{ a.label }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div> -->
+
+  <!-- ── Copyright Bar ── -->
+  <div class="af-bar">
+    <div class="af-bar-left">
+      <i class="bi bi-c-circle"></i>
+      {{ year }} Pampanga Medical Society · All rights reserved.
+    </div>
+    <div class="af-bar-right">
+      <span class="af-uptime-dot"></span>
+      <span>System Operational</span>
+      <span class="af-sep">·</span>
+      <span>PMS Capstone v1.0.0</span>
+    </div>
+  </div>
+
+</footer>

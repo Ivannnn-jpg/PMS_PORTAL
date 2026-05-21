@@ -1,0 +1,35 @@
+<footer class="site-footer">
+
+  <!-- Hover panel (slides up on hover) -->
+  <div class="footer-panel">
+    <div class="footer-panel-inner">
+      <div class="fp-brand">
+        <i class="bi bi-shield-heart-fill"></i>
+        <span>PMS Portal — Pampanga Medical Society</span>
+      </div>
+      <div class="fp-links">
+        <a *ngFor="let link of aboutLinks" [routerLink]="link.route" class="fp-link">{{ link.label }}</a>
+      </div>
+      <div class="fp-contact">
+        <span><i class="bi bi-geo-alt-fill"></i> City of San Fernando, Pampanga</span>
+        <span><i class="bi bi-envelope-fill"></i> info&#64;pampangamedical.org</span>
+        <span><i class="bi bi-telephone-fill"></i> (045) 800-1234</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Always-visible slim bar -->
+  <div class="footer-bar">
+    <div class="bar-left">
+      <i class="bi bi-shield-heart-fill"></i>
+      <span>&copy; {{ year }} Pampanga Medical Society</span>
+    </div>
+    <div class="bar-right">
+      <span class="accred-badge">PRC</span>
+      <span class="accred-badge">PMA</span>
+      <span class="accred-badge">DOH</span>
+      <span class="bar-ver">v1.0.0</span>
+    </div>
+  </div>
+
+</footer>

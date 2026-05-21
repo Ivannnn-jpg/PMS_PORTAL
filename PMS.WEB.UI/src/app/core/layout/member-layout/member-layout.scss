@@ -1,0 +1,111 @@
+.member-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #F4F7F6;
+}
+
+/* Main content — shifts right on desktop to clear fixed sidebar */
+.main-content {
+  flex: 1;
+  margin-left: 280px;
+  transition: margin-left 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.main-content.sidebar-collapsed {
+  margin-left: 80px;
+}
+
+.content-area {
+  flex: 1;
+}
+
+/* ── Mobile overlay ── */
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1040;  /* below sidebar (1050) */
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Page navigation bar ── */
+.page-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 28px;
+  background: #ffffff;
+  border-bottom: 1px solid #E2E8E6;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.pnb-current {
+  font-size: 13px;
+  font-weight: 700;
+  color: #14362D;
+  letter-spacing: 0.2px;
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pnb-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid #E2E8E6;
+  border-radius: 8px;
+  background: #F4F7F6;
+  color: #4B5C55;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 180ms ease;
+  white-space: nowrap;
+  min-width: 100px;
+
+  i { font-size: 11px; }
+
+  &:hover:not(:disabled) {
+    background: #E8F5F0;
+    border-color: #2E7D6B;
+    color: #14362D;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.pnb-next { justify-content: flex-end; }
+.pnb-prev { justify-content: flex-start; }
+
+@media (max-width: 500px) {
+  .page-nav-bar { padding: 6px 12px; }
+  .pnb-btn span { display: none; }
+  .pnb-btn { min-width: unset; padding: 6px 10px; }
+}
+
+/* ── Mobile breakpoint ──
+   Sidebar handles its own show/hide via :host(.mobile-open) in its SCSS.
+   Layout just removes the left margin so content is full-width. */
+@media (max-width: 767px) {
+  .main-content,
+  .main-content.sidebar-collapsed {
+    margin-left: 0;
+  }
+}

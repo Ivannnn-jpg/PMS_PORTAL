@@ -1,0 +1,18 @@
+<div class="history-list">
+  <div class="history-card" *ngFor="let election of elections">
+    <div class="history-info">
+      <div class="history-title">{{ election.title }}</div>
+      <div class="history-date">
+        {{ election.start_date | date }} – {{ election.end_date | date }}
+        · {{ election.voter_count }} voters · {{ election.turnout }}% turnout
+      </div>
+    </div>
+    <div class="history-result">
+      <span class="history-badge completed">Completed</span>
+    </div>
+    <button class="btn-ghost" (click)="viewResults(election)">View Results →</button>
+  </div>
+  <div *ngIf="elections.length === 0" class="empty-state">
+    No past elections found.
+  </div>
+</div>

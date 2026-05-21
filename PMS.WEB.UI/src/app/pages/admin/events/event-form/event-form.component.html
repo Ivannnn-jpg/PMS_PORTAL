@@ -1,0 +1,494 @@
+<div class="form-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <button class="back-btn" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <span class="breadcrumb-trail">
+        <a routerLink="/admin/events" class="crumb-link">Events</a>
+        <i class="bi bi-chevron-right crumb-sep"></i>
+        <span class="crumb-current">{{
+          isEdit ? "Edit Event" : "New Event"
+        }}</span>
+      </span>
+    </div>
+    <div class="page-title-row">
+      <div class="page-icon-wrap">
+        <i class="bi bi-calendar-event-fill"></i>
+      </div>
+      <div>
+        <h1>{{ isEdit ? "Edit Event" : "Create New Event" }}</h1>
+        <p>
+          {{
+            isEdit
+              ? "Update event details and settings"
+              : "Fill in the details to publish a new PMS event"
+          }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <div class="spinner-ring"></div>
+    <p>Loading event…</p>
+  </div>
+
+  <!-- Form Layout -->
+  <div class="form-layout" *ngIf="!isLoading">
+    <!-- MAIN COLUMN -->
+    <div class="form-main">
+      <!-- Basic Info -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-info-circle"></i>
+          <h3>Basic Information</h3>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label"
+            >Event Title <span class="req">*</span></label
+          >
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="form.title"
+            placeholder="e.g. Annual Medical Convention 2026"
+            maxlength="200"
+          />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Category / Type</label>
+            <select class="form-input" [(ngModel)]="form.type">
+              <option value="Seminar">Seminar / Live Activity</option>
+              <option value="Webinar">Webinar / E-Learning</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Convention">Convention / Assembly</option>
+              <option value="Ethics">Ethics Seminar</option>
+              <option value="Mission">Medical Mission / Service</option>
+              <option value="Research">Research / Publication</option>
+              <option value="Training">Training Course</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Speaker / Resource Person</label>
+            <input
+              type="text"
+              class="form-input"
+              [(ngModel)]="form.speaker"
+              placeholder="e.g. Dr. Juan dela Cruz, MD"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label"
+            >Description <span class="req">*</span></label
+          >
+          <textarea
+            class="form-textarea"
+            [(ngModel)]="form.description"
+            rows="3"
+            placeholder="Brief overview of the event…"
+          ></textarea>
+        </div>
+
+        <div class="form-group" style="padding-bottom: 20px">
+          <label class="form-label"
+            >Full Description / Details
+            <span class="label-hint">Shown in event detail view</span>
+          </label>
+          <textarea
+            class="form-textarea content-area"
+            [(ngModel)]="form.full_description"
+            rows="5"
+            placeholder="Detailed information, objectives, learning outcomes…"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Schedule & Location -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-calendar3"></i>
+          <h3>Schedule &amp; Location</h3>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label">Date <span class="req">*</span></label>
+
+            <!-- From calendar click → read-only pill -->
+            <div
+              class="cal-date-pill"
+              *ngIf="dateFromCalendar && form.event_date"
+            >
+              <i class="bi bi-calendar-check-fill"></i>
+              <span>{{ form.event_date | date: "EEEE, MMMM d, y" }}</span>
+              <span class="cal-date-src">Selected from calendar</span>
+            </div>
+
+            <!-- Edit mode or navigated directly → keep the picker -->
+            <input
+              *ngIf="!dateFromCalendar"
+              type="date"
+              class="form-input"
+              [(ngModel)]="form.event_date"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time</label>
+            <input
+              type="text"
+              class="form-input"
+              [(ngModel)]="form.event_time"
+              placeholder="e.g. 8:00 AM – 5:00 PM"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-input" [(ngModel)]="form.status">
+              <option value="upcoming">Upcoming</option>
+              <option value="ongoing">Ongoing</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">Venue / Location</label>
+            <input
+              type="text"
+              class="form-input"
+              [(ngModel)]="form.location"
+              placeholder="e.g. SMX Convention Center or Online (Zoom)"
+            />
+          </div>
+          <div class="form-group" style="padding-bottom: 20px">
+            <label class="form-label">Organizer</label>
+            <input
+              type="text"
+              class="form-input"
+              [(ngModel)]="form.organizer"
+              placeholder="e.g. Pampanga Medical Society"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- CPD & Registration -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-mortarboard-fill"></i>
+          <h3>CPD &amp; Registration</h3>
+        </div>
+
+        <div class="form-row-4">
+          <div class="form-group">
+            <label class="form-label"
+              >CPD Units <span class="req">*</span></label
+            >
+            <input
+              type="number"
+              class="form-input"
+              [(ngModel)]="form.cpd_units"
+              min="0.5"
+              step="0.5"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fee (₱)</label>
+            <input
+              type="number"
+              class="form-input"
+              [(ngModel)]="form.fee"
+              min="0"
+              step="0.01"
+              placeholder="0 = Free"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >Max Slots <span class="req">*</span></label
+            >
+            <input
+              type="number"
+              class="form-input"
+              [(ngModel)]="form.max_slots"
+              min="1"
+              placeholder="e.g. 100"
+            />
+          </div>
+          <div class="form-group toggle-group" style="padding-bottom: 20px">
+            <label class="form-label">Waitlist</label>
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="form.waitlist_enabled" />
+              <span class="slider"></span>
+            </label>
+            <p class="form-hint">Auto-promote when slot opens</p>
+          </div>
+        </div>
+
+        <!-- CPD Breakdown -->
+        <div class="sub-section">
+          <div class="sub-section-header">
+            <span
+              ><i class="bi bi-pie-chart-fill"></i> CPD Category Breakdown
+              <span class="hint-text">(optional)</span></span
+            >
+            <button
+              type="button"
+              class="btn-add-item"
+              (click)="addCpdBreakdown()"
+            >
+              <i class="bi bi-plus-circle"></i> Add Category
+            </button>
+          </div>
+          <div class="breakdown-list" *ngIf="cpdBreakdown.length > 0">
+            <div
+              class="breakdown-row"
+              *ngFor="let item of cpdBreakdown; let i = index"
+            >
+              <select
+                class="form-input breakdown-cat"
+                [(ngModel)]="item.category"
+              >
+                <option value="Live Activities">
+                  Live Activities / Seminars
+                </option>
+                <option value="E-Learning">Webinars / E-Learning</option>
+                <option value="Conventions">Conventions / Assemblies</option>
+                <option value="Medical Missions">
+                  Medical Missions / Service
+                </option>
+                <option value="Ethics">Ethics</option>
+                <option value="Research">Research / Publication</option>
+              </select>
+              <input
+                type="number"
+                class="form-input breakdown-units"
+                [(ngModel)]="item.units"
+                min="0.5"
+                step="0.5"
+                placeholder="Units"
+              />
+              <button
+                type="button"
+                class="btn-remove-item"
+                (click)="removeCpdBreakdown(i)"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+          <div class="sub-empty" *ngIf="cpdBreakdown.length === 0">
+            No breakdown added — event will use total CPD units only
+          </div>
+        </div>
+      </div>
+
+      <!-- Agenda -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-list-check"></i>
+          <h3>Agenda / Schedule <span class="hint-text">(optional)</span></h3>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-header">
+            <span>Add time slots and activities</span>
+            <button
+              type="button"
+              class="btn-add-item"
+              (click)="addAgendaItem()"
+            >
+              <i class="bi bi-plus-circle"></i> Add Item
+            </button>
+          </div>
+          <div class="agenda-list" *ngIf="agendaItems.length > 0">
+            <div
+              class="agenda-row"
+              *ngFor="let item of agendaItems; let i = index"
+            >
+              <input
+                type="text"
+                class="form-input agenda-time"
+                [(ngModel)]="item.time"
+                placeholder="e.g. 8:00 AM"
+              />
+              <input
+                type="text"
+                class="form-input agenda-act"
+                [(ngModel)]="item.activity"
+                placeholder="e.g. Registration & Welcome Remarks"
+              />
+              <button
+                type="button"
+                class="btn-remove-item"
+                (click)="removeAgendaItem(i)"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+          <div class="sub-empty" *ngIf="agendaItems.length === 0">
+            No agenda items yet — members will see the event description
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Image -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-image-fill"></i>
+          <h3>Event Image <span class="hint-text">(optional)</span></h3>
+        </div>
+
+        <div class="image-section">
+          <div class="image-preview-box" *ngIf="imagePreview">
+            <img
+              [src]="imagePreview"
+              alt="Event image preview"
+              class="img-preview"
+            />
+            <button type="button" class="btn-clear-img" (click)="clearImage()">
+              <i class="bi bi-x-circle-fill"></i>
+            </button>
+          </div>
+          <label
+            class="image-drop-zone"
+            *ngIf="!imagePreview"
+            for="event-img-input"
+          >
+            <i class="bi bi-cloud-arrow-up-fill"></i>
+            <span>Click to upload or drag &amp; drop</span>
+            <small>PNG, JPG, WEBP — max 2 MB</small>
+          </label>
+          <input
+            id="event-img-input"
+            type="file"
+            accept="image/*"
+            style="display: none"
+            (change)="onImageSelect($event)"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="form-sidebar">
+      <!-- Quick Preview Card -->
+      <div class="form-card preview-card" *ngIf="form.title">
+        <div class="card-section-header">
+          <i class="bi bi-eye"></i>
+          <h3>Quick Preview</h3>
+        </div>
+        <div class="preview-event">
+          <div *ngIf="imagePreview" class="preview-img-wrap">
+            <img [src]="imagePreview" alt="preview" />
+          </div>
+          <div class="preview-type-badge">{{ form.type || "Event" }}</div>
+          <h4 class="preview-title">{{ form.title }}</h4>
+          <div class="preview-meta">
+            <span
+              ><i class="bi bi-calendar3"></i>
+              {{ form.event_date | date: "MMM d, y" }}</span
+            >
+            <span
+              ><i class="bi bi-clock"></i> {{ form.event_time || "TBD" }}</span
+            >
+            <span
+              ><i class="bi bi-geo-alt"></i> {{ form.location || "TBD" }}</span
+            >
+          </div>
+          <div class="preview-stats">
+            <div class="pstat">
+              <span class="pstat-val">{{ form.cpd_units || 0 }}</span>
+              <span class="pstat-lbl">CPD Units</span>
+            </div>
+            <div class="pstat">
+              <span class="pstat-val">{{
+                form.fee > 0 ? "₱" + form.fee : "Free"
+              }}</span>
+              <span class="pstat-lbl">Fee</span>
+            </div>
+            <div class="pstat">
+              <span class="pstat-val">{{ form.max_slots || 0 }}</span>
+              <span class="pstat-lbl">Max Slots</span>
+            </div>
+          </div>
+          <p class="preview-desc" *ngIf="form.description">
+            {{ form.description }}
+          </p>
+          <div class="preview-speaker" *ngIf="form.speaker">
+            <i class="bi bi-person-badge-fill"></i> {{ form.speaker }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Status helper card -->
+      <div class="form-card">
+        <div class="card-section-header">
+          <i class="bi bi-lightbulb"></i>
+          <h3>Tips</h3>
+        </div>
+        <div class="tips-body">
+          <div class="tip-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <p>
+              Set <strong>Upcoming</strong> for future events so members can
+              register early.
+            </p>
+          </div>
+          <div class="tip-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <p>
+              Enable <strong>Waitlist</strong> for popular events to
+              auto-promote registered members.
+            </p>
+          </div>
+          <div class="tip-item">
+            <i class="bi bi-check-circle-fill"></i>
+            <p>
+              Add a <strong>CPD breakdown</strong> for accurate category
+              reporting to PRC.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="action-bar" *ngIf="!isLoading">
+    <div class="action-bar-left">
+      <div class="validity-status" *ngIf="!isValid">
+        <i class="bi bi-info-circle"></i>
+        Title, date and max slots are required.
+      </div>
+    </div>
+    <div class="action-bar-right">
+      <button class="btn-cancel" (click)="cancel()" [disabled]="isSaving">
+        <i class="bi bi-x"></i> Cancel
+      </button>
+      <button
+        class="btn-save"
+        (click)="save()"
+        [disabled]="!isValid || isSaving"
+      >
+        <span *ngIf="!isSaving">
+          <i class="bi bi-send-fill"></i>
+          {{ isEdit ? "Save Changes" : "Publish Event" }}
+        </span>
+        <span *ngIf="isSaving" class="saving-spinner">
+          <i class="bi bi-arrow-repeat spin"></i> Saving…
+        </span>
+      </button>
+    </div>
+  </div>
+</div>

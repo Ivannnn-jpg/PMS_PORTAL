@@ -1,0 +1,267 @@
+<div class="detail-page">
+
+  <!-- ── Header ── -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <button class="back-btn" (click)="goBack()">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+      <div class="breadcrumb-trail">
+        <a routerLink="/admin/cpd-requests" class="crumb-link">CPD Requests</a>
+        <i class="bi bi-chevron-right crumb-sep"></i>
+        <span class="crumb-current">{{ isLoading ? 'Loading…' : (request?.title || 'Request Detail') }}</span>
+      </div>
+    </div>
+
+    <div class="page-title-row" *ngIf="!isLoading && request">
+      <div class="page-icon-wrap">
+        <i class="bi bi-journal-medical"></i>
+      </div>
+      <div>
+        <h1>{{ request.title }}</h1>
+        <p>Submitted by {{ request.full_name }} &bull; {{ request.created_at | date:'mediumDate' }}</p>
+      </div>
+      <div class="ms-auto">
+        <span class="status-badge" [ngClass]="'status-' + request.status">
+          <i class="bi" [ngClass]="{
+            'bi-hourglass-split': request.status === 'pending',
+            'bi-check-circle-fill': request.status === 'approved',
+            'bi-x-circle-fill': request.status === 'rejected'
+          }"></i>
+          {{ request.status | titlecase }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Loading ── -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading CPD request…</p>
+  </div>
+
+  <!-- ── Content ── -->
+  <div class="detail-layout" *ngIf="!isLoading && request">
+
+    <!-- Left: Main Details -->
+    <div class="detail-main">
+
+      <!-- Activity Info Card -->
+      <div class="detail-card">
+        <div class="card-header">
+          <i class="bi bi-clipboard-data"></i>
+          <h3>Activity Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Activity Title</span>
+              <span class="info-value">{{ request.title }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Category</span>
+              <span class="info-value">{{ request.category || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Provider / Organizer</span>
+              <span class="info-value">{{ request.provider || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Activity Date</span>
+              <span class="info-value">{{ request.activity_date ? (request.activity_date | date:'longDate') : '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">CPD Units Claimed</span>
+              <span class="info-value units-badge">{{ request.units }} unit{{ request.units !== 1 ? 's' : '' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Submitted On</span>
+              <span class="info-value">{{ request.created_at | date:'medium' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Member Info Card -->
+      <div class="detail-card">
+        <div class="card-header">
+          <i class="bi bi-person-badge"></i>
+          <h3>Member Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Full Name</span>
+              <span class="info-value">{{ request.full_name }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Membership ID</span>
+              <span class="info-value mono">{{ request.membership_id }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Specialty</span>
+              <span class="info-value">{{ request.specialty || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Email</span>
+              <span class="info-value">{{ request.email }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supporting Document -->
+      <div class="detail-card" *ngIf="request.supporting_doc">
+        <div class="card-header">
+          <i class="bi bi-file-earmark-text"></i>
+          <h3>Supporting Document</h3>
+        </div>
+        <div class="card-body">
+          <div class="doc-preview">
+            <div class="doc-icon">
+              <i class="bi bi-file-earmark-pdf-fill"></i>
+            </div>
+            <div class="doc-info">
+              <p class="doc-name">Supporting Document</p>
+              <p class="doc-note">Click to open in a new tab</p>
+            </div>
+            <button class="btn-view-doc" (click)="openDoc()">
+              <i class="bi bi-box-arrow-up-right"></i>
+              View Document
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="detail-card no-doc-card" *ngIf="!request.supporting_doc">
+        <div class="card-body">
+          <div class="no-doc">
+            <i class="bi bi-file-earmark-x"></i>
+            <p>No supporting document uploaded.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Notes (if reviewed) -->
+      <div class="detail-card" *ngIf="request.notes || request.reviewed_at">
+        <div class="card-header">
+          <i class="bi bi-chat-left-text"></i>
+          <h3>Review Notes</h3>
+        </div>
+        <div class="card-body">
+          <div class="review-meta" *ngIf="request.reviewed_at">
+            <i class="bi bi-clock-history"></i>
+            Reviewed on {{ request.reviewed_at | date:'medium' }}
+          </div>
+          <div class="review-notes" *ngIf="request.notes">
+            {{ request.notes }}
+          </div>
+          <div class="review-notes empty" *ngIf="!request.notes">
+            No notes provided.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: Action Sidebar -->
+    <div class="detail-sidebar">
+
+      <!-- Status Card -->
+      <div class="detail-card sidebar-card">
+        <div class="card-header">
+          <i class="bi bi-shield-check"></i>
+          <h3>Review Decision</h3>
+        </div>
+        <div class="card-body">
+          <div class="current-status">
+            <span class="status-label">Current Status</span>
+            <span class="status-badge lg" [ngClass]="'status-' + request.status">
+              <i class="bi" [ngClass]="{
+                'bi-hourglass-split': request.status === 'pending',
+                'bi-check-circle-fill': request.status === 'approved',
+                'bi-x-circle-fill': request.status === 'rejected'
+              }"></i>
+              {{ request.status | titlecase }}
+            </span>
+          </div>
+
+          <div class="action-btns" *ngIf="request.status === 'pending' && !showRejectForm">
+            <button class="btn-approve" [disabled]="isProcessing" (click)="approve()">
+              <i class="bi bi-check-lg"></i>
+              {{ isProcessing ? 'Processing…' : 'Approve Request' }}
+            </button>
+            <button class="btn-reject" [disabled]="isProcessing" (click)="openRejectForm()">
+              <i class="bi bi-x-lg"></i>
+              Reject Request
+            </button>
+          </div>
+
+          <!-- Reject Form inline -->
+          <div class="reject-form" *ngIf="showRejectForm">
+            <label class="rej-label">Rejection Reason <span class="req">*</span></label>
+            <textarea
+              class="rej-textarea"
+              [(ngModel)]="rejectNotes"
+              placeholder="Please provide a clear reason for rejection…"
+              rows="4">
+            </textarea>
+            <div class="rej-actions">
+              <button class="btn-cancel-rej" (click)="cancelReject()">Cancel</button>
+              <button class="btn-confirm-rej" [disabled]="isProcessing || !rejectNotes.trim()" (click)="confirmReject()">
+                <i class="bi bi-x-circle"></i>
+                {{ isProcessing ? 'Rejecting…' : 'Confirm Reject' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="already-reviewed" *ngIf="request.status !== 'pending'">
+            <i class="bi bi-info-circle"></i>
+            This request has already been reviewed.
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Summary Card -->
+      <div class="detail-card sidebar-card">
+        <div class="card-header">
+          <i class="bi bi-bar-chart-line"></i>
+          <h3>Summary</h3>
+        </div>
+        <div class="card-body">
+          <div class="summary-items">
+            <div class="sum-item">
+              <i class="bi bi-award"></i>
+              <div>
+                <span class="sum-label">CPD Units</span>
+                <span class="sum-val">{{ request.units }}</span>
+              </div>
+            </div>
+            <div class="sum-item">
+              <i class="bi bi-calendar-event"></i>
+              <div>
+                <span class="sum-label">Activity Date</span>
+                <span class="sum-val">{{ request.activity_date ? (request.activity_date | date:'MMM d, y') : '—' }}</span>
+              </div>
+            </div>
+            <div class="sum-item">
+              <i class="bi bi-tag"></i>
+              <div>
+                <span class="sum-label">Category</span>
+                <span class="sum-val">{{ request.category || '—' }}</span>
+              </div>
+            </div>
+            <div class="sum-item">
+              <i class="bi bi-building"></i>
+              <div>
+                <span class="sum-label">Provider</span>
+                <span class="sum-val">{{ request.provider || '—' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

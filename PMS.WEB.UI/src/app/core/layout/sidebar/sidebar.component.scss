@@ -1,0 +1,339 @@
+/* =====================================================
+   MEMBER SIDEBAR — Gestalt + Fitts's Law
+   Similarity  : consistent icon-label pairs
+   Proximity   : grouped sub-items vs top-level
+   Closure     : rounded cards give completeness cues
+   Fitts       : ≥48px tap targets, touch-friendly
+   ===================================================== */
+
+:host {
+  --primary:        #14362D;
+  --primary-light:  #1F5C4F;
+  --accent:         #2E7D6B;
+  --active-bg:      #E8F5F0;
+  --active-text:    #14362D;
+  --active-border:  #2E7D6B;
+  --hover-bg:       rgba(255,255,255,0.09);
+  --text:           #FFFFFF;
+  --text-muted:     rgba(255,255,255,0.65);
+  --border:         rgba(255,255,255,0.1);
+  --sidebar-w:      280px;
+  --sidebar-w-col:  80px;
+  --t:              220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Wrapper ── */
+.sidebar-wrapper {
+  width: var(--sidebar-w);
+  background: var(--primary);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050;
+  transition: width var(--t);
+  overflow: hidden;
+  box-shadow: 2px 0 12px rgba(0,0,0,0.10);
+
+  /* thin scrollbar */
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+}
+
+/* Desktop collapsed → icon rail */
+.sidebar-wrapper.collapsed {
+  width: var(--sidebar-w-col);
+}
+
+/* ── Mobile ──
+   Host defaults to off-screen; host gets .mobile-open when drawer opens.
+   Using translate on the host element (applied by the layout) is fine
+   because the sidebar uses position:fixed — Angular's host class works. */
+@media (max-width: 767px) {
+  :host {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    transform: translateX(-100%);
+    transition: transform var(--t);
+    height: 100vh;
+    display: block;
+  }
+
+  :host(.mobile-open) {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(0,0,0,0.22);
+  }
+
+  .sidebar-wrapper {
+    width: var(--sidebar-w) !important;
+    position: relative; /* inside the fixed host */
+    height: 100vh;
+  }
+}
+
+/* ── Brand ── */
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 18px;
+  border-bottom: 1px solid var(--border);
+  min-height: 64px;
+  flex-shrink: 0;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, filter 0.2s;
+}
+.sidebar-wrapper:hover .logo-icon { transform: scale(1.06); }
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 5px rgba(0, 200, 140, 0.35));
+}
+
+.brand-text {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ── Nav list ── */
+.sidebar-nav { flex: 1; padding: 10px 0; overflow-y: auto; overflow-x: hidden; }
+
+.nav-list { list-style: none; margin: 0; padding: 0; }
+
+.nav-item { margin-bottom: 2px; }
+
+/* Fitts: full-width, ≥48px tall */
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  margin: 0 8px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  min-height: 48px;
+  cursor: pointer;
+  transition: background var(--t), color var(--t), transform 80ms ease;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--hover-bg);
+    color: var(--text);
+    transform: translateX(2px);
+  }
+  &:active { transform: scale(0.97); }
+  &.active {
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-weight: 700;
+  }
+}
+
+/* Icon (Similarity: same size/weight everywhere) */
+.nav-icon {
+  font-size: 1.1rem;
+  width: 22px;
+  min-width: 22px;
+  text-align: center;
+  transition: transform 0.15s;
+}
+.nav-link:hover .nav-icon { transform: scale(1.12); }
+
+.nav-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+
+/* Chevron */
+.bi-chevron-down, .bi-chevron-up {
+  font-size: 0.75rem;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+/* ── Submenu (Miller's Law: chunked into ≤5 items) ── */
+.submenu {
+  list-style: none;
+  padding: 0 8px 0 46px;  /* aligned under the nav-label */
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s cubic-bezier(0.33, 1, 0.68, 1);
+}
+.submenu.open { max-height: 280px; }
+
+.sub-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  border-radius: 8px;
+  margin: 2px 0;
+  min-height: 36px;
+  transition: all var(--t);
+
+  &:hover {
+    background: var(--hover-bg);
+    color: var(--text);
+    padding-left: 16px;
+  }
+  &.active {
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-weight: 600;
+    border-left: 3px solid var(--active-border);
+    padding-left: 9px;
+  }
+}
+
+/* ── User profile card (Gestalt: Closure — card boundary) ── */
+.user-profile {
+  margin: 10px 10px 16px;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  transition: background 0.2s;
+
+  &:hover { background: rgba(255,255,255,0.13); }
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255,255,255,0.3);
+  flex-shrink: 0;
+}
+
+.avatar-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.user-info { flex: 1; overflow: hidden; }
+
+.user-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-specialty {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* ── Direct nav link (no submenu) ── */
+.nav-link.direct-link {
+  &.active {
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-weight: 700;
+    border-left: 3px solid var(--active-border);
+    padding-left: 15px;
+  }
+}
+
+/* ── Section dividers ── */
+.nav-divider {
+  padding: 14px 20px 4px;
+  list-style: none;
+
+  span {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: rgba(255,255,255,0.35);
+  }
+}
+
+.nav-divider-collapsed {
+  list-style: none;
+  margin: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Collapsed state ── */
+.sidebar-wrapper.collapsed {
+  .brand-text,
+  .nav-label,
+  .bi-chevron-down,
+  .bi-chevron-up,
+  .user-profile,
+  .submenu {
+    display: none;
+  }
+
+  .brand-area { justify-content: center; padding: 20px 0; }
+  .logo-icon  { margin: 0 auto; }
+
+  .nav-link {
+    justify-content: center;
+    padding: 12px 0;
+    margin: 2px 4px;
+
+    /* Tooltip for collapsed icons (Fitts: affordance cue) */
+    &[title]::after {
+      content: attr(title);
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--primary-light);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 1200;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    &:hover::after { opacity: 1; }
+  }
+
+  .nav-icon {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/services/toast.service.ts"],
+  "sourcesContent": ["import { Injectable } from '@angular/core';\r\nimport { Subject } from 'rxjs';\r\n\r\nexport interface ToastMessage {\r\n  message: string;\r\n  type: 'success' | 'danger' | 'warning' | 'info';\r\n}\r\n\r\n@Injectable({ providedIn: 'root' })\r\nexport class ToastService {\r\n  private toastSubject = new Subject<ToastMessage>();\r\n  toast$ = this.toastSubject.asObservable();\r\n\r\n show(message: string, type: 'success' | 'danger' | 'warning' | 'info' = 'success') {\r\n  this.toastSubject.next({ message, type });\r\n}\r\n}"],
+  "mappings": ";;;;;;;;AASM,IAAO,eAAP,MAAO,cAAY;EACf,eAAe,IAAI,QAAO;EAClC,SAAS,KAAK,aAAa,aAAY;EAExC,KAAK,SAAiB,OAAkD,WAAS;AAChF,SAAK,aAAa,KAAK,EAAE,SAAS,KAAI,CAAE;EAC1C;;qCANa,eAAY;EAAA;4EAAZ,eAAY,SAAZ,cAAY,WAAA,YADC,OAAM,CAAA;;;sEACnB,cAAY,CAAA;UADxB;WAAW,EAAE,YAAY,OAAM,CAAE;;;",
+  "names": []
+}

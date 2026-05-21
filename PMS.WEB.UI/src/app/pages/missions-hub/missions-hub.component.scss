@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+.missions-hub-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* ── Tab Strip ── */
+.missions-hub-tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: #fff;
+  border-radius: 12px 12px 0 0;
+  padding: 0.5rem 1rem 0;
+  border-bottom: 2px solid #e8f0ed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  flex-wrap: wrap;
+}
+
+.missions-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  background: transparent;
+  border-radius: 8px 8px 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+  position: relative;
+  white-space: nowrap;
+
+  i {
+    font-size: 0.95rem;
+  }
+
+  &:hover {
+    color: #14362d;
+    background: #f0f7f4;
+  }
+
+  &.active {
+    color: #14362d;
+    font-weight: 600;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #14362d;
+      border-radius: 2px 2px 0 0;
+    }
+  }
+}
+
+/* ── Content Area ── */
+.missions-hub-content {
+  flex: 1;
+  background: #f4f7f6;
+}

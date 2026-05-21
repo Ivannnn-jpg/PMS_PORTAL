@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PMS Portal — Capstone Showcase</title>
+
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #14362D;
+      --primary-dark: #0D2820;
+      --accent:       #2E7D6B;
+      --accent-light: #3D9E88;
+      --accent-glow:  rgba(46,125,107,0.35);
+      --bg:           #F4F7F6;
+      --card:         #FFFFFF;
+      --text:         #0F2018;
+      --text-2:       #4B5C55;
+      --text-3:       #7B9085;
+      --border:       #E2E8E6;
+      --gold:         #F59E0B;
+      --r:            14px;
+      --r-lg:         20px;
+      --r-xl:         28px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13,40,32,0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .nav-brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: white;
+    }
+    .nav-brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+    }
+    .nav-brand-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-links a {
+      font-size: 13px;
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: 150ms ease;
+    }
+    .nav-links a:hover {
+      color: white;
+      background: rgba(255,255,255,0.08);
+    }
+    .nav-qr-btn {
+      background: var(--accent) !important;
+      color: white !important;
+      font-weight: 600 !important;
+    }
+    .nav-qr-btn:hover { background: var(--accent-light) !important; }
+
+    @media (max-width: 640px) { .nav-links { display: none; } }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--accent) 100%);
+      padding: 96px 32px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(46,125,107,0.25) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.75);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero-eyebrow i { color: var(--gold); font-size: 14px; }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 900;
+      color: white;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, #6DD9C0, #A8F0DF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(14px, 2vw, 17px);
+      color: rgba(255,255,255,0.7);
+      max-width: 620px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+    .hero-btns {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: var(--r);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 200ms ease;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-hero-primary {
+      background: white;
+      color: var(--primary);
+    }
+    .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    .btn-hero-outline {
+      background: transparent;
+      color: white;
+      border: 1.5px solid rgba(255,255,255,0.35);
+    }
+    .btn-hero-outline:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.6);
+    }
+
+    /* Floating badges */
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 44px;
+    }
+    .hero-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+    }
+    .hero-badge i { color: var(--accent-light); }
+
+    /* ── SECTION WRAPPER ── */
+    section { padding: 72px 32px; }
+    @media (max-width:768px) { section { padding: 52px 20px; } }
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .section-sub {
+      font-size: 14.5px;
+      color: var(--text-2);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+    .section-head { margin-bottom: 40px; }
+
+    /* ── ABOUT / OVERVIEW ── */
+    #about { background: var(--card); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    @media (max-width:768px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-visual {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      border-radius: var(--r-xl);
+      padding: 44px 36px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--r);
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: white;
+      display: block;
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 5px;
+      display: block;
+    }
+    .about-text p {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+    .about-points {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .about-points li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+    .about-points li i { color: var(--accent); font-size: 15px; flex-shrink: 0; }
+
+    /* ── FEATURES ── */
+    #features { background: var(--bg); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 26px 24px;
+      transition: 200ms ease;
+    }
+    .feat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      border-color: var(--accent);
+    }
+    .feat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+    .feat-icon.green  { background: #DCFCE7; color: #16A34A; }
+    .feat-icon.blue   { background: #DBEAFE; color: #2563EB; }
+    .feat-icon.orange { background: #FEF3C7; color: #D97706; }
+    .feat-icon.purple { background: #EDE9FE; color: #7C3AED; }
+    .feat-icon.teal   { background: #CCFBF1; color: #0D9488; }
+    .feat-icon.red    { background: #FEE2E2; color: #DC2626; }
+    .feat-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .feat-card p {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+
+    /* ── QR SECTION ── */
+    #qr { background: var(--bg); }
+    .qr-wrapper {
+      display: flex;
+      gap: 56px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .qr-box {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    }
+    .qr-code-wrap {
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 20px;
+      background: white;
+      border-radius: var(--r);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      padding: 8px;
+    }
+    #qr-canvas canvas,
+    #qr-canvas img { width: 100% !important; height: 100% !important; }
+    .qr-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .qr-url {
+      font-size: 11.5px;
+      color: var(--accent);
+      word-break: break-all;
+      font-family: monospace;
+    }
+    .qr-note {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .qr-instructions {
+      max-width: 340px;
+    }
+    .qr-instructions h3 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .qr-instructions p {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .step-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .step-text strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .step-text span {
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .ip-alert {
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      border-radius: var(--r);
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: #92400E;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 24px;
+    }
+    .ip-alert i { color: #D97706; flex-shrink: 0; margin-top: 1px; }
+    .ip-val {
+      font-weight: 700;
+      font-family: monospace;
+      color: #92400E;
+    }
+
+    /* ── FOOTER ── */
+    .site-foot {
+      background: var(--primary-dark);
+      padding: 28px 32px;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .site-foot p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+    }
+    .site-foot strong { color: rgba(255,255,255,0.65); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar">
+    <a class="nav-brand" href="#">
+      <div class="nav-brand-icon"><i class="bi bi-shield-heart-fill"></i></div>
+      <div>
+        <div class="nav-brand-name">PMS Portal</div>
+        <div class="nav-brand-sub">Capstone Project · 2026</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#qr" class="nav-qr-btn"><i class="bi bi-qr-code"></i> Scan QR</a>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero" id="home">
+    <div class="hero-eyebrow">
+      <i class="bi bi-stars"></i> Capstone Project · Pampanga Medical Society
+    </div>
+    <h1>PMS <span>Member Portal</span><br>Management System</h1>
+    <p class="hero-sub">
+      A full-stack web application for managing physician memberships, CPD tracking,
+      elections, medical missions, and more — built for the Pampanga Medical Society.
+    </p>
+    <div class="hero-btns">
+      <a href="#qr" class="btn-hero btn-hero-primary">
+        <i class="bi bi-qr-code-scan"></i> Scan to Visit
+      </a>
+      <a href="#features" class="btn-hero btn-hero-outline">
+        <i class="bi bi-grid-fill"></i> Explore Features
+      </a>
+    </div>
+    <div class="hero-badges">
+      <div class="hero-badge"><i class="bi bi-shield-check-fill"></i> PRC Accredited</div>
+      <div class="hero-badge"><i class="bi bi-people-fill"></i> 200+ Physicians</div>
+      <div class="hero-badge"><i class="bi bi-journal-check"></i> CPD Tracking</div>
+      <div class="hero-badge"><i class="bi bi-award-fill"></i> Digital Certificates</div>
+      <div class="hero-badge"><i class="bi bi-lock-fill"></i> RA 10173 Compliant</div>
+    </div>
+  </section>
+
+  <!-- ── ABOUT ── -->
+  <section id="about">
+    <div style="max-width:1160px;margin:0 auto;">
+      <div class="about-grid">
+        <div class="about-visual reveal">
+          <div class="stat-box"><span class="stat-num">200+</span><span class="stat-lbl">Active Members</span></div>
+          <div class="stat-box"><span class="stat-num">12</span><span class="stat-lbl">Integrated Modules</span></div>
+          <div class="stat-box"><span class="stat-num">2</span><span class="stat-lbl">User Roles</span></div>
+          <div class="stat-box"><span class="stat-num">RA<br style="display:none"> 10173</span><span class="stat-lbl">Data Privacy Compliant</span></div>
+        </div>
+        <div class="about-text reveal">
+          <p>
+            The PMS Portal is a capstone project designed to digitize and streamline the
+            operations of the <strong>Pampanga Medical Society</strong> — replacing manual
+            record-keeping with a modern, secure, role-based web platform.
+          </p>
+          <ul class="about-points">
+            <li><i class="bi bi-check-circle-fill"></i> Dual-role system: Admin &amp; Member portals</li>
+            <li><i class="bi bi-check-circle-fill"></i> Real-time CPD tracking &amp; compliance reports</li>
+            <li><i class="bi bi-check-circle-fill"></i> Secure online elections with live ballot system</li>
+            <li><i class="bi bi-check-circle-fill"></i> Digital certificate generation with QR verification</li>
+            <li><i class="bi bi-check-circle-fill"></i> Data Privacy Act of 2012 (RA 10173) compliant</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES ── -->
+  <section id="features">
+    <div style="max-width:1160px;margin:0 auto;">
+      <div class="section-head reveal">
+        <div class="section-label">Core Modules</div>
+        <h2 class="section-title">Everything PMS Needs</h2>
+        <p class="section-sub">12 integrated modules covering membership, compliance, governance, and community service.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feat-card reveal">
+          <div class="feat-icon green"><i class="bi bi-people-fill"></i></div>
+          <h3>Membership Management</h3>
+          <p>Full member directory with status tracking, profile management, and automated dues reminders.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon blue"><i class="bi bi-journal-check"></i></div>
+          <h3>CPD Tracking</h3>
+          <p>Real-time unit accumulation, PRC-aligned categories (A/B/C), and compliance alerts per physician.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon orange"><i class="bi bi-ballot-fill"></i></div>
+          <h3>Online Elections</h3>
+          <p>Secure, role-based ballot system. Admin creates positions &amp; candidates; members vote once.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon purple"><i class="bi bi-award-fill"></i></div>
+          <h3>Digital Certificates</h3>
+          <p>Auto-generated CPD and membership certificates with QR codes for instant verification.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon teal"><i class="bi bi-hospital-fill"></i></div>
+          <h3>Medical Missions</h3>
+          <p>Mission scheduling, member volunteer tracking, and community service documentation.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon green"><i class="bi bi-cash-stack"></i></div>
+          <h3>Accounting &amp; Dues</h3>
+          <p>Annual dues tracking, payment records, and member financial status at a glance.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon blue"><i class="bi bi-clipboard-data-fill"></i></div>
+          <h3>Survey Module</h3>
+          <p>Create and distribute surveys to members. Multiple question types with real-time response tracking.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon orange"><i class="bi bi-megaphone-fill"></i></div>
+          <h3>Announcements</h3>
+          <p>Broadcast official PMS announcements and event notifications to all members instantly.</p>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon red"><i class="bi bi-shield-lock-fill"></i></div>
+          <h3>Role-Based Access</h3>
+          <p>Separate admin and member portals with JWT authentication and session management.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── QR SECTION ── -->
+  <section id="qr">
+    <div style="max-width:1160px;margin:0 auto;">
+      <div class="section-head reveal" style="text-align:center;">
+        <div class="section-label">Mobile Access</div>
+        <h2 class="section-title">Scan to Open on Your Phone</h2>
+        <p class="section-sub" style="margin:0 auto;">
+          Point your phone camera at the QR code below. Both devices must be on the same Wi-Fi network.
+        </p>
+      </div>
+
+      <div class="qr-wrapper reveal">
+
+        <!-- QR Code Box -->
+        <div class="qr-box">
+          <div class="qr-code-wrap">
+            <div id="qr-canvas"></div>
+          </div>
+          <div class="qr-label">Showcase Website</div>
+          <div class="qr-url" id="qr-url-text">Generating…</div>
+          <div class="qr-note"><i class="bi bi-wifi"></i> Same Wi-Fi required</div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="qr-instructions">
+          <h3>How to Access</h3>
+          <p>Scan the QR code with your phone's camera app — no app download needed.</p>
+          <ul class="steps-list">
+            <li>
+              <div class="step-circle">1</div>
+              <div class="step-text">
+                <strong>Connect to Wi-Fi</strong>
+                <span>Make sure your phone is on the same network as this computer.</span>
+              </div>
+            </li>
+            <li>
+              <div class="step-circle">2</div>
+              <div class="step-text">
+                <strong>Open Camera App</strong>
+                <span>Use the native camera on iOS or Android — no QR app needed.</span>
+              </div>
+            </li>
+            <li>
+              <div class="step-circle">3</div>
+              <div class="step-text">
+                <strong>Point at the QR Code</strong>
+                <span>Hold your camera steady over the code until the link appears.</span>
+              </div>
+            </li>
+            <li>
+              <div class="step-circle">4</div>
+              <div class="step-text">
+                <strong>Tap the Link</strong>
+                <span>The showcase website opens in your mobile browser instantly.</span>
+              </div>
+            </li>
+          </ul>
+
+          <div class="ip-alert">
+            <i class="bi bi-info-circle-fill"></i>
+            <div>
+              Your showcase URL is: <span class="ip-val" id="qr-ip-display">detecting…</span><br>
+              <span style="font-size:11px;opacity:0.8;">If QR shows <code>localhost</code>, enter your PC's IP address manually in the browser instead.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="site-foot">
+    <p>
+      &copy; <span id="yr"></span> <strong>Pampanga Medical Society Portal</strong>
+      &nbsp;·&nbsp; Capstone Project &nbsp;·&nbsp; All rights reserved.
+    </p>
+  </footer>
+
+  <!-- ── SCRIPTS ── -->
+  <script>
+    // ── Year
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    // ── QR Code Generation
+    const pageUrl = window.location.href;
+    document.getElementById('qr-url-text').textContent = pageUrl;
+    document.getElementById('qr-ip-display').textContent = pageUrl;
+
+    new QRCode(document.getElementById('qr-canvas'), {
+      text: pageUrl,
+      width: 204,
+      height: 204,
+      colorDark: '#14362D',
+      colorLight: '#FFFFFF',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+    // ── Scroll Reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>

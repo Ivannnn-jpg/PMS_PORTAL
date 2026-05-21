@@ -1,0 +1,252 @@
+<app-confirm-dialog
+  [visible]="showConfirm"
+  title="Remove Mission"
+  message="This medical mission record will be permanently removed."
+  confirmLabel="Remove"
+  cancelLabel="Keep"
+  variant="danger"
+  icon="bi bi-heartbreak-fill"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()">
+</app-confirm-dialog>
+
+<div class="missions-container">
+
+  <!-- 📊 STATS CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-calendar-heart"></i></div>
+      <div class="stat-info">
+        <span>Total Missions</span>
+        <h2>{{ stats.totalMissions }}</h2>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-people"></i></div>
+      <div class="stat-info">
+        <span>Volunteers Engaged</span>
+        <h2>{{ stats.totalVolunteers | number }}</h2>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-heart-pulse"></i></div>
+      <div class="stat-info">
+        <span>Patients Served</span>
+        <h2>{{ stats.totalPatients | number }}</h2>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-graph-up"></i></div>
+      <div class="stat-info">
+        <span>Upcoming Missions</span>
+        <h2>{{ stats.upcomingCount }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔍 FILTERS & VIEW TOGGLE -->
+  <div class="filters-bar">
+    <div class="filter-group">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search by title, location..." [(ngModel)]="searchTerm" (input)="applyFilters()">
+    </div>
+    <div class="filter-group">
+      <select [(ngModel)]="statusFilter" (change)="applyFilters()">
+        <option value="">All Status</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+    <div class="view-toggle">
+      <button (click)="viewMode = 'list'" [class.active]="viewMode === 'list'"><i class="bi bi-table"></i> List</button>
+      <button (click)="viewMode = 'calendar'" [class.active]="viewMode === 'calendar'"><i class="bi bi-calendar-week"></i> Calendar</button>
+    </div>
+    <button class="btn-primary" (click)="openModal()"><i class="bi bi-plus-lg"></i> Create Mission</button>
+  </div>
+
+  <!-- LIST VIEW -->
+  <div class="card" *ngIf="viewMode === 'list'">
+    <div class="table-responsive">
+      <table class="missions-table">
+        <thead>
+          <tr>
+            <th>Mission Title</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Volunteers</th>
+            <th>Patients</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let mission of paginatedMissions">
+            <td class="title-cell">
+              <strong>{{ mission.title }}</strong>
+              <small>{{ getTypeLabel(mission.type) }}</small>
+            </td>
+            <td>{{ mission.mission_date | date:'MMM d, y' }}</td>
+            <td><i class="bi bi-geo-alt"></i> {{ mission.location }}</td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:4px; min-width:120px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; color:#4B5C55;">
+                  <span><i class="bi bi-person-badge"></i> {{ mission.enrolled_count }} / {{ mission.volunteers_target }}</span>
+                  <span [style.color]="mission.enrolled_count >= mission.volunteers_target ? '#DC2626' : '#059669'">
+                    {{ mission.enrolled_count >= mission.volunteers_target ? 'Full' : (mission.volunteers_target - mission.enrolled_count) + ' open' }}
+                  </span>
+                </div>
+                <div style="background:#E2E8E6; border-radius:20px; height:6px; overflow:hidden;">
+                  <div [style.width.%]="mission.volunteers_target ? (mission.enrolled_count / mission.volunteers_target * 100) : 0"
+                       [style.background]="mission.enrolled_count >= mission.volunteers_target ? 'linear-gradient(90deg,#DC2626,#EF4444)' : 'linear-gradient(90deg,#059669,#10B981)'"
+                       style="height:100%; border-radius:20px; transition:width .3s ease;"></div>
+                </div>
+              </div>
+            </td>
+            <td><i class="bi bi-heart-pulse"></i> {{ mission.patients_served }}</td>
+            <td>
+              <span class="status-badge" [class.upcoming]="mission.status === 'upcoming'" [class.completed]="mission.status === 'completed'">
+                {{ mission.status === 'upcoming' ? 'Upcoming' : 'Completed' }}
+              </span>
+            </td>
+            <td class="actions">
+              <button class="icon-btn" title="View Details" (click)="viewDetails(mission)"><i class="bi bi-eye"></i></button>
+              <button class="icon-btn" title="Edit" (click)="openModal(mission)"><i class="bi bi-pencil"></i></button>
+              <button class="icon-btn danger" title="Delete" (click)="deleteMission(mission.id)"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredMissions.length === 0">
+            <td colspan="7" class="empty-state">No missions found</td>
+          </tr>
+        </tbody>
+       </table>
+    </div>
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button [disabled]="currentPage === 1" (click)="changePage(currentPage-1)">← Previous</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button [disabled]="currentPage === totalPages" (click)="changePage(currentPage+1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- CALENDAR VIEW -->
+  <div class="card" *ngIf="viewMode === 'calendar'">
+    <div class="calendar-header">
+      <h3>Upcoming Missions</h3>
+      <div class="month-nav">
+        <button (click)="shiftMonth(-1)"><i class="bi bi-chevron-left"></i></button>
+        <span>{{ calendarMonth | date:'MMMM y' }}</span>
+        <button (click)="shiftMonth(1)"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+    <div class="calendar-grid">
+      <div class="calendar-weekday" *ngFor="let day of weekDays">{{ day }}</div>
+      <div *ngFor="let day of calendarDays" class="calendar-day" [class.has-mission]="hasMissionOn(day.date)">
+        <div class="day-number">{{ day.dayOfMonth }}</div>
+        <div class="mission-dot" *ngIf="hasMissionOn(day.date)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Create / Edit Mission -->
+<div class="modal" [class.show]="modalVisible" (click)="closeModalOnBackdrop($event)">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>{{ isEdit ? 'Edit Mission' : 'New Medical Mission' }}</h3>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form #missionForm="ngForm">
+          <div class="form-row">
+            <div class="form-group full-width">
+              <label>Title *</label>
+              <input type="text" class="form-control" [(ngModel)]="form.title" name="title" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date *</label>
+              <input type="date" class="form-control" [(ngModel)]="form.mission_date" name="mission_date" required>
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select class="form-control" [(ngModel)]="form.status" name="status">
+                <option value="upcoming">Upcoming</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Location *</label>
+            <input type="text" class="form-control" [(ngModel)]="form.location" name="location" required>
+          </div>
+          <div class="form-group">
+            <label>Short Description</label>
+            <textarea class="form-control" [(ngModel)]="form.description" rows="2" name="description"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Full Description</label>
+            <textarea class="form-control" [(ngModel)]="form.full_description" rows="3" name="full_description"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mission Type</label>
+              <select class="form-control" [(ngModel)]="form.type" name="type">
+                <option value="medical_mission">Medical Mission</option>
+                <option value="community_service">Community Service</option>
+                <option value="awareness_drive">Awareness Drive</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Organizer</label>
+              <input type="text" class="form-control" [(ngModel)]="form.organizer" name="organizer">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Services (comma separated)</label>
+            <input type="text" class="form-control" [(ngModel)]="form.services_str" placeholder="e.g., Dental, Eye checkup, Pharmacy" name="services_str">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Volunteers Target</label>
+              <input type="number" class="form-control" [(ngModel)]="form.volunteers_target" name="volunteers_target">
+            </div>
+            <div class="form-group">
+              <label>Patients Served</label>
+              <input type="number" class="form-control" [(ngModel)]="form.patients_served" name="patients_served">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">Cancel</button>
+        <button class="btn-primary" (click)="saveMission()" [disabled]="missionForm.invalid">Save Mission</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL (read-only) -->
+<div class="modal" [class.show]="detailModalVisible" (click)="closeDetailModalOnBackdrop($event)">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>{{ selectedMission?.title }}</h3>
+        <button class="close-btn" (click)="closeDetailModal()">&times;</button>
+      </div>
+      <div class="modal-body detail-body">
+        <div class="detail-item"><i class="bi bi-calendar"></i> <strong>Date:</strong> {{ selectedMission?.mission_date | date:'fullDate' }}</div>
+        <div class="detail-item"><i class="bi bi-geo-alt"></i> <strong>Location:</strong> {{ selectedMission?.location }}</div>
+        <div class="detail-item"><i class="bi bi-people"></i> <strong>Organizer:</strong> {{ selectedMission?.organizer || 'N/A' }}</div>
+        <div class="detail-item"><i class="bi bi-tag"></i> <strong>Type:</strong> {{ getTypeLabel(selectedMission?.type ?? '') }}</div>
+        <div class="detail-item"><i class="bi bi-person-badge"></i> <strong>Volunteers:</strong> {{ selectedMission?.enrolled_count || 0 }}</div>
+        <div class="detail-item"><i class="bi bi-heart-pulse"></i> <strong>Patients Served:</strong> {{ selectedMission?.patients_served || 0 }}</div>
+        <div class="detail-item full"><strong>Description:</strong> {{ selectedMission?.full_description || selectedMission?.description }}</div>
+        <div class="detail-item" *ngIf="selectedMission?.services?.length"><strong>Services:</strong> {{ (selectedMission?.services ?? []).join(', ') }}</div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDetailModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

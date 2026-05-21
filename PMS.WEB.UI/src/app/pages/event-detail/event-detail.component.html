@@ -1,0 +1,427 @@
+<!-- Loading -->
+<div class="detail-page" *ngIf="isLoading">
+  <div class="loading-screen">
+    <div class="spinner"></div>
+    <p>Loading event…</p>
+  </div>
+</div>
+
+<!-- Not Found -->
+<div class="detail-page" *ngIf="!isLoading && notFound">
+  <div class="not-found">
+    <i class="bi bi-calendar-x"></i>
+    <h2>Event Not Found</h2>
+    <p>This event may have been removed or the link is invalid.</p>
+    <button class="btn-back" (click)="goBack()"><i class="bi bi-arrow-left"></i> Back to Events</button>
+  </div>
+</div>
+
+<!-- Event Detail -->
+<div class="detail-page" *ngIf="!isLoading && !notFound && event">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb-bar">
+    <button class="bc-back" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i> Events
+    </button>
+    <i class="bi bi-chevron-right bc-sep"></i>
+    <span class="bc-current">{{ event.title }}</span>
+  </div>
+
+  <!-- Hero Section -->
+  <div class="hero-section" [ngClass]="'hero-' + event.type"
+       [class.hero-has-image]="event.imageUrl"
+       [style.backgroundImage]="event.imageUrl ? 'url(' + event.imageUrl + ')' : null">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badges">
+        <span class="type-pill">{{ event.typeLabel }}</span>
+        <span class="status-pill" [ngClass]="'sp-' + event.status">
+          <i class="bi" [ngClass]="{
+            'bi-clock-fill': event.status === 'upcoming',
+            'bi-play-circle-fill': event.status === 'ongoing',
+            'bi-patch-check-fill': event.status === 'completed'
+          }"></i>
+          {{ event.status | titlecase }}
+        </span>
+      </div>
+      <h1 class="hero-title">{{ event.title }}</h1>
+      <div class="hero-meta">
+        <span><i class="bi bi-calendar3"></i> {{ event.month }} {{ event.day }}, {{ event.year }}</span>
+        <span><i class="bi bi-clock"></i> {{ event.time }}</span>
+        <span><i class="bi bi-geo-alt-fill"></i> {{ event.venue }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Body -->
+  <div class="detail-body">
+
+    <!-- Left: Info Sections -->
+    <div class="detail-main">
+
+      <!-- About -->
+      <div class="detail-section">
+        <h3 class="section-title"><i class="bi bi-info-circle-fill"></i> About This Event</h3>
+        <p class="event-desc-full">{{ event.fullDescription || event.description || 'No description provided.' }}</p>
+      </div>
+
+      <!-- Details Grid -->
+      <div class="detail-section">
+        <h3 class="section-title"><i class="bi bi-list-ul"></i> Event Details</h3>
+        <div class="details-grid">
+          <div class="detail-item">
+            <div class="di-icon"><i class="bi bi-calendar-event-fill"></i></div>
+            <div class="di-body">
+              <label>Date</label>
+              <span>{{ event.month }} {{ event.day }}, {{ event.year }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="di-icon"><i class="bi bi-clock-fill"></i></div>
+            <div class="di-body">
+              <label>Time</label>
+              <span>{{ event.time }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="di-icon"><i class="bi bi-geo-alt-fill"></i></div>
+            <div class="di-body">
+              <label>Venue</label>
+              <span>{{ event.venue }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="di-icon"><i class="bi bi-building-fill"></i></div>
+            <div class="di-body">
+              <label>Organizer</label>
+              <span>{{ event.organizer }}</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="di-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <div class="di-body">
+              <label>CPD Units</label>
+              <span>{{ event.cpdUnits }} units</span>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="di-icon"><i class="bi bi-cash-stack"></i></div>
+            <div class="di-body">
+              <label>Registration Fee</label>
+              <span [class.free]="event.fee === 0">{{ event.fee === 0 ? 'Free' : '₱' + (event.fee | number) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance Status (if registered) -->
+      <div class="detail-section" *ngIf="event.isRegistered">
+        <h3 class="section-title"><i class="bi bi-person-check-fill"></i> Your Attendance</h3>
+        <div class="attendance-timeline">
+          <div class="att-step" [class.done]="event.isRegistered" [class.active]="event.isRegistered">
+            <div class="att-dot"><i class="bi bi-bookmark-check-fill"></i></div>
+            <div class="att-info">
+              <strong>Registered</strong>
+              <span>Confirmation complete</span>
+            </div>
+          </div>
+          <div class="att-connector" [class.done]="!!event.checkInTime"></div>
+          <div class="att-step" [class.done]="!!event.checkInTime" [class.pending]="!event.checkInTime">
+            <div class="att-dot"><i class="bi bi-box-arrow-in-right"></i></div>
+            <div class="att-info">
+              <strong>Check-In</strong>
+              <span>{{ event.checkInTime ? (event.checkInTime | date:'h:mm a, MMM d') : 'Pending — show QR to admin' }}</span>
+            </div>
+          </div>
+          <div class="att-connector" [class.done]="!!event.checkOutTime"></div>
+          <div class="att-step" [class.done]="!!event.checkOutTime" [class.pending]="!event.checkOutTime">
+            <div class="att-dot"><i class="bi bi-award-fill"></i></div>
+            <div class="att-info">
+              <strong>Check-Out + CPD</strong>
+              <span>{{ event.checkOutTime ? (event.checkOutTime | date:'h:mm a, MMM d') + ' · ' + event.cpdUnits + ' units credited' : 'Pending' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR Scanner Card -->
+      <div class="scanner-card" *ngIf="event.status !== 'completed' && !event.checkOutTime">
+        <div class="sc-header">
+          <div class="sc-icon"><i class="bi bi-qr-code-scan"></i></div>
+          <div class="sc-title-group">
+            <h3 class="sc-title">
+              <ng-container *ngIf="!event.isRegistered">Scan to Register &amp; Check In</ng-container>
+              <ng-container *ngIf="event.isRegistered && !event.checkInTime">Scan to Check In</ng-container>
+              <ng-container *ngIf="event.isRegistered && event.checkInTime">Scan to Check Out</ng-container>
+            </h3>
+            <p class="sc-sub">
+              <ng-container *ngIf="!event.isRegistered">Scan the venue QR code or use your in-app camera</ng-container>
+              <ng-container *ngIf="event.isRegistered && !event.checkInTime">Scan the QR at the venue entrance</ng-container>
+              <ng-container *ngIf="event.isRegistered && event.checkInTime">Scan the QR when leaving the venue</ng-container>
+            </p>
+          </div>
+          <span class="sc-status-pill" [ngClass]="{
+            'pill-pending':    !event.isRegistered,
+            'pill-registered': event.isRegistered && !event.checkInTime,
+            'pill-checkin':    event.isRegistered && !!event.checkInTime
+          }">
+            <i class="bi" [ngClass]="{
+              'bi-person-plus-fill':      !event.isRegistered,
+              'bi-bookmark-check-fill':   event.isRegistered && !event.checkInTime,
+              'bi-box-arrow-in-right':    event.isRegistered && !!event.checkInTime
+            }"></i>
+            <span *ngIf="!event.isRegistered">Not Registered</span>
+            <span *ngIf="event.isRegistered && !event.checkInTime">Registered</span>
+            <span *ngIf="event.isRegistered && event.checkInTime">Checked In</span>
+          </span>
+        </div>
+
+
+
+          <!-- Scanner side -->
+          <div class="sc-scanner-side">
+
+            <!-- Buttons (scanner not open) -->
+            <ng-container *ngIf="!memberScannerOpen">
+              <div class="sc-instructions">
+                <div class="sc-step"><span class="sc-step-num">1</span><span>Tap <strong>Scan QR</strong> and allow camera</span></div>
+                <div class="sc-step"><span class="sc-step-num">2</span><span>Point at the <strong>Event QR</strong> code</span></div>
+                <div class="sc-step"><span class="sc-step-num">3</span><span>Attendance recorded instantly</span></div>
+              </div>
+              <button class="sc-open-btn" (click)="openScanner()">
+                <i class="bi bi-camera-fill"></i> Scan QR
+              </button>
+            </ng-container>
+
+            <!-- Scanner open -->
+            <ng-container *ngIf="memberScannerOpen">
+              <div class="sc-scanner-panel">
+                <div class="sc-panel-header">
+                  <i class="bi bi-qr-code-scan"></i>
+                  <span>Scan Event QR</span>
+                  <button class="sc-close-btn" (click)="closeScanner()"><i class="bi bi-x-lg"></i></button>
+                </div>
+
+                <div class="sc-status-bar">
+                  <div class="sc-dot" [class.dot-live]="memberScannerActive" [class.dot-off]="!memberScannerActive"></div>
+                  <span>{{ memberScannerStatus || 'Ready' }}</span>
+                </div>
+
+                <!-- Streaming camera (non-iOS only) -->
+                <div class="sc-viewport" [hidden]="isIOS">
+                  <div id="event-detail-qr-reader"></div>
+                  <div class="sc-corners">
+                    <span class="sc-corner tl"></span><span class="sc-corner tr"></span>
+                    <span class="sc-corner bl"></span><span class="sc-corner br"></span>
+                  </div>
+                </div>
+
+                <!-- iOS native camera capture (no HTTPS required) -->
+                <div class="sc-ios-capture" *ngIf="isIOS">
+                  <label class="sc-ios-label" [class.uploading]="isUploadingQr">
+                    <input #iosCapture type="file" accept="image/*" capture="environment"
+                           style="display:none"
+                           (change)="onQrFileSelected(iosCapture)" [disabled]="isUploadingQr" />
+                    <i class="bi" [ngClass]="isUploadingQr ? 'bi-arrow-clockwise sc-spin' : 'bi-camera-fill'"></i>
+                    <span>{{ isUploadingQr ? 'Reading QR…' : 'Open Camera' }}</span>
+                  </label>
+                  <p class="sc-ios-hint">
+                    <i class="bi bi-apple"></i>
+                    Point your camera at the <strong>Event QR</strong> code and capture it
+                  </p>
+                </div>
+
+                <p class="sc-hint">
+                  <i class="bi bi-info-circle"></i>
+                  <ng-container *ngIf="!isIOS">Aim at the <strong>Event QR</strong> shown at the venue.</ng-container>
+                  <ng-container *ngIf="isIOS">Tap <strong>Open Camera</strong>, point at the QR, then capture.</ng-container>
+                </p>
+              </div>
+            </ng-container>
+
+            <!-- Scan result -->
+            <div class="sc-result-banner" *ngIf="memberScanResult">
+              <i class="bi bi-patch-check-fill"></i>
+              <div>
+                <strong *ngIf="memberScanResult.action === 'REGISTERED_AND_CHECKED_IN'">Registered &amp; Checked In!</strong>
+                <strong *ngIf="memberScanResult.action === 'CHECK_IN'">Checked In!</strong>
+                <strong *ngIf="memberScanResult.action === 'CHECK_OUT'">Checked Out — {{ memberScanResult.cpdUnits }} CPD units!</strong>
+                <span>Attendance record updated.</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: Action Card -->
+    <div class="detail-sidebar">
+
+      <!-- Registration Card -->
+      <div class="action-card">
+        <!-- Enrollment Bar -->
+        <div class="enrollment-section" *ngIf="event.slots">
+          <div class="enroll-numbers">
+            <span class="enroll-label">{{ event.enrolled }} / {{ event.slots }} enrolled</span>
+            <span class="enroll-left" [class.low]="slotsLeft <= 5">{{ slotsLeft }} left</span>
+          </div>
+          <div class="enroll-track">
+            <div class="enroll-fill" [style.width.%]="enrollmentPct"></div>
+          </div>
+        </div>
+
+        <div class="fee-display">
+          <span class="fee-label">Registration Fee</span>
+          <span class="fee-amount" [class.free]="event.fee === 0">
+            {{ event.fee === 0 ? 'Free' : '₱' + (event.fee | number) }}
+          </span>
+        </div>
+
+        <div class="cpd-display">
+          <i class="bi bi-mortarboard-fill"></i>
+          <span>Earn <strong>{{ event.cpdUnits }} CPD units</strong> upon completion</span>
+        </div>
+
+        <!-- Status Chip if registered -->
+        <div class="reg-status-chip" *ngIf="event.isRegistered">
+          <div class="rsc-inner">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>
+              <strong>You are registered</strong>
+              <span *ngIf="!event.checkInTime">Present your QR at the venue</span>
+              <span *ngIf="event.checkInTime && !event.checkOutTime">Checked in — waiting for completion</span>
+              <span *ngIf="event.checkOutTime">Completed · CPD credited</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div class="action-buttons">
+          <!-- Not registered -->
+          <button class="btn-register-now" *ngIf="!event.isRegistered && event.status !== 'completed'"
+                  [disabled]="isActionLoading || (!!event.slots && event.enrolled >= event.slots)"
+                  (click)="register()">
+            <i class="bi" [ngClass]="isActionLoading ? 'bi-arrow-repeat spin' : 'bi-calendar-plus-fill'"></i>
+            {{ isActionLoading ? 'Registering…' : 'Register Now' }}
+          </button>
+
+          <!-- Registered — show QR -->
+          <button class="btn-show-qr" *ngIf="event.isRegistered && !event.checkOutTime"
+                  (click)="showQr = !showQr">
+            <i class="bi bi-qr-code"></i>
+            {{ showQr ? 'Hide QR Code' : 'Show My QR Code' }}
+          </button>
+
+          <!-- Download Receipt -->
+          <button class="btn-receipt-dl" *ngIf="event.receiptGenerated"
+                  (click)="downloadReceipt()">
+            <i class="bi bi-file-earmark-check-fill"></i>
+            Download Receipt
+          </button>
+
+          <!-- Unregister -->
+          <button class="btn-unregister" *ngIf="event.isRegistered && !event.checkInTime"
+                  [disabled]="isActionLoading"
+                  (click)="unregister()">
+            <i class="bi bi-x-circle"></i>
+            Cancel Registration
+          </button>
+
+          <!-- Closed -->
+          <div class="btn-closed" *ngIf="!event.isRegistered && event.status === 'completed'">
+            <i class="bi bi-lock-fill"></i> Registration Closed
+          </div>
+        </div>
+
+        <!-- QR Code Display -->
+        <div class="qr-display" *ngIf="showQr && event.isRegistered">
+          <div class="qr-frame">
+            <img [src]="qrImageUrl" alt="My QR Code" width="200" height="200">
+          </div>
+          <p class="qr-hint"><i class="bi bi-info-circle"></i> Show this to the admin at check-in and check-out</p>
+        </div>
+      </div>
+
+      <!-- Quick Info Card -->
+      <div class="quick-info-card">
+        <div class="qi-row">
+          <i class="bi bi-tag-fill"></i>
+          <span>{{ event.typeLabel }}</span>
+        </div>
+        <div class="qi-row">
+          <i class="bi bi-person-fill"></i>
+          <span>Organized by {{ event.organizer }}</span>
+        </div>
+        <div class="qi-row" *ngIf="event.cpdUnits > 0">
+          <i class="bi bi-award-fill"></i>
+          <span>{{ event.cpdUnits }} CPD credit units</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Registered Members ══ -->
+  <div class="registered-members-section">
+    <div class="rms-header">
+      <h3 class="rms-title">
+        <i class="bi bi-people-fill"></i> Registered Members
+        <span class="rms-count" *ngIf="!isLoadingAttendees">{{ attendees.length }}</span>
+      </h3>
+      <div class="rms-stats" *ngIf="attendees.length > 0">
+        <span class="rms-stat registered">
+          <i class="bi bi-bookmark-check"></i> {{ pendingCount }} registered
+        </span>
+        <span class="rms-stat checked-in">
+          <i class="bi bi-box-arrow-in-right"></i> {{ checkedInCount }} checked in
+        </span>
+        <span class="rms-stat completed">
+          <i class="bi bi-patch-check-fill"></i> {{ completedCount }} completed
+        </span>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="rms-loading" *ngIf="isLoadingAttendees">
+      <div class="rms-spinner"></div>
+      <span>Loading attendees…</span>
+    </div>
+
+    <!-- Empty -->
+    <div class="rms-empty" *ngIf="!isLoadingAttendees && attendees.length === 0">
+      <i class="bi bi-person-plus"></i>
+      <p>No registrations yet. Be the first to register!</p>
+    </div>
+
+    <!-- Members Grid -->
+    <div class="rms-grid" *ngIf="!isLoadingAttendees && attendees.length > 0">
+      <div class="rms-card" *ngFor="let reg of attendees">
+        <div class="rms-avatar">
+          <img *ngIf="getAttendeePhoto(reg)" [src]="getAttendeePhoto(reg)" [alt]="reg.user_name"
+               style="width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:50%;display:block;" />
+          <span *ngIf="!getAttendeePhoto(reg)">{{ getAttendeeInitials(reg) }}</span>
+        </div>
+        <div class="rms-info">
+          <div class="rms-name">{{ reg.user_name?.trim() || reg.email }}</div>
+          <div class="rms-email" *ngIf="reg.user_name?.trim()">{{ reg.email }}</div>
+          <div class="rms-time" *ngIf="reg.check_in_time">
+            <i class="bi bi-clock"></i>
+            In: {{ reg.check_in_time | date:'h:mm a' }}
+            <ng-container *ngIf="reg.check_out_time">
+              · Out: {{ reg.check_out_time | date:'h:mm a' }}
+            </ng-container>
+          </div>
+        </div>
+        <span class="rms-status" [ngClass]="getAttendeeStatusClass(reg)">
+          <i class="bi" [ngClass]="{
+            'bi-bookmark-check-fill': !reg.check_in_time,
+            'bi-box-arrow-in-right': reg.check_in_time && !reg.check_out_time,
+            'bi-patch-check-fill': !!reg.check_out_time
+          }"></i>
+          {{ getAttendeeStatusLabel(reg) }}
+        </span>
+      </div>
+    </div>
+  </div>

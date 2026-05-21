@@ -1,0 +1,44 @@
+:host {
+  --primary:#14362D;--accent:#2E7D6B;--accent-light:#E8F5F0;
+  --bg:#F4F7F6;--card:#FFFFFF;--border:#E2E8E6;
+  --text:#0F2018;--text-2:#4B5C55;--text-3:#7B9085;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 4px 12px rgba(0,0,0,.08);
+  --r:12px;--r-lg:18px;--r-xl:24px;--t:200ms ease;
+}
+.static-page { width:100%;padding:28px 32px;background:var(--bg);min-height:100vh;font-family:'Inter',system-ui,sans-serif;
+  @media(max-width:768px){padding:16px;} }
+.page-header { display:flex;align-items:center;gap:16px;margin-bottom:28px;
+  .page-icon-wrap { width:52px;height:52px;border-radius:14px;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:22px; }
+  .page-title { font-size:24px;font-weight:700;margin:0 0 2px;color:var(--text); }
+  .page-subtitle { font-size:13px;color:var(--text-3);margin:0; }
+}
+.intro-card {
+  background:var(--accent-light);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:20px 24px;margin-bottom:24px;font-size:13.5px;color:var(--primary);line-height:1.65;
+}
+.policy-section {
+  display:flex;gap:20px;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:22px 24px;margin-bottom:14px;box-shadow:var(--shadow-sm);
+  transition:var(--t);
+  &:hover { box-shadow:var(--shadow-md);border-color:var(--accent); }
+  @media(max-width:600px){ flex-direction:column;gap:12px; }
+}
+.ps-num {
+  width:36px;height:36px;border-radius:50%;background:var(--primary);color:white;
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;
+  flex-shrink:0;margin-top:2px;
+}
+.ps-body {
+  flex:1;
+  h3 { font-size:15px;font-weight:700;color:var(--text);margin:0 0 10px; }
+  p  { font-size:13px;color:var(--text-2);line-height:1.65;margin:0 0 10px;
+    &:last-child { margin-bottom:0; } }
+  ul { margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;
+    li { font-size:13px;color:var(--text-2);line-height:1.55; } }
+  strong { color:var(--text); }
+}
+.contact-grid {
+  display:flex;flex-direction:column;gap:8px;margin-top:12px;
+  div { font-size:13px;color:var(--text-2);display:flex;align-items:center;gap:8px;
+    i { color:var(--accent);font-size:15px; } }
+}

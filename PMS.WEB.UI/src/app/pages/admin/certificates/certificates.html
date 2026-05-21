@@ -1,0 +1,305 @@
+<div class="certificates-dashboard">
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card" *ngFor="let stat of statsCards">
+      <div class="stat-icon" [style.backgroundColor]="stat.bgColor">
+        <i [class]="stat.icon"></i>
+      </div>
+      <div class="stat-info">
+        <span>{{ stat.label }}</span>
+        <h2>{{ stat.value }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters & Actions -->
+  <div class="action-bar">
+    <div class="filters-group">
+      <div class="search-wrapper">
+        <i class="bi bi-search"></i>
+        <input type="text" [(ngModel)]="filters.search" placeholder="Search by member, title, cert no…" (input)="applyFilters()">
+      </div>
+      <select [(ngModel)]="filters.type" (change)="applyFilters()" class="filter-select">
+        <option value="all">All Types</option>
+        <option value="membership">Membership</option>
+        <option value="cpd">CPD</option>
+        <option value="specialty">Specialty</option>
+        <option value="goodstanding">Good Standing</option>
+        <option value="attendance">Attendance</option>
+        <option value="service">Service</option>
+      </select>
+      <select [(ngModel)]="filters.status" (change)="applyFilters()" class="filter-select">
+        <option value="all">All Status</option>
+        <option value="active">Active</option>
+        <option value="revoked">Revoked</option>
+        <option value="expired">Expired</option>
+      </select>
+      <button class="btn-secondary" (click)="resetFilters()">Reset</button>
+    </div>
+    <button class="btn-primary" (click)="openIssueModal()">
+      <i class="bi bi-plus-lg"></i> Issue Certificate
+    </button>
+  </div>
+
+  <!-- Loading state -->
+  <div class="loading-row" *ngIf="loading">
+    <i class="bi bi-arrow-repeat spin"></i> Loading certificates…
+  </div>
+
+  <!-- Certificates Table -->
+  <div class="card" *ngIf="!loading">
+    <div class="table-responsive">
+      <table class="certificates-table">
+        <thead>
+          <tr>
+            <th>QR</th>
+            <th>Certificate No.</th>
+            <th>Member</th>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Issue Date</th>
+            <th>Expiry Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cert of paginatedCertificates">
+            <td class="qr-cell">
+              <button class="qr-icon-btn" (click)="showQRCode(cert)">
+                <i class="bi bi-qr-code"></i>
+              </button>
+            </td>
+            <td class="cert-id">{{ cert.certificate_no }}</td>
+            <td>
+              <div class="member-info">
+                <strong>{{ cert.member_name || '—' }}</strong>
+                <small>{{ cert.membership_id }}</small>
+              </div>
+            </td>
+            <td>{{ cert.title }}</td>
+            <td><span class="type-badge" [class]="cert.type">{{ $any(cert).typeLabel || cert.type }}</span></td>
+            <td>{{ cert.issue_date | date }}</td>
+            <td>{{ cert.expiry_date ? (cert.expiry_date | date) : 'Never' }}</td>
+            <td>
+              <span class="status-badge" [class]="cert.status">{{ cert.status }}</span>
+            </td>
+            <td class="actions">
+              <button class="icon-btn" title="View Details" (click)="openDetailsModal(cert)"><i class="bi bi-eye"></i></button>
+              <button class="icon-btn" title="Download PDF" (click)="downloadPDF(cert)"><i class="bi bi-file-pdf"></i></button>
+              <button class="icon-btn" title="Regenerate PIN" (click)="regeneratePin(cert)"><i class="bi bi-key-fill"></i></button>
+              <button *ngIf="cert.status === 'active'" class="icon-btn warning" title="Revoke" (click)="revokeCertificate(cert.id)"><i class="bi bi-slash-circle"></i></button>
+              <button class="icon-btn danger" title="Delete" (click)="deleteCertificate(cert.id)"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredCertificates.length === 0">
+            <td colspan="9" class="empty-row">No certificates found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button [disabled]="currentPage === 1" (click)="changePage(currentPage-1)">← Previous</button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button [disabled]="currentPage === totalPages" (click)="changePage(currentPage+1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Issue Certificate Modal (Enhanced) -->
+<div class="modal" *ngIf="showIssueModal" (click)="closeIssueModalOnBackdrop($event)">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="bi bi-award-fill"></i> Issue New Certificate</h3>
+        <button class="close-btn" (click)="closeIssueModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form #issueForm="ngForm" class="issue-cert-form">
+          <!-- Two‑column layout -->
+          <div class="form-row-2">
+            <div class="form-group">
+              <label><i class="bi bi-person-badge"></i> Member <span class="req">*</span></label>
+              <div class="select-wrapper">
+                <select [(ngModel)]="form.member_id" name="member_id" class="form-control" required>
+                  <option value="" disabled>— Select a member —</option>
+                  <option *ngFor="let m of membersList" [value]="m.id">
+                    {{ m.full_name }} ({{ m.membership_id }})
+                  </option>
+                </select>
+                <i class="bi bi-chevron-down select-icon"></i>
+              </div>
+              <small class="form-hint" *ngIf="membersLoading">Loading members…</small>
+              <small class="form-hint" *ngIf="!membersLoading && membersList.length === 0">
+                <i class="bi bi-info-circle"></i> No members found
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label><i class="bi bi-card-heading"></i> Certificate Title <span class="req">*</span></label>
+              <input type="text" [(ngModel)]="form.title" name="title" class="form-control"
+                     placeholder="e.g., Board Certification in Cardiology" required>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label><i class="bi bi-tag"></i> Type <span class="req">*</span></label>
+              <div class="select-wrapper">
+                <select [(ngModel)]="form.type" name="type" class="form-control" required>
+                  <option value="membership">Membership</option>
+                  <option value="cpd">CPD</option>
+                  <option value="specialty">Specialty</option>
+                  <option value="goodstanding">Good Standing</option>
+                  <option value="attendance">Attendance</option>
+                  <option value="service">Service</option>
+                </select>
+                <i class="bi bi-chevron-down select-icon"></i>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label><i class="bi bi-calendar-check"></i> Issue Date <span class="req">*</span></label>
+              <input type="date" [(ngModel)]="form.issue_date" name="issue_date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label><i class="bi bi-calendar-x"></i> Expiry Date <span class="optional">(optional)</span></label>
+              <input type="date" [(ngModel)]="form.expiry_date" name="expiry_date" class="form-control">
+              <small class="form-hint">Leave blank for no expiry (e.g., lifetime certificates).</small>
+            </div>
+            <div class="form-group"></div>
+          </div>
+
+          <div class="form-group full-width">
+            <label><i class="bi bi-chat-text"></i> Description <span class="optional">(optional)</span></label>
+            <textarea [(ngModel)]="form.description" name="description" rows="3" class="form-control"
+                      placeholder="Additional notes, achievements, or remarks…"></textarea>
+          </div>
+        </form>
+
+        <!-- Live Preview Card -->
+        <div class="preview-card" *ngIf="form.title || form.member_id">
+          <div class="preview-header">
+            <i class="bi bi-eye"></i>
+            <span>Certificate Preview</span>
+          </div>
+          <div class="preview-content">
+            <div class="preview-icon">
+              <i class="bi bi-patch-check-fill"></i>
+            </div>
+            <div class="preview-details">
+              <h4>{{ form.title || 'Certificate Title' }}</h4>
+              <p class="member-name">
+                <i class="bi bi-person-circle"></i>
+                {{ getMemberName(form.member_id) || 'Select a member' }}
+              </p>
+              <div class="preview-meta">
+                <span><i class="bi bi-tag"></i> {{ form.type ? (form.type | titlecase) : 'Type' }}</span>
+                <!-- ✅ FIXED DATE PIPE SYNTAX -->
+                <span><i class="bi bi-calendar-check"></i> Issued: {{ (form.issue_date | date:'MMM d, y') || '—' }}</span>
+                <span *ngIf="form.expiry_date"><i class="bi bi-calendar-x"></i> Expires: {{ form.expiry_date | date:'MMM d, y' }}</span>
+                <span *ngIf="!form.expiry_date"><i class="bi bi-infinity"></i> Never expires</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeIssueModal()">
+          <i class="bi bi-x-lg"></i> Cancel
+        </button>
+        <button class="btn-primary" (click)="issueCertificate()" [disabled]="isSubmitting || !issueForm.form.valid">
+          <i class="bi" [ngClass]="isSubmitting ? 'bi-arrow-repeat spin' : 'bi-send-fill'"></i>
+          {{ isSubmitting ? 'Issuing…' : 'Issue Certificate' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal" *ngIf="showConfirm" (click)="cancelDelete()">
+  <div class="modal-dialog modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Confirm Delete</h3>
+        <button class="close-btn" (click)="cancelDelete()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to permanently delete this certificate? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="cancelDelete()">Cancel</button>
+        <button class="btn-danger" (click)="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal" *ngIf="showQRModal" (click)="closeQRModalOnBackdrop($event)">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Certificate QR Code</h3>
+        <button class="close-btn" (click)="closeQRModal()">&times;</button>
+      </div>
+      <div class="modal-body qr-body">
+        <div class="qr-container">
+          <img #qrImage [src]="qrCodeDataUrl" alt="QR Code" *ngIf="qrCodeDataUrl">
+          <div *ngIf="!qrCodeDataUrl" class="qr-placeholder">Generating…</div>
+        </div>
+        <div class="qr-info">
+          <p><strong>Certificate No:</strong> {{ $any(currentCertificate)?.certificate_no }}</p>
+          <p><strong>Verification URL:</strong><br>{{ $any(currentCertificate)?.verification_url }}</p>
+        </div>
+        <button class="btn-primary" (click)="downloadQR()">Download QR Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal" *ngIf="showDetailsModal" (click)="closeDetailsModalOnBackdrop($event)">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Certificate Details</h3>
+        <button class="close-btn" (click)="closeDetailsModal()">&times;</button>
+      </div>
+      <div class="modal-body details-body" *ngIf="selectedCertificate">
+        <div class="detail-header">
+          <div class="qr-thumb" (click)="showQRCode(selectedCertificate)">
+            <i class="bi bi-qr-code-scan"></i>
+            <span>Tap to view QR</span>
+          </div>
+          <div class="cert-badge">
+            <span class="status-badge" [class]="selectedCertificate.status">{{ selectedCertificate.status }}</span>
+            <span class="type-badge" [class]="selectedCertificate.type">{{ $any(selectedCertificate).typeLabel || selectedCertificate.type }}</span>
+          </div>
+        </div>
+        <div class="detail-grid">
+          <div><strong>Certificate No:</strong> {{ selectedCertificate.certificate_no }}</div>
+          <div><strong>Member:</strong> {{ selectedCertificate.member_name || '—' }}</div>
+          <div><strong>Membership ID:</strong> {{ selectedCertificate.membership_id }}</div>
+          <div><strong>Title:</strong> {{ selectedCertificate.title }}</div>
+          <div><strong>Issue Date:</strong> {{ selectedCertificate.issue_date | date }}</div>
+          <div><strong>Expiry Date:</strong> {{ selectedCertificate.expiry_date ? (selectedCertificate.expiry_date | date) : 'No expiry' }}</div>
+          <div><strong>Verification URL:</strong>
+            <a [href]="$any(selectedCertificate).verification_url" target="_blank">{{ $any(selectedCertificate).verification_url }}</a>
+          </div>
+          <div *ngIf="selectedCertificate.description"><strong>Description:</strong> {{ selectedCertificate.description }}</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDetailsModal()">Close</button>
+        <button class="btn-primary" (click)="downloadPDF(selectedCertificate!)">Download PDF</button>
+      </div>
+    </div>
+  </div>
+</div>

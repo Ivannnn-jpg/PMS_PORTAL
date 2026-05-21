@@ -1,0 +1,88 @@
+<!-- Backdrop -->
+<div class="cpp-backdrop" (click)="close()"></div>
+
+<!-- Modal -->
+<div class="cpp-modal" role="dialog" aria-modal="true" aria-labelledby="cpp-title">
+
+  <div class="cpp-header">
+    <h3 id="cpp-title"><i class="bi bi-camera-fill"></i> Profile Photo</h3>
+    <button class="cpp-close" (click)="close()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="cpp-body">
+
+    <!-- Current / preview avatar -->
+    <div class="cpp-avatar-wrap">
+      <div class="cpp-avatar">
+        <img *ngIf="previewUrl || currentUrl"
+             [src]="previewUrl || currentUrl"
+             alt="Profile photo preview"
+             class="cpp-avatar-img" />
+        <span *ngIf="!previewUrl && !currentUrl" class="cpp-initials">{{ initials }}</span>
+      </div>
+      <span class="cpp-avatar-tag" *ngIf="previewUrl">New photo</span>
+      <span class="cpp-avatar-tag current" *ngIf="!previewUrl && currentUrl">Current photo</span>
+    </div>
+
+    <!-- Drop zone -->
+    <div class="cpp-drop"
+         [class.dragging]="isDragging"
+         [class.has-file]="!!selectedFile"
+         (click)="openPicker()"
+         (dragover)="onDragOver($event)"
+         (dragleave)="onDragLeave()"
+         (drop)="onDrop($event)">
+
+      <input #fileInput type="file" accept="image/*" class="cpp-file-input"
+             (change)="onFileSelected($event)" />
+
+      <ng-container *ngIf="!selectedFile">
+        <i class="bi bi-cloud-upload cpp-drop-icon"></i>
+        <p class="cpp-drop-text">Drag & drop or <span>browse</span></p>
+        <p class="cpp-drop-hint">JPG, PNG or WebP · max 5 MB</p>
+      </ng-container>
+
+      <ng-container *ngIf="selectedFile">
+        <i class="bi bi-check-circle-fill cpp-drop-icon selected"></i>
+        <p class="cpp-drop-text selected">{{ selectedFile.name }}</p>
+        <p class="cpp-drop-hint">Click to choose a different file</p>
+      </ng-container>
+    </div>
+
+    <!-- Error -->
+    <div class="cpp-error" *ngIf="errorMsg">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMsg }}
+    </div>
+
+  </div>
+
+  <div class="cpp-footer">
+    <!-- Remove current photo -->
+    <button class="cpp-btn remove"
+            *ngIf="currentUrl && !selectedFile"
+            (click)="remove()">
+      <i class="bi bi-trash3"></i> Remove Photo
+    </button>
+
+    <!-- Clear selection -->
+    <button class="cpp-btn ghost" *ngIf="selectedFile" (click)="clearSelection()">
+      <i class="bi bi-arrow-counterclockwise"></i> Reset
+    </button>
+
+    <div class="cpp-footer-right">
+      <button class="cpp-btn cancel" (click)="close()" [disabled]="isSaving">
+        Cancel
+      </button>
+      <button class="cpp-btn save"
+              [disabled]="!selectedFile || isSaving"
+              (click)="save()">
+        <span class="cpp-spinner" *ngIf="isSaving"></span>
+        <i class="bi bi-check2" *ngIf="!isSaving"></i>
+        {{ isSaving ? 'Saving…' : 'Save Photo' }}
+      </button>
+    </div>
+  </div>
+
+</div>

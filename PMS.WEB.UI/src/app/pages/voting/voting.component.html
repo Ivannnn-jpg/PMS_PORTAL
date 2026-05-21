@@ -1,0 +1,170 @@
+<div class="voting-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="page-icon"><i class="bi bi-ballot-fill"></i></div>
+      <div>
+        <h1 class="page-title">Voting / Elections</h1>
+        <p class="page-subtitle">Live voting and officer election management for PMS members</p>
+      </div>
+    </div>
+    <div class="live-badge" *ngIf="hasLiveElection">
+      <span class="pulse-dot"></span> LIVE ELECTION ACTIVE
+    </div>
+  </div>
+
+  <!-- Active Election Banner -->
+  <div class="election-banner" *ngIf="activeElection">
+    <div class="banner-left">
+      <div class="banner-icon">🗳️</div>
+      <div>
+        <div class="banner-title">{{ activeElection.title }}</div>
+        <div class="banner-meta">
+          Voting period: {{ activeElection.start_date | date:'mediumDate' }} — {{ activeElection.end_date | date:'mediumDate' }}
+          &nbsp;·&nbsp; {{ votersCount }} eligible voters
+          &nbsp;·&nbsp; {{ turnout }}% turnout so far
+        </div>
+      </div>
+    </div>
+    <div class="banner-timer">
+      <div class="timer-label">Time Remaining</div>
+      <div class="timer-value">{{ timeRemaining }}</div>
+    </div>
+  </div>
+
+  <!-- No Active Election -->
+  <div class="no-election-state" *ngIf="!isLoading && !activeElection">
+    <div class="no-election-icon">🗳️</div>
+    <h2>No Active Election</h2>
+    <p>There is currently no ongoing election. When the PMS Board opens an election, you will be able to cast your vote here.</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && activeElection">
+    <!-- Voter Eligibility Check -->
+    <div class="eligibility-card" [ngClass]="currentMember.isEligible ? 'eligible' : 'not-eligible'">
+      <div class="eligibility-icon">{{ currentMember.isEligible ? '✅' : '❌' }}</div>
+      <div class="eligibility-info">
+        <div class="eligibility-title">
+          {{ currentMember.isEligible ? 'You are eligible to vote' : 'You are NOT eligible to vote' }}
+        </div>
+        <div class="eligibility-sub" *ngIf="currentMember.isEligible">
+          Active member · Dues paid · {{ currentMember.name }} ({{ currentMember.memberId }})
+        </div>
+        <div class="eligibility-sub" *ngIf="!currentMember.isEligible">
+          {{ currentMember.ineligibleReason }}
+        </div>
+      </div>
+      <div class="vote-status" *ngIf="currentMember.hasVoted">
+        <span class="voted-badge">✓ Vote Cast</span>
+        <span class="voted-time">{{ currentMember.votedAt }}</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-row">
+      <button *ngFor="let t of tabs" class="tab-btn" [class.active]="activeTab === t.key" (click)="activeTab = t.key">
+        {{ t.label }}
+      </button>
+    </div>
+
+    <!-- Ballot View -->
+    <div *ngIf="activeTab === 'ballot'">
+      <div class="section-title">📋 Official Ballot — {{ activeElection.title }}</div>
+      <div class="ballot-note">Select one candidate per position. You may not change your vote after submission.</div>
+
+      <div class="ballot-positions">
+        <div class="position-card" *ngFor="let position of ballot">
+          <div class="position-header">
+            <div class="position-name">{{ position.name }}</div>
+            <div class="position-note">Vote for {{ position.max_votes }}</div>
+          </div>
+          <div class="candidates-list">
+            <div class="candidate-row"
+                 *ngFor="let candidate of position.candidates"
+                 [class.selected]="candidate.isSelected"
+                 [class.voted]="currentMember.hasVoted"
+                 (click)="!currentMember.hasVoted && selectCandidate(position, candidate)">
+              <div class="candidate-avatar">{{ candidate.initials }}</div>
+              <div class="candidate-info">
+                <div class="candidate-name">{{ candidate.name }}</div>
+                <div class="candidate-specialty">{{ candidate.specialty }}</div>
+                <div class="candidate-track">{{ candidate.track }}</div>
+              </div>
+              <div class="candidate-select">
+                <div class="radio-outer" [class.active]="candidate.isSelected">
+                  <div class="radio-inner" *ngIf="candidate.isSelected"></div>
+                </div>
+              </div>
+              <div class="live-result" *ngIf="currentMember.hasVoted">
+                <div class="result-bar-wrap">
+                  <div class="result-bar" [style.width.%]="candidate.votePercent"></div>
+                </div>
+                <span class="result-pct">{{ candidate.votePercent }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="submit-row" *ngIf="!currentMember.hasVoted && currentMember.isEligible">
+        <button class="btn-submit-vote" [disabled]="!allPositionsSelected || isSubmitting" (click)="submitVote()">
+          <i class="bi bi-arrow-repeat spin" *ngIf="isSubmitting"></i>
+          🗳️ {{ isSubmitting ? 'Submitting…' : 'Submit Official Vote' }}
+        </button>
+        <span class="submit-note">{{ selectedCount }}/{{ ballot.length }} positions selected</span>
+      </div>
+
+      <!-- Already voted -->
+      <div class="voted-message" *ngIf="currentMember.hasVoted">
+        <span class="voted-icon">✅</span>
+        <div>
+          <div class="voted-title">Your vote has been recorded.</div>
+          <div class="voted-sub">Voted on {{ currentMember.votedAt }}. Results will be announced at the General Assembly.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results View -->
+    <div *ngIf="activeTab === 'results'">
+      <div class="section-title">📊 Live Results — {{ activeElection.title }}</div>
+      <div class="results-note">Results are updated in real-time as votes are cast.</div>
+      <div class="results-turnout-bar">
+        <span class="turnout-label">Voter Turnout: {{ turnout }}%</span>
+        <div class="turnout-track">
+          <div class="turnout-fill" [style.width.%]="turnout"></div>
+        </div>
+        <span class="turnout-count">{{ votescast }} / {{ votersCount }} votes</span>
+      </div>
+
+      <div class="results-positions">
+        <div class="results-position-card" *ngFor="let position of ballot">
+          <div class="results-position-name">{{ position.name }}</div>
+          <div class="results-candidates">
+            <div class="result-candidate" *ngFor="let candidate of position.candidates | sortByVote">
+              <div class="rc-left">
+                <div class="candidate-avatar sm">{{ candidate.initials }}</div>
+                <div>
+                  <div class="rc-name">{{ candidate.name }}</div>
+                  <div class="rc-specialty">{{ candidate.specialty }}</div>
+                </div>
+                <span class="leading-badge" *ngIf="candidate.isLeading">Leading</span>
+              </div>
+              <div class="rc-bar-wrap">
+                <div class="rc-bar" [style.width.%]="candidate.votePercent" [class.leading]="candidate.isLeading"></div>
+              </div>
+              <span class="rc-pct">{{ candidate.votePercent }}%</span>
+              <span class="rc-votes">{{ candidate.votes }} votes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History View -->
+    <div *ngIf="activeTab === 'history'">
+      <div class="section-title">🕐 Election History</div>
+      <app-election-history></app-election-history>
+    </div>
+  </ng-container>
+</div>

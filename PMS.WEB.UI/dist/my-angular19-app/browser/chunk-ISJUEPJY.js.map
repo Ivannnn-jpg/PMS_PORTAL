@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/environment/environment.ts"],
+  "sourcesContent": ["// Dynamically resolve the backend host so this works both on localhost\n// AND on any device accessing the dev server over the local network\n// (e.g. a phone connecting via the PC's LAN IP).\nconst _host = typeof window !== 'undefined' ? window.location.hostname : 'localhost';\n\nexport const environment = {\n  production: false,\n  apiUrl:  `http://${_host}:5000/api`,\n  apiBase: `http://${_host}:5000`,\n};\n"],
+  "mappings": ";AAGA,IAAM,QAAQ,OAAO,WAAW,cAAc,OAAO,SAAS,WAAW;AAElE,IAAM,cAAc;EACzB,YAAY;EACZ,QAAS,UAAU,KAAK;EACxB,SAAS,UAAU,KAAK;;",
+  "names": []
+}

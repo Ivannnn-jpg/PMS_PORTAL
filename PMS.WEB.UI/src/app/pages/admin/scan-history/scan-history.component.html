@@ -1,0 +1,128 @@
+<div class="sh-container">
+
+  <!-- Header -->
+  <div class="sh-header">
+    <div class="sh-header-left">
+      <div class="sh-icon"><i class="bi bi-clock-history"></i></div>
+      <div>
+        <h1>Scan History</h1>
+        <p>All QR membership verifications — persistent across sessions</p>
+      </div>
+    </div>
+    <a class="btn-back" routerLink="/admin/member-verify">
+      <i class="bi bi-qr-code-scan"></i> Back to Verifier
+    </a>
+  </div>
+
+  <!-- Search + count -->
+  <div class="sh-toolbar">
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text" [(ngModel)]="search" placeholder="Search by name or email…"
+             (input)="onSearch()">
+    </div>
+    <span class="total-chip" *ngIf="!loading">
+      {{ total }} scan{{ total !== 1 ? 's' : '' }} recorded
+    </span>
+  </div>
+
+  <!-- Loading -->
+  <div class="sh-loading" *ngIf="loading">
+    <i class="bi bi-arrow-repeat spin"></i> Loading…
+  </div>
+
+  <!-- Table -->
+  <div class="sh-card" *ngIf="!loading">
+    <table class="sh-table" *ngIf="logs.length > 0">
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>PRC No.</th>
+          <th>Status</th>
+          <th>CPD Compliance</th>
+          <th>QR Type</th>
+          <th>Scanned By</th>
+          <th>Date & Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let log of logs">
+
+          <!-- Member -->
+          <td>
+            <div class="member-cell">
+              <div class="mc-avatar">
+                <img *ngIf="log.photo_url" [src]="log.photo_url" [alt]="log.full_name">
+                <span *ngIf="!log.photo_url">{{ log.full_name.charAt(0) }}</span>
+              </div>
+              <div>
+                <strong>{{ log.full_name || '—' }}</strong>
+                <small>{{ log.email }}</small>
+                <small *ngIf="log.specialty" class="specialty">{{ log.specialty }}</small>
+              </div>
+            </div>
+          </td>
+
+          <!-- PRC -->
+          <td class="mono">{{ log.prc_number || '—' }}</td>
+
+          <!-- Membership Status -->
+          <td>
+            <span class="status-pill" [class]="getStatusClass(log.membership_status)">
+              <i class="bi bi-circle-fill"></i>
+              {{ log.membership_status | titlecase }}
+            </span>
+          </td>
+
+          <!-- CPD Compliance -->
+          <td>
+            <div class="cpd-cell">
+              <div class="cpd-bar-outer">
+                <div class="cpd-bar-fill" [class]="getComplianceClass(log.compliance_pct)"
+                     [style.width.%]="log.compliance_pct"></div>
+              </div>
+              <div class="cpd-numbers">
+                <span class="cpd-pct" [class]="getComplianceClass(log.compliance_pct)">
+                  {{ log.compliance_pct }}%
+                </span>
+                <small>{{ log.cpd_earned }} / {{ log.cpd_required }} units</small>
+              </div>
+            </div>
+          </td>
+
+          <!-- QR Type -->
+          <td>
+            <span class="qr-badge" [class.signed]="log.is_signed" [class.legacy]="!log.is_signed">
+              <i class="bi" [class.bi-patch-check-fill]="log.is_signed" [class.bi-qr-code]="!log.is_signed"></i>
+              {{ log.is_signed ? 'Signed' : 'Legacy' }}
+            </span>
+          </td>
+
+          <!-- Scanned By -->
+          <td class="by-cell">{{ log.scanned_by_name || 'Admin' }}</td>
+
+          <!-- Date -->
+          <td class="date-cell">
+            <span>{{ log.scanned_at | date:'MMM d, y' }}</span>
+            <small>{{ log.scanned_at | date:'h:mm a' }}</small>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty -->
+    <div class="sh-empty" *ngIf="logs.length === 0">
+      <i class="bi bi-inbox"></i>
+      <p>No scan records found{{ search ? ' matching "' + search + '"' : '' }}.</p>
+    </div>
+
+    <!-- Pagination -->
+    <div class="sh-pagination" *ngIf="totalPages > 1">
+      <button [disabled]="page === 1" (click)="changePage(page - 1)">← Prev</button>
+      <span>Page {{ page }} of {{ totalPages }}</span>
+      <button [disabled]="page === totalPages" (click)="changePage(page + 1)">Next →</button>
+    </div>
+  </div>
+
+</div>

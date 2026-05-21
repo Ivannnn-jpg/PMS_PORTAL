@@ -1,0 +1,111 @@
+.site-footer {
+  position: relative;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow: hidden;
+}
+
+/* ── Hover panel — hidden by default, slides up on footer hover ── */
+.footer-panel {
+  background: #14362D;
+  color: rgba(255,255,255,.75);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 320ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  .site-footer:hover & { max-height: 160px; }
+}
+
+.footer-panel-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 32px 16px;
+  font-size: 12px;
+
+  @media (max-width: 768px) { padding: 16px 16px 12px; }
+}
+
+.fp-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: white;
+  font-size: 13px;
+  i { color: #4ade80; font-size: 15px; }
+}
+
+.fp-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.fp-link {
+  color: rgba(255,255,255,.6);
+  text-decoration: none;
+  font-size: 12px;
+  transition: color 150ms;
+  &:hover { color: white; }
+}
+
+.fp-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: rgba(255,255,255,.5);
+
+  span { display: flex; align-items: center; gap: 6px; }
+  i { color: #2E7D6B; font-size: 11px; }
+}
+
+/* ── Always-visible slim bar ── */
+.footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 32px;
+  background: #0E2A23;
+  font-size: 11px;
+  color: rgba(255,255,255,.4);
+  gap: 12px;
+  flex-wrap: wrap;
+
+  @media (max-width: 600px) { padding: 8px 16px; flex-direction: column; gap: 6px; }
+}
+
+.bar-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  i { color: #2E7D6B; font-size: 12px; }
+}
+
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.accred-badge {
+  padding: 2px 8px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255,255,255,.45);
+  letter-spacing: .4px;
+  transition: 150ms;
+
+  &:hover { border-color: #2E7D6B; color: rgba(255,255,255,.8); }
+}
+
+.bar-ver {
+  font-size: 10px;
+  opacity: .35;
+  padding-left: 4px;
+  border-left: 1px solid rgba(255,255,255,.15);
+}

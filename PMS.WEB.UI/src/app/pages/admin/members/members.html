@@ -1,0 +1,567 @@
+<app-confirm-dialog
+  [visible]="showConfirm"
+  title="Deactivate Member"
+  message="This member will be deactivated and hidden from all listings. Their data is preserved for audit purposes."
+  confirmLabel="Deactivate"
+  cancelLabel="Keep Member"
+  variant="danger"
+  icon="bi bi-person-x-fill"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()">
+</app-confirm-dialog>
+
+<div class="members-container">
+
+  <!-- 📊 STATS CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-info">
+        <span>Total Members</span>
+        <h2>{{ stats.totalMembers | number }}</h2>
+        <small>Active: {{ stats.activeMembers }}</small>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-person-check-fill"></i></div>
+      <div class="stat-info">
+        <span>Active Members</span>
+        <h2>{{ stats.activeMembers | number }}</h2>
+        <small>{{ stats.activePercentage }}% of total</small>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-award-fill"></i></div>
+      <div class="stat-info">
+        <span>Avg. CPD Completion</span>
+        <h2>{{ stats.avgCpdCompletion }}%</h2>
+        <small>Target: 100%</small>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-hospital-fill"></i></div>
+      <div class="stat-info">
+        <span>Specialties</span>
+        <h2>{{ stats.specialtyCount }}</h2>
+        <small>Diverse fields</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🏥 CPD HEALTH + QUALIFICATION SUMMARY BAR -->
+  <div class="health-summary-bar">
+    <div class="health-tile on-track" (click)="healthFilter = healthFilter === 'on-track' ? 'all' : 'on-track'; applyFilters()">
+      <i class="bi bi-check-circle-fill"></i>
+      <div>
+        <strong>{{ onTrackCount }}</strong>
+        <span>On Track (≥75%)</span>
+      </div>
+    </div>
+    <div class="health-tile caution" (click)="healthFilter = healthFilter === 'caution' ? 'all' : 'caution'; applyFilters()">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div>
+        <strong>{{ cautionCount }}</strong>
+        <span>Caution (50–74%)</span>
+      </div>
+    </div>
+    <div class="health-tile at-risk" (click)="healthFilter = healthFilter === 'at-risk' ? 'all' : 'at-risk'; applyFilters()">
+      <i class="bi bi-x-circle-fill"></i>
+      <div>
+        <strong>{{ atRiskCount }}</strong>
+        <span>At Risk (&lt;50%)</span>
+      </div>
+    </div>
+    <!-- Qualification tile -->
+    <div class="health-tile qualified" (click)="cpdFilter = cpdFilter === 'complete' ? 'all' : 'complete'; statusFilter = 'active'; applyFilters()">
+      <i class="bi bi-patch-check-fill"></i>
+      <div>
+        <strong>{{ qualifiedCount }}</strong>
+        <span>Qualified Members</span>
+      </div>
+    </div>
+    <div class="health-tile not-qualified" (click)="cpdFilter = cpdFilter === 'partial' ? 'all' : 'partial'; applyFilters()">
+      <i class="bi bi-patch-exclamation-fill"></i>
+      <div>
+        <strong>{{ unqualifiedCount }}</strong>
+        <span>Not Yet Qualified</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔍 SEARCH & FILTERS -->
+  <div class="filters-bar">
+    <div class="filter-group search-group">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        placeholder="Search by name, license, or specialty..."
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+      />
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <select [(ngModel)]="statusFilter" (change)="applyFilters()">
+        <option value="all">All</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Specialty</label>
+      <select [(ngModel)]="specialtyFilter" (change)="applyFilters()">
+        <option value="all">All Specialties</option>
+        <option *ngFor="let spec of distinctSpecialties" [value]="spec">{{ spec }}</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>CPD Status</label>
+      <select [(ngModel)]="cpdFilter" (change)="applyFilters()">
+        <option value="all">All</option>
+        <option value="complete">Complete (≥100%)</option>
+        <option value="partial">Partial (&lt;100%)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ✅ BULK ACTIONS TOOLBAR -->
+  <div class="bulk-toolbar" *ngIf="selectedIds.size > 0">
+    <div class="bulk-info">
+      <i class="bi bi-check2-square"></i>
+      <strong>{{ selectedIds.size }}</strong> member(s) selected
+    </div>
+    <div class="bulk-actions">
+      <button class="btn-bulk" (click)="exportCsv('selected')">
+        <i class="bi bi-download"></i> Export Selected CSV
+      </button>
+      <button class="btn-bulk secondary" (click)="clearSelection()">
+        <i class="bi bi-x"></i> Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- 📇 MEMBERS GRID -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="bi bi-people"></i> Member Directory
+        <span class="count-badge">{{ filteredMembers.length }}</span>
+      </h3>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <!-- View-mode toggle -->
+        <div class="view-toggle">
+          <button class="vt-btn" [class.active]="viewMode==='grid'" (click)="viewMode='grid'" title="Card view">
+            <i class="bi bi-grid-fill"></i>
+          </button>
+          <button class="vt-btn" [class.active]="viewMode==='list'" (click)="viewMode='list'" title="Ranking list">
+            <i class="bi bi-list-ol"></i>
+          </button>
+        </div>
+        <button class="btn-primary" (click)="exportCsv('filtered')" [disabled]="isExporting">
+          <i class="bi bi-download"></i> Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Select All Row -->
+    <div class="select-all-row" *ngIf="paginatedMembers.length > 0">
+      <label class="checkbox-label">
+        <input type="checkbox" [checked]="allPageSelected" (change)="toggleSelectAll()" />
+        <span>Select all on this page</span>
+      </label>
+      <span class="total-label">{{ filteredMembers.length }} total results</span>
+    </div>
+
+    <!-- ═══ CARD GRID VIEW ═══ -->
+    <div class="members-grid" *ngIf="viewMode === 'grid'">
+      <div *ngFor="let member of paginatedMembers"
+           class="member-card"
+           [class.selected]="selectedIds.has(member.user_id)"
+           [class.health-on-track]="getCpdHealthLabel(member) === 'on-track'"
+           [class.health-caution]="getCpdHealthLabel(member) === 'caution'"
+           [class.health-at-risk]="getCpdHealthLabel(member) === 'at-risk'"
+           [class.card-qualified]="isQualified(member)">
+
+        <!-- Selection Checkbox -->
+        <div class="card-select">
+          <input type="checkbox"
+                 [checked]="selectedIds.has(member.user_id)"
+                 (change)="toggleSelect(member.user_id)" />
+        </div>
+
+        <!-- Card header: Avatar + Name + badges -->
+        <div class="card-header-row">
+          <div class="member-name">
+            <div class="member-avatar" [class.avatar-qualified]="isQualified(member)">
+              <img *ngIf="getMemberAvatar(member)"
+                   [src]="getMemberAvatar(member)"
+                   [alt]="getFullName(member) || 'Avatar'"
+                   class="member-avatar-img" />
+              <span *ngIf="!getMemberAvatar(member)" class="member-avatar-initials">
+                {{ getInitials(member) }}
+              </span>
+            </div>
+            <strong>{{ getFullName(member) }}</strong>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+            <span class="status-badge" [class.active]="member.status === 'active'" [class.inactive]="member.status !== 'active'">
+              {{ member.status === 'active' ? 'Active' : 'Inactive' }}
+            </span>
+            <!-- Qualified badge -->
+            <span class="qualified-badge" [class.qb-yes]="isQualified(member)" [class.qb-no]="!isQualified(member)">
+              <i class="bi" [class.bi-patch-check-fill]="isQualified(member)" [class.bi-patch-exclamation-fill]="!isQualified(member)"></i>
+              {{ isQualified(member) ? 'Qualified' : 'Not Qualified' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Reputation row: rank + tier + points -->
+        <ng-container *ngIf="getMemberRep(member) as rep">
+          <div class="card-rep-row">
+            <span class="rank-pill">
+              <i class="bi bi-trophy-fill"></i> #{{ rep.rank_position }}
+            </span>
+            <span class="tier-chip"
+                  [style.color]="getTierColor(rep.tier)"
+                  [style.border-color]="getTierColor(rep.tier)"
+                  [style.background]="getTierColor(rep.tier) + '18'">
+              {{ rep.tier }}
+            </span>
+            <span class="pts-chip">{{ rep.total_points }} pts</span>
+            <span class="streak-mini" *ngIf="rep.event_streak > 0" title="Current streak">
+              🔥 {{ rep.event_streak }}
+            </span>
+          </div>
+        </ng-container>
+        <div class="card-rep-row no-rep" *ngIf="!getMemberRep(member)">
+          <span class="pts-chip muted">No ranking data</span>
+        </div>
+
+        <!-- License & Specialty -->
+        <div class="card-detail-row">
+          <i class="bi bi-card-list"></i>
+          <span>License: {{ member.license_number || '—' }}</span>
+        </div>
+        <div class="card-detail-row">
+          <i class="bi bi-hospital"></i>
+          <span>{{ member.specialty || 'General Practice' }}</span>
+        </div>
+
+        <!-- CPD Progress Bar -->
+        <div class="cpd-section">
+          <div class="cpd-label">
+            <span>CPD Progress</span>
+            <span>{{ member.cpd_points_earned || 0 }} / {{ member.cpd_required || 0 }} units</span>
+          </div>
+          <div class="progress-bar-container" [class.bar-on-track]="getCpdHealthLabel(member) === 'on-track'"
+               [class.bar-caution]="getCpdHealthLabel(member) === 'caution'"
+               [class.bar-at-risk]="getCpdHealthLabel(member) === 'at-risk'">
+            <div class="progress-fill" [style.width.%]="getCpdPercentage(member)"></div>
+            <span>{{ getCpdPercentage(member) }}%</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card-actions">
+          <button class="icon-btn" title="View Profile" (click)="viewMember(member)">
+            <i class="bi bi-person-lines-fill"></i> Profile
+          </button>
+          <button class="icon-btn" title="Analytics" (click)="openAnalytics(member)">
+            <i class="bi bi-bar-chart-line"></i> Analytics
+          </button>
+          <button class="icon-btn danger" title="Deactivate" (click)="deleteMember(member.user_id)">
+            <i class="bi bi-trash"></i> Deactivate
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div *ngIf="filteredMembers.length === 0" class="empty-state-grid">
+        <i class="bi bi-people" style="font-size:48px; opacity:.3;"></i>
+        <p>No members found matching your filters.</p>
+      </div>
+    </div>
+
+    <!-- ═══ RANKING LIST VIEW ═══ -->
+    <div class="ranking-table-wrap" *ngIf="viewMode === 'list'">
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th class="col-check"><input type="checkbox" [checked]="allPageSelected" (change)="toggleSelectAll()" /></th>
+            <th class="col-rank">Rank</th>
+            <th class="col-member">Member</th>
+            <th class="col-specialty">Specialty</th>
+            <th class="col-tier">Tier / Points</th>
+            <th class="col-cpd">CPD Progress</th>
+            <th class="col-status">Status</th>
+            <th class="col-qualified">Qualified</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let member of paginatedMembers; let i = index"
+              class="rt-row"
+              [class.rt-selected]="selectedIds.has(member.user_id)"
+              [class.rt-qualified]="isQualified(member)"
+              [class.rt-top3]="getMemberRep(member) && getMemberRep(member)!.rank_position <= 3">
+
+            <td class="col-check">
+              <input type="checkbox" [checked]="selectedIds.has(member.user_id)" (change)="toggleSelect(member.user_id)" />
+            </td>
+
+            <!-- Rank -->
+            <td class="col-rank">
+              <ng-container *ngIf="getMemberRep(member) as rep; else noRank">
+                <span class="rt-rank-num" [class.rank-gold]="rep.rank_position === 1" [class.rank-silver]="rep.rank_position === 2" [class.rank-bronze]="rep.rank_position === 3">
+                  {{ rep.rank_position <= 3 ? (rep.rank_position === 1 ? '🥇' : rep.rank_position === 2 ? '🥈' : '🥉') : '#' + rep.rank_position }}
+                </span>
+              </ng-container>
+              <ng-template #noRank><span class="rt-rank-none">—</span></ng-template>
+            </td>
+
+            <!-- Member -->
+            <td class="col-member">
+              <div class="rt-member-cell">
+                <div class="member-avatar sm" [class.avatar-qualified]="isQualified(member)">
+                  <img *ngIf="getMemberAvatar(member)" [src]="getMemberAvatar(member)" class="member-avatar-img" />
+                  <span *ngIf="!getMemberAvatar(member)" class="member-avatar-initials">{{ getInitials(member) }}</span>
+                </div>
+                <div>
+                  <div class="rt-name">{{ getFullName(member) }}</div>
+                  <div class="rt-email">{{ member.email }}</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Specialty -->
+            <td class="col-specialty">
+              <span class="rt-specialty">{{ member.specialty || 'General Practice' }}</span>
+            </td>
+
+            <!-- Tier / Points -->
+            <td class="col-tier">
+              <ng-container *ngIf="getMemberRep(member) as rep">
+                <div class="rt-tier-cell">
+                  <span class="tier-chip sm"
+                        [style.color]="getTierColor(rep.tier)"
+                        [style.border-color]="getTierColor(rep.tier)"
+                        [style.background]="getTierColor(rep.tier) + '18'">
+                    {{ rep.tier }}
+                  </span>
+                  <span class="rt-pts">{{ rep.total_points }} pts</span>
+                  <span class="streak-mini" *ngIf="rep.event_streak > 0">🔥 {{ rep.event_streak }}</span>
+                </div>
+              </ng-container>
+              <span class="rt-rank-none" *ngIf="!getMemberRep(member)">—</span>
+            </td>
+
+            <!-- CPD -->
+            <td class="col-cpd">
+              <div class="rt-cpd-cell">
+                <div class="rt-cpd-bar">
+                  <div class="rt-cpd-fill"
+                       [style.width.%]="getCpdPercentage(member)"
+                       [class.fill-on-track]="getCpdHealthLabel(member) === 'on-track'"
+                       [class.fill-caution]="getCpdHealthLabel(member) === 'caution'"
+                       [class.fill-at-risk]="getCpdHealthLabel(member) === 'at-risk'">
+                  </div>
+                </div>
+                <span class="rt-cpd-pct">{{ getCpdPercentage(member) }}%</span>
+              </div>
+            </td>
+
+            <!-- Status -->
+            <td class="col-status">
+              <span class="status-badge" [class.active]="member.status === 'active'" [class.inactive]="member.status !== 'active'">
+                {{ member.status === 'active' ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+
+            <!-- Qualified -->
+            <td class="col-qualified">
+              <span class="qualified-badge" [class.qb-yes]="isQualified(member)" [class.qb-no]="!isQualified(member)">
+                <i class="bi" [class.bi-patch-check-fill]="isQualified(member)" [class.bi-patch-exclamation-fill]="!isQualified(member)"></i>
+                {{ isQualified(member) ? 'Qualified' : 'Not Yet' }}
+              </span>
+            </td>
+
+            <!-- Actions -->
+            <td class="col-actions">
+              <div class="rt-actions">
+                <button class="icon-btn sm" title="View Profile" (click)="viewMember(member)">
+                  <i class="bi bi-person-lines-fill"></i>
+                </button>
+                <button class="icon-btn sm" title="Analytics" (click)="openAnalytics(member)">
+                  <i class="bi bi-bar-chart-line"></i>
+                </button>
+                <button class="icon-btn sm danger" title="Deactivate" (click)="deleteMember(member.user_id)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="filteredMembers.length === 0" class="empty-state-grid">
+        <i class="bi bi-people" style="font-size:48px; opacity:.3;"></i>
+        <p>No members found matching your filters.</p>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
+        ← Previous
+      </button>
+      <span>Page {{ currentPage }} of {{ totalPages }}</span>
+      <button [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)">
+        Next →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 📊 ANALYTICS MODAL -->
+<div class="modal" [class.show]="showAnalytics" (click)="$event.target === $event.currentTarget && closeAnalytics()">
+  <div class="modal-dialog" *ngIf="analyticsTarget">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="member-avatar" style="width:44px;height:44px;">
+            <img *ngIf="getMemberAvatar(analyticsTarget)" [src]="getMemberAvatar(analyticsTarget)" class="member-avatar-img" />
+            <span *ngIf="!getMemberAvatar(analyticsTarget)" class="member-avatar-initials">{{ getInitials(analyticsTarget) }}</span>
+          </div>
+          <div>
+            <h3>{{ getFullName(analyticsTarget) }}</h3>
+            <small style="color:#7B9085;">{{ analyticsTarget.specialty || 'General Practice' }} · License: {{ analyticsTarget.license_number || '—' }}</small>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeAnalytics()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- CPD Health Score -->
+        <div class="analytics-score-row">
+          <div class="score-ring"
+               [class.ring-on-track]="getCpdHealthLabel(analyticsTarget) === 'on-track'"
+               [class.ring-caution]="getCpdHealthLabel(analyticsTarget) === 'caution'"
+               [class.ring-at-risk]="getCpdHealthLabel(analyticsTarget) === 'at-risk'">
+            <span class="score-pct">{{ analyticsCompliancePct }}%</span>
+            <span class="score-label">CPD<br>Health</span>
+          </div>
+          <div class="score-details">
+            <div class="score-stat">
+              <i class="bi bi-award"></i>
+              <div>
+                <strong>{{ analyticsTarget.cpd_points_earned || 0 }}</strong>
+                <span>Units Earned</span>
+              </div>
+            </div>
+            <div class="score-stat">
+              <i class="bi bi-bullseye"></i>
+              <div>
+                <strong>{{ analyticsTarget.cpd_required || 45 }}</strong>
+                <span>Units Required</span>
+              </div>
+            </div>
+            <div class="score-stat">
+              <i class="bi bi-calendar-x"></i>
+              <div>
+                <strong>{{ analyticsDaysLeft }}</strong>
+                <span>Days Until Deadline</span>
+              </div>
+            </div>
+            <div class="score-stat">
+              <i class="bi bi-graph-up-arrow"></i>
+              <div>
+                <strong>{{ (analyticsTarget.cpd_required || 45) - (analyticsTarget.cpd_points_earned || 0) | number:'1.0-0' }}</strong>
+                <span>Units Remaining</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress bar detail -->
+        <div class="analytics-progress-section">
+          <div class="analytics-progress-label">
+            <span>PRC Cycle Progress (2024 – 2026)</span>
+            <span class="health-badge"
+                  [class.hb-on-track]="getCpdHealthLabel(analyticsTarget) === 'on-track'"
+                  [class.hb-caution]="getCpdHealthLabel(analyticsTarget) === 'caution'"
+                  [class.hb-at-risk]="getCpdHealthLabel(analyticsTarget) === 'at-risk'">
+              {{ getCpdHealthLabel(analyticsTarget) === 'on-track' ? '✅ On Track' : getCpdHealthLabel(analyticsTarget) === 'caution' ? '⚠️ Caution' : '🚨 At Risk' }}
+            </span>
+          </div>
+          <div class="analytics-progress-bar">
+            <div class="analytics-fill"
+                 [style.width.%]="analyticsCompliancePct"
+                 [class.fill-on-track]="getCpdHealthLabel(analyticsTarget) === 'on-track'"
+                 [class.fill-caution]="getCpdHealthLabel(analyticsTarget) === 'caution'"
+                 [class.fill-at-risk]="getCpdHealthLabel(analyticsTarget) === 'at-risk'">
+            </div>
+          </div>
+          <div class="analytics-progress-ticks">
+            <span>0</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+          </div>
+        </div>
+
+        <!-- Reputation / Ranking Section -->
+        <div class="analytics-rep-section" *ngIf="getMemberRep(analyticsTarget) as rep">
+          <div class="analytics-rep-header">
+            <i class="bi bi-trophy-fill"></i> Reputation & Ranking
+          </div>
+          <div class="analytics-rep-grid">
+            <div class="rep-stat-card rank">
+              <div class="rep-stat-icon">🏆</div>
+              <div class="rep-stat-val">
+                {{ rep.rank_position === 1 ? '🥇' : rep.rank_position === 2 ? '🥈' : rep.rank_position === 3 ? '🥉' : '#' + rep.rank_position }}
+              </div>
+              <div class="rep-stat-lbl">Overall Rank</div>
+            </div>
+            <div class="rep-stat-card tier">
+              <div class="rep-stat-icon" [style.font-size]="'1.1rem'" [style.color]="getTierColor(rep.tier)">◈</div>
+              <div class="rep-stat-val" [style.color]="getTierColor(rep.tier)">{{ rep.tier }}</div>
+              <div class="rep-stat-lbl">Tier</div>
+            </div>
+            <div class="rep-stat-card points">
+              <div class="rep-stat-icon">⭐</div>
+              <div class="rep-stat-val">{{ rep.total_points }}</div>
+              <div class="rep-stat-lbl">Total Points</div>
+            </div>
+            <div class="rep-stat-card streak">
+              <div class="rep-stat-icon">🔥</div>
+              <div class="rep-stat-val">{{ rep.event_streak }}</div>
+              <div class="rep-stat-lbl">Current Streak</div>
+            </div>
+          </div>
+          <!-- Qualification status banner -->
+          <div class="analytics-qual-banner" [class.qual-yes]="isQualified(analyticsTarget)" [class.qual-no]="!isQualified(analyticsTarget)">
+            <i class="bi" [class.bi-patch-check-fill]="isQualified(analyticsTarget)" [class.bi-patch-exclamation-fill]="!isQualified(analyticsTarget)"></i>
+            <div>
+              <strong>{{ isQualified(analyticsTarget) ? 'Member is Qualified' : 'Member is Not Yet Qualified' }}</strong>
+              <span>{{ isQualified(analyticsTarget) ? 'Active status + CPD requirement met (100%)' : 'Requires active status and full CPD completion (100%)' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Member Details -->
+        <div class="analytics-details-grid">
+          <div class="detail-item"><label>Email</label><span>{{ analyticsTarget.email }}</span></div>
+          <div class="detail-item"><label>Phone</label><span>{{ analyticsTarget.phone_number || '—' }}</span></div>
+          <div class="detail-item"><label>Status</label>
+            <span class="status-badge" [class.active]="analyticsTarget.status === 'active'" [class.inactive]="analyticsTarget.status !== 'active'">
+              {{ analyticsTarget.status }}
+            </span>
+          </div>
+          <div class="detail-item"><label>Member Since</label><span>{{ analyticsTarget.created_at | date:'mediumDate' }}</span></div>
+          <div class="detail-item"><label>Address</label><span>{{ analyticsTarget.address || '—' }}</span></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary-modal" (click)="closeAnalytics()">Close</button>
+        <button class="btn-primary-modal" (click)="exportCsv('selected'); selectedIds.add(analyticsTarget!.user_id)">
+          <i class="bi bi-download"></i> Export Record
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

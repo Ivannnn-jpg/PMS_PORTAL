@@ -1,0 +1,219 @@
+<div class="cpd-container">
+
+  <!-- ── Innovation 4: CPD Compliance Alert Banner (Predictive) ── -->
+  <div class="cpd-alert-banner"
+       *ngIf="!isLoading && !alertDismissed && alertLevel !== 'on_track'"
+       [class.alert-caution]="alertLevel === 'caution'"
+       [class.alert-warning]="alertLevel === 'warning'"
+       [class.alert-critical]="alertLevel === 'critical'">
+    <div class="cab-icon">
+      <i class="bi" [ngClass]="{
+        'bi-exclamation-circle-fill': alertLevel === 'caution',
+        'bi-exclamation-triangle-fill': alertLevel === 'warning',
+        'bi-fire': alertLevel === 'critical'
+      }"></i>
+    </div>
+    <div class="cab-body">
+      <strong *ngIf="alertLevel === 'caution'">CPD Progress Reminder</strong>
+      <strong *ngIf="alertLevel === 'warning'">CPD Units Running Low</strong>
+      <strong *ngIf="alertLevel === 'critical'">Critical: CPD Deadline Risk!</strong>
+      <span>
+        <ng-container *ngIf="alertLevel === 'caution'">
+          At your current pace (<strong>{{ currentMonthlyPace | number:'1.1-1' }} units/month</strong>),
+          you are projected to earn <strong>{{ projectedTotal | number:'1.1-1' }}</strong> of 45 units by Dec 2026.
+        </ng-container>
+        <ng-container *ngIf="alertLevel === 'warning'">
+          At your current pace, you will be short by <strong>{{ projectedDeficiency | number:'1.1-1' }} units</strong>
+          by the deadline. You need <strong>{{ requiredMonthlyPace | number:'1.1-1' }} units/month</strong>
+          over {{ monthsLeft }} months to comply.
+        </ng-container>
+        <ng-container *ngIf="alertLevel === 'critical'">
+          ⚠ Projected deficiency: <strong>{{ projectedDeficiency | number:'1.1-1' }} units short</strong> with
+          only {{ alertDaysLeft }} days left. Earn <strong>{{ requiredMonthlyPace | number:'1.1-1' }} units/month</strong>
+          immediately or your PRC renewal is at risk!
+        </ng-container>
+      </span>
+      <!-- Pace indicator mini-bar -->
+      <div class="cab-pace-bar" *ngIf="requiredMonthlyPace > 0">
+        <div class="cpb-label">
+          <span>Your pace</span>
+          <span>Required pace</span>
+        </div>
+        <div class="cpb-track">
+          <div class="cpb-fill current"
+               [style.width.%]="pacePct"></div>
+        </div>
+        <div class="cpb-values">
+          <span>{{ currentMonthlyPace | number:'1.1-1' }}/mo earned</span>
+          <span>{{ requiredMonthlyPace | number:'1.1-1' }}/mo needed</span>
+        </div>
+      </div>
+    </div>
+    <div class="cab-actions">
+      <a routerLink="/member/events" class="cab-btn">Find Events</a>
+      <button class="cab-dismiss" (click)="dismissAlert()" title="Dismiss">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="bi bi-arrow-repeat spin"></i> Loading your CPD data…
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+
+    <!-- Stat Cards -->
+    <div class="stats-grid">
+      <div class="stat-card accent">
+        <div class="sc-icon"><i class="bi bi-award-fill"></i></div>
+        <div class="sc-body">
+          <div class="sc-value">{{ totalEarned }}</div>
+          <div class="sc-label">Units Earned</div>
+          <div class="sc-sub">of {{ required }} required</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-icon"><i class="bi bi-bullseye"></i></div>
+        <div class="sc-body">
+          <div class="sc-value">{{ required }}</div>
+          <div class="sc-label">Units Required</div>
+          <div class="sc-sub">3-year PRC cycle</div>
+        </div>
+      </div>
+      <div class="stat-card" [class.warn]="remaining > 0" [class.success]="remaining === 0">
+        <div class="sc-icon">
+          <i class="bi bi-hourglass-split" *ngIf="remaining > 0"></i>
+          <i class="bi bi-patch-check-fill" *ngIf="remaining === 0"></i>
+        </div>
+        <div class="sc-body">
+          <div class="sc-value">{{ remaining }}</div>
+          <div class="sc-label">Units Remaining</div>
+          <div class="sc-sub">{{ remaining > 0 ? 'Still needed' : 'Requirement met!' }}</div>
+        </div>
+      </div>
+      <div class="stat-card" [class.success]="compliance >= 100" [class.warn]="compliance < 100">
+        <div class="sc-icon"><i class="bi bi-percent"></i></div>
+        <div class="sc-body">
+          <div class="sc-value">{{ compliance }}%</div>
+          <div class="sc-label">Compliance</div>
+          <div class="sc-sub">{{ historyItems.length }} total entries</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Hero -->
+    <div class="progress-hero">
+      <div class="ph-ring-wrap">
+        <div class="ph-ring">
+          <svg viewBox="0 0 120 120">
+            <circle class="track" cx="60" cy="60" r="52"/>
+            <circle class="fill" cx="60" cy="60" r="52"
+                    [style.strokeDashoffset]="326.7 - (326.7 * percentComplete / 100)"/>
+          </svg>
+          <div class="ring-inner">
+            <strong>{{ compliance }}%</strong>
+            <span>Complete</span>
+          </div>
+        </div>
+      </div>
+      <div class="ph-info">
+        <h3>CPD Compliance Progress</h3>
+        <p class="ph-period">PRC 3-year requirement · January 2024 – December 2026</p>
+        <div class="ph-bar-outer">
+          <div class="ph-bar-inner" [style.width.%]="percentComplete">
+            <span class="ph-bar-label">{{ totalEarned }} units</span>
+          </div>
+        </div>
+        <div class="ph-bar-markers"><span>0</span><span>{{ required }}</span></div>
+        <div class="ph-status-chip" [class.met]="remaining === 0" [class.short]="remaining > 0">
+          <i class="bi bi-check-circle-fill" *ngIf="remaining === 0"></i>
+          <i class="bi bi-exclamation-circle-fill" *ngIf="remaining > 0"></i>
+          {{ remaining > 0 ? remaining + ' more units needed for renewal' : 'You meet the PRC renewal requirement!' }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="two-col">
+
+      <!-- Category Breakdown Panel -->
+      <div class="panel">
+        <div class="panel-head"><i class="bi bi-pie-chart-fill"></i> CPD by Category</div>
+        <div class="panel-body">
+          <div *ngIf="totalEarned === 0" class="empty-hint">
+            <i class="bi bi-journal-x"></i>
+            <p>No CPD units recorded yet.<br>Start by attending PMS events or requesting credit.</p>
+          </div>
+          <div class="cat-list" *ngIf="totalEarned > 0">
+            <div class="cat-item" *ngFor="let cat of categories">
+              <div class="cat-row">
+                <div class="cat-dot" [style.background]="cat.colorCode"></div>
+                <span class="cat-name">{{ cat.name }}</span>
+                <span class="cat-units">{{ cat.units }} units</span>
+              </div>
+              <div class="cat-bar-outer">
+                <div class="cat-bar-inner"
+                     [style.width.%]="(cat.units / totalEarned) * 100"
+                     [style.background]="cat.colorCode">
+                </div>
+              </div>
+              <span class="cat-pct">{{ ((cat.units / totalEarned) * 100).toFixed(0) }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity History Panel (combined participations + submissions) -->
+      <div class="panel">
+        <div class="panel-head">
+          <span><i class="bi bi-list-check"></i> Activity History</span>
+          <a class="panel-view-all" routerLink="/member/cpd" [queryParams]="{tab:'history'}">
+            View All <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="activity-scroll">
+          <div class="activity-item" *ngFor="let item of historyItems | slice:0:5">
+            <div class="ai-check">
+              <i class="bi bi-check-circle-fill" *ngIf="item.source === 'participation'"></i>
+              <i class="bi bi-clock-history" *ngIf="item.source === 'submission' && item.request_status === 'pending'"></i>
+              <i class="bi bi-check-lg" *ngIf="item.source === 'submission' && item.request_status === 'approved'"></i>
+              <i class="bi bi-x-circle" *ngIf="item.source === 'submission' && item.request_status === 'rejected'"></i>
+            </div>
+            <div class="ai-body">
+              <div class="ai-title">
+                {{ item.title }}
+                <span class="status-badge" *ngIf="item.source === 'submission'"
+                      [class.pending]="item.request_status === 'pending'"
+                      [class.approved]="item.request_status === 'approved'"
+                      [class.rejected]="item.request_status === 'rejected'">
+                  {{ item.request_status }}
+                </span>
+              </div>
+              <div class="ai-meta">
+                <span *ngIf="item.provider"><i class="bi bi-building"></i> {{ item.provider }}</span>
+                <span *ngIf="item.category && item.source === 'submission'"><i class="bi bi-tag"></i> {{ item.category }}</span>
+                <span><i class="bi bi-calendar3"></i> {{ item.activity_date | date:'mediumDate' }}</span>
+              </div>
+            </div>
+            <span class="ai-units">+{{ item.units }}</span>
+          </div>
+
+          <div class="empty-hint" *ngIf="historyItems.length === 0">
+            <i class="bi bi-journal-x"></i>
+            <p>No CPD activities recorded yet. Attend an event to earn units.</p>
+          </div>
+
+          <!-- Show More -->
+          <a *ngIf="historyItems.length > 5" class="view-all-link" routerLink="/member/cpd" [queryParams]="{tab:'history'}">
+            <i class="bi bi-list-ul"></i>
+            View all {{ historyItems.length }} activities
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
+

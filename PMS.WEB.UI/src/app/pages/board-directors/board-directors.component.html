@@ -1,0 +1,45 @@
+<div class="static-page">
+
+  <div class="page-header">
+    <div class="page-icon-wrap"><i class="bi bi-people-fill"></i></div>
+    <div>
+      <h1 class="page-title">Board of Directors</h1>
+      <p class="page-subtitle">PMS Officers &amp; Directors — Term 2023–2025</p>
+    </div>
+  </div>
+
+  <!-- Officers -->
+  <div class="section-label">Executive Officers</div>
+  <div class="board-grid">
+    <div class="member-card" *ngFor="let m of officers">
+      <div class="member-avatar" [ngClass]="m.color">{{ m.initials }}</div>
+      <div class="member-info">
+        <div class="member-name">{{ m.name }}</div>
+        <div class="member-pos">{{ m.position }}</div>
+        <div class="member-spec"><i class="bi bi-hospital"></i> {{ m.specialty }}</div>
+      </div>
+      <span class="since-badge">Since {{ m.since }}</span>
+    </div>
+  </div>
+
+  <!-- Directors -->
+  <div class="section-label mt">Directors</div>
+  <div class="board-grid">
+    <div class="member-card" *ngFor="let m of directors">
+      <div class="member-avatar" [ngClass]="m.color">{{ m.initials }}</div>
+      <div class="member-info">
+        <div class="member-name">{{ m.name }}</div>
+        <div class="member-pos">{{ m.position }}</div>
+        <div class="member-spec"><i class="bi bi-hospital"></i> {{ m.specialty }}</div>
+      </div>
+      <span class="since-badge">Since {{ m.since }}</span>
+    </div>
+  </div>
+
+  <!-- Note -->
+  <div class="info-note">
+    <i class="bi bi-info-circle-fill"></i>
+    Board composition is elected by the general membership every two years. For inquiries contact the PMS Secretariat.
+  </div>
+
+</div>

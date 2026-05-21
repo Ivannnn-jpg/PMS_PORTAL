@@ -1,0 +1,60 @@
+:host {
+  --primary:#14362D;--accent:#2E7D6B;--accent-light:#E8F5F0;
+  --bg:#F4F7F6;--card:#FFFFFF;--border:#E2E8E6;
+  --text:#0F2018;--text-2:#4B5C55;--text-3:#7B9085;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 4px 12px rgba(0,0,0,.08);
+  --r:12px;--r-lg:18px;--r-xl:24px;--t:200ms ease;
+}
+.static-page { width:100%;padding:28px 32px;background:var(--bg);min-height:100vh;font-family:'Inter',system-ui,sans-serif;
+  @media(max-width:768px){padding:16px;} }
+
+.page-header { display:flex;align-items:center;gap:16px;margin-bottom:28px;
+  .page-icon-wrap { width:52px;height:52px;border-radius:14px;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:22px; }
+  .page-title { font-size:24px;font-weight:700;margin:0 0 2px;color:var(--text); }
+  .page-subtitle { font-size:13px;color:var(--text-3);margin:0; }
+}
+
+.section-label {
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--text-3);margin-bottom:16px;
+  &.mt { margin-top:32px; }
+}
+
+.board-grid {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:8px;
+  @media(max-width:600px){grid-template-columns:1fr;}
+}
+
+.member-card {
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:20px 22px;display:flex;align-items:center;gap:16px;
+  box-shadow:var(--shadow-sm);transition:var(--t);
+  &:hover { box-shadow:var(--shadow-md);border-color:var(--accent);transform:translateY(-1px); }
+}
+
+.member-avatar {
+  width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:800;color:white;flex-shrink:0;
+  &.green  { background:#16A34A; }
+  &.blue   { background:#2563EB; }
+  &.orange { background:#D97706; }
+  &.purple { background:#7C3AED; }
+}
+
+.member-info { flex:1;min-width:0;
+  .member-name { font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px; }
+  .member-pos  { font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px; }
+  .member-spec { font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:5px; i{font-size:10px;} }
+}
+
+.since-badge {
+  font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;
+  background:var(--accent-light);color:var(--accent);white-space:nowrap;flex-shrink:0;
+}
+
+.info-note {
+  margin-top:28px;display:flex;align-items:flex-start;gap:12px;
+  background:var(--accent-light);border-left:4px solid var(--accent);
+  border-radius:var(--r);padding:14px 18px;font-size:13px;color:var(--primary);
+  i { font-size:16px;flex-shrink:0;margin-top:1px;color:var(--accent); }
+}

@@ -1,0 +1,175 @@
+<div class="login-page">
+
+  <!-- ══ Premium Background ══ -->
+  <div class="login-bg">
+
+    <!-- Depth orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-orb orb-4"></div>
+
+    <!-- DNA / molecular mesh -->
+    <svg class="bg-dna" viewBox="0 0 200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <g class="dna-strand">
+        <!-- Left helix strand -->
+        <path class="strand-a" d="M30,0 C80,50 20,100 80,150 C140,200 80,250 80,300 C80,350 20,400 80,450 C140,500 80,550 30,600 C80,650 140,700 80,750 C20,800 80,850 30,900"/>
+        <!-- Right helix strand -->
+        <path class="strand-b" d="M70,0 C20,50 80,100 20,150 C-40,200 20,250 20,300 C20,350 80,400 20,450 C-40,500 20,550 70,600 C20,650 -40,700 20,750 C80,800 20,850 70,900"/>
+        <!-- Rungs -->
+        <line class="rung" x1="30" y1="0"   x2="70" y2="0"/>
+        <line class="rung" x1="80" y1="75"  x2="20" y2="75"/>
+        <line class="rung" x1="30" y1="150" x2="70" y2="150"/>
+        <line class="rung" x1="80" y1="225" x2="20" y2="225"/>
+        <line class="rung" x1="30" y1="300" x2="70" y2="300"/>
+        <line class="rung" x1="80" y1="375" x2="20" y2="375"/>
+        <line class="rung" x1="30" y1="450" x2="70" y2="450"/>
+        <line class="rung" x1="80" y1="525" x2="20" y2="525"/>
+        <line class="rung" x1="30" y1="600" x2="70" y2="600"/>
+        <line class="rung" x1="80" y1="675" x2="20" y2="675"/>
+        <line class="rung" x1="30" y1="750" x2="70" y2="750"/>
+      </g>
+    </svg>
+
+    <!-- Hexagonal / molecular grid -->
+    <div class="bg-hex"></div>
+
+    <!-- Glowing spotlight -->
+    <div class="bg-spotlight"></div>
+
+    <!-- Floating medical icons -->
+    <div class="bg-medical">
+      <span class="med-icon m1"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span class="med-icon m2"><i class="bi bi-capsule"></i></span>
+      <span class="med-icon m3"><i class="bi bi-activity"></i></span>
+      <span class="med-icon m4"><i class="bi bi-heart-fill"></i></span>
+      <span class="med-icon m5"><i class="bi bi-bandaid-fill"></i></span>
+      <span class="med-icon m6"><i class="bi bi-thermometer-half"></i></span>
+      <span class="med-icon m7"><i class="bi bi-plus-circle-fill"></i></span>
+      <span class="med-icon m8"><i class="bi bi-lungs-fill"></i></span>
+    </div>
+
+    <!-- ECG / Heartbeat line -->
+    <svg class="bg-ecg" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path class="ecg-path" d="
+        M-60,60 L120,60 L148,60 L162,30 L176,90 L190,8 L204,90 L218,60 L400,60
+        L428,60 L442,30 L456,90 L470,8 L484,90 L498,60 L680,60
+        L708,60 L722,30 L736,90 L750,8 L764,90 L778,60 L960,60
+        L988,60 L1002,30 L1016,90 L1030,8 L1044,90 L1058,60 L1240,60
+        L1268,60 L1282,30 L1296,90 L1310,8 L1324,90 L1338,60 L1500,60
+      "/>
+      <!-- Pulse glow dot that rides the line -->
+      <circle class="ecg-dot" cx="0" cy="60" r="4"/>
+    </svg>
+
+    <!-- Edge vignette -->
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- ══ Centered Form Card ══ -->
+  <div class="login-card">
+
+    <div class="card-top">
+      <div class="card-logo"><i class="bi bi-hospital-fill"></i></div>
+      <div>
+        <h2>Welcome Back</h2>
+        <p>Sign in to your member account</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+
+      <div class="form-group">
+        <label for="email"><i class="bi bi-envelope-fill"></i> Email Address</label>
+        <div class="input-wrap">
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            name="email"
+            [(ngModel)]="email"
+            #emailField="ngModel"
+            required
+            email
+            autofocus
+            placeholder="doctor&#64;example.com"
+          />
+          <i class="bi bi-person-circle input-icon"></i>
+        </div>
+        <div class="field-error" *ngIf="emailField.invalid && emailField.touched">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span *ngIf="emailField.errors?.['required']">Email is required</span>
+          <span *ngIf="emailField.errors?.['email']">Enter a valid email address</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password"><i class="bi bi-lock-fill"></i> Password</label>
+        <div class="input-wrap">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            class="form-control"
+            name="password"
+            [(ngModel)]="password"
+            #passwordField="ngModel"
+            required
+            placeholder="••••••••"
+          />
+          <i
+            class="bi toggle-pwd"
+            [class.bi-eye]="!showPassword"
+            [class.bi-eye-slash]="showPassword"
+            (click)="togglePassword()"
+          ></i>
+        </div>
+        <div class="field-error" *ngIf="passwordField.invalid && passwordField.touched">
+          <i class="bi bi-exclamation-circle-fill"></i> Password is required
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="remember-label">
+          <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe" />
+          <span>Remember me</span>
+        </label>
+        <a [routerLink]="['/auth/forgot-password']" class="forgot-link">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-signin" [disabled]="loginForm.invalid || isSubmitting">
+        <span class="btn-spinner" *ngIf="isSubmitting"></span>
+        <i class="bi bi-box-arrow-in-right" *ngIf="!isSubmitting"></i>
+        {{ isSubmitting ? 'Signing in…' : 'Sign In' }}
+      </button>
+
+      <div class="alert-error" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <!-- Email not verified banner -->
+      <div class="alert-unverified" *ngIf="unverifiedEmail">
+        <i class="bi bi-envelope-exclamation-fill"></i>
+        <div>
+          <strong>Email not verified.</strong>
+          Please check your inbox and click the verification link.&nbsp;
+          <a [routerLink]="['/auth/verify-email']" [queryParams]="{ email: unverifiedEmail }">
+            Resend link
+          </a>
+        </div>
+      </div>
+
+    </form>
+
+    <div class="form-register">
+      Don't have an account?
+      <a [routerLink]="['/auth/register']">Register here</a>
+    </div>
+
+    <div class="card-footer-note">
+      <i class="bi bi-shield-lock-fill"></i>
+      &copy; {{ currentYear }} Pampanga Medical Society
+    </div>
+
+  </div>
+</div>

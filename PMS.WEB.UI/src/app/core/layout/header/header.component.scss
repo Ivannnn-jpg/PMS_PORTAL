@@ -1,0 +1,455 @@
+// header.component.scss
+
+:host {
+  --primary:       #14362D;
+  --primary-hover: #0E2A23;
+  --accent:        #2E7D6B;
+  --accent-light:  #E8F5F0;
+  --bg:            #F4F7F6;
+  --card:          #FFFFFF;
+  --border:        #E2E8E6;
+  --text:          #0F2018;
+  --text-2:        #4B5C55;
+  --text-3:        #7B9085;
+  --success:       #16A34A;
+  --warning:       #D97706;
+  --danger:        #DC2626;
+  --shadow-sm:     0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:     0 4px 16px rgba(0,0,0,0.09);
+  --shadow-lg:     0 16px 40px rgba(0,0,0,0.13);
+  --r:             12px;
+  --r-lg:          18px;
+  --t:             180ms ease;
+}
+
+// ============================================================
+// Sticky Header Bar
+// ============================================================
+.header-clean {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 1.25rem;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 4px 16px rgba(20,54,45,0.05);
+  transition: box-shadow var(--t);
+
+  @media (min-width: 992px) {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+
+.navbar {
+  background: transparent;
+}
+
+// ============================================================
+// Menu Toggle Button
+// ============================================================
+.menu-toggle-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  transition: background var(--t), color var(--t), transform 0.15s ease;
+
+  i { font-size: 1.4rem; }
+
+  &:hover {
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  &:active {
+    transform: scale(0.92);
+    background: #d0ece5;
+  }
+}
+
+// ============================================================
+// Notification Bell
+// ============================================================
+.notif-wrapper {
+  position: relative;
+}
+
+.btn-outline-secondary {
+  position: relative;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text-2);
+  transition: var(--t);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+
+  i { font-size: 1.05rem; transition: var(--t); }
+
+  &:hover {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--primary);
+    i { transform: rotate(-10deg) scale(1.1); }
+  }
+  &:active { transform: scale(0.94); }
+}
+
+// Unread badge with pulse
+.badge.bg-danger {
+  background: var(--danger) !important;
+  font-size: 0.58rem;
+  padding: 0.18rem 0.42rem;
+  border-radius: 30px;
+  font-weight: 700;
+  border: 2px solid #fff;
+  min-width: 18px;
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.4); }
+  50%       { box-shadow: 0 0 0 5px rgba(220,38,38,0); }
+}
+
+// ============================================================
+// Notification Dropdown — Clean White Design
+// ============================================================
+.notif-dropdown {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: 340px;
+  z-index: 1050;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #E2EDE9;
+  box-shadow: 0 8px 32px rgba(20,54,45,0.13), 0 2px 8px rgba(0,0,0,0.06);
+  overflow: hidden;
+  animation: dropIn 0.2s cubic-bezier(.2,.9,.4,1.05);
+
+  // ── Header ──────────────────────────────
+  .nd-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #14362D 0%, #2E7D6B 100%);
+    border-bottom: none;
+  }
+
+  .nd-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+
+    i { font-size: 0.8rem; color: rgba(255,255,255,0.75); }
+  }
+
+  .nd-mark-all {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.9);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 180ms ease;
+
+    &:hover {
+      background: rgba(255,255,255,0.26);
+      color: #ffffff;
+    }
+  }
+
+  // ── List ────────────────────────────────
+  .nd-list {
+    max-height: 360px;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar { width: 4px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: #C9D9D3; border-radius: 4px; }
+  }
+
+  // ── Item ────────────────────────────────
+  .nd-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #F0F5F3;
+    cursor: pointer;
+    transition: background 150ms ease;
+    position: relative;
+
+    &:last-child { border-bottom: none; }
+
+    &:hover { background: #F4FAF7; }
+
+    &.nd-unread {
+      background: #F0FAF5;
+      border-left: 3px solid #2E7D6B;
+      padding-left: 13px;
+
+      .nd-item-title { color: #14362D; font-weight: 700; }
+    }
+  }
+
+  // Icon circle
+  .nd-icon-wrap {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    i { font-size: 0.8rem; }
+
+    &.nd-icon-activity {
+      background: #DCFCE7;
+      color: #16A34A;
+    }
+    &.nd-icon-announce {
+      background: #DBEAFE;
+      color: #2563EB;
+    }
+  }
+
+  // Text
+  .nd-content { flex: 1; min-width: 0; }
+
+  .nd-item-title {
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.35;
+    margin-bottom: 2px;
+  }
+
+  .nd-item-msg {
+    font-size: 0.73rem;
+    color: #6B7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+
+  .nd-item-time {
+    font-size: 0.67rem;
+    color: #9CA3AF;
+    font-weight: 600;
+  }
+
+  // Unread dot
+  .nd-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2E7D6B;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  // Empty
+  .nd-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 36px 20px;
+    color: #9CA3AF;
+    font-size: 0.82rem;
+
+    i { font-size: 2rem; opacity: 0.45; }
+  }
+}
+
+// ============================================================
+// Profile Avatar Trigger
+// ============================================================
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-weight: 700;
+  transition: box-shadow var(--t), transform var(--t);
+
+  &.avatar-sm {
+    width: 38px;
+    height: 38px;
+    font-size: 0.85rem;
+    border-radius: 50%;
+  }
+  &.avatar-md {
+    width: 46px;
+    height: 46px;
+    font-size: 1rem;
+    border-radius: 50%;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Avatar anchor hover — ring glow
+li.dropdown > a {
+  display: inline-flex;
+  border-radius: 50%;
+  transition: var(--t);
+
+  &:hover .avatar-sm {
+    box-shadow: 0 0 0 3px rgba(46,125,107,0.35);
+    transform: scale(1.06);
+  }
+}
+
+// ============================================================
+// Profile Dropdown — Clean White Design
+// ============================================================
+.dropdown-menu {
+  border: 1px solid #E2EDE9;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 32px rgba(20,54,45,0.13), 0 2px 8px rgba(0,0,0,0.06);
+  margin-top: 0.6rem;
+  min-width: 256px;
+  padding: 0;
+  animation: dropIn 0.2s cubic-bezier(.2,.9,.4,1.05);
+  overflow: hidden;
+
+  // ── Profile card header ──────────────────
+  .d-flex.gap-3 {
+    background: linear-gradient(135deg, #14362D 0%, #2E7D6B 100%);
+    padding: 16px 18px;
+    border-radius: 0;
+    border-bottom: none;
+
+    .avatar-md {
+      border: 2.5px solid rgba(255,255,255,0.4);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    h5 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff !important;
+      margin-bottom: 2px;
+    }
+    small {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.65) !important;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+  }
+
+  // ── Menu items container ─────────────────
+  .p-2 { padding: 6px !important; }
+
+  .dropdown-item {
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 9px 12px;
+    color: #1E3A32;
+    border-radius: 10px;
+    transition: background 150ms ease, color 150ms ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 1px 0;
+
+    i {
+      width: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6B9E8F;
+      transition: color 150ms ease;
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      background: #F0FAF5;
+      color: #14362D;
+      font-weight: 600;
+
+      i { color: #14362D; }
+    }
+
+    // Logout
+    &.text-danger {
+      color: #DC2626 !important;
+      i { color: #DC2626; }
+
+      &:hover {
+        background: #FEF2F2;
+        color: #B91C1C !important;
+        i { color: #B91C1C; }
+      }
+    }
+  }
+
+  // ── Logout separator section ─────────────
+  .border-top.p-3 {
+    border-top: 1px solid #F0F5F3 !important;
+    padding: 6px !important;
+    border-radius: 0;
+    background: #FAFCFB;
+  }
+
+  .border-bottom { border-bottom-color: #F0F5F3 !important; }
+  .border-top    { border-top-color: #F0F5F3 !important; }
+}
+
+// ============================================================
+// Animations
+// ============================================================
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1);    }
+}
+
+// ============================================================
+// Responsive
+// ============================================================
+@media (max-width: 768px) {
+  .header-clean {
+    padding: 0.5rem 1rem;
+  }
+  .menu-toggle-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .avatar.avatar-sm {
+    width: 34px;
+    height: 34px;
+  }
+  .notif-dropdown {
+    width: 290px;
+    right: -8px;
+  }
+}

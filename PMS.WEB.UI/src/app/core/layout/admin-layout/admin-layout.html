@@ -1,0 +1,31 @@
+<div class="layout">
+  <!-- Mobile overlay — tap to close -->
+  <div class="mobile-overlay" *ngIf="isMobileOpen" (click)="closeOverlay()"></div>
+
+  <!-- Sidebar -->
+  <app-admin-sidebar
+    [collapsed]="isSidebarCollapsed"
+    [mobileOpen]="isMobileOpen"
+    (closeMobile)="closeOverlay()">
+  </app-admin-sidebar>
+
+  <!-- Main -->
+  <div class="main" [class.sidebar-collapsed]="isSidebarCollapsed">
+    <app-admin-header (toggleSidebar)="toggleSidebar()"></app-admin-header>
+    <div class="content">
+      <router-outlet></router-outlet>
+    </div>
+    <app-admin-footer></app-admin-footer>
+  </div>
+</div>
+
+<!-- Toast (driven by ToastService) -->
+<div class="toast-container">
+  <div *ngIf="toastMessage" class="toast-custom" [ngClass]="toastType">
+    <div class="toast-header">
+      <strong>Notification</strong>
+      <button (click)="toastMessage = null">×</button>
+    </div>
+    <div class="toast-body">{{ toastMessage }}</div>
+  </div>
+</div>

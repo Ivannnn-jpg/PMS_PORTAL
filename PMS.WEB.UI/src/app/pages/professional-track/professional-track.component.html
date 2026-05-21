@@ -1,0 +1,288 @@
+<div class="professional-track-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-title">
+      <h1><i class="bi bi-mortarboard-fill"></i> Professional Track</h1>
+      <p class="header-sub">PRC CPD compliance, milestones, and career development</p>
+    </div>
+    <div class="track-selector">
+      <select [(ngModel)]="selectedTrack" (change)="onTrackChange()" class="track-select">
+        <option *ngFor="let t of trackOptions" [value]="t.value">{{ t.label }}</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading CPD data…</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+    <!-- Stats Row -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="stat-body">
+          <div class="stat-value">{{ cpdProgressPercent }}%</div>
+          <div class="stat-label">CPD Progress</div>
+          <div class="stat-sub">{{ cpdEarned }} / {{ cpdRequired }} units</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-flag-fill"></i></div>
+        <div class="stat-body">
+          <div class="stat-value">{{ completedMilestones }}/{{ totalMilestones }}</div>
+          <div class="stat-label">Milestones</div>
+          <div class="stat-sub">{{ completionRate }}% complete</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="bi bi-journal-bookmark-fill"></i></div>
+        <div class="stat-body">
+          <div class="stat-value">{{ participations.length }}</div>
+          <div class="stat-label">CPD Activities</div>
+          <div class="stat-sub">{{ pendingSubmissions }} pending approval</div>
+        </div>
+      </div>
+      <div class="stat-card" [class.warning]="cpdEarned < cpdRequired">
+        <div class="stat-icon" [class.red]="cpdEarned < cpdRequired" [class.green]="cpdEarned >= cpdRequired">
+          <i class="bi" [class.bi-exclamation-circle-fill]="cpdEarned < cpdRequired" [class.bi-patch-check-fill]="cpdEarned >= cpdRequired"></i>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ cpdRecord?.compliance_status === 'compliant' ? '✓' : (cpdRequired - cpdEarned) }}</div>
+          <div class="stat-label">{{ cpdRecord?.compliance_status === 'compliant' ? 'Compliant' : 'Units Needed' }}</div>
+          <div class="stat-sub">PRC 3-year cycle</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CPD Progress Bar -->
+    <div class="cpd-progress-card">
+      <div class="cpd-progress-header">
+        <span><i class="bi bi-bar-chart-steps"></i> CPD Progress — {{ cpdEarned }} of {{ cpdRequired }} units earned</span>
+        <span class="cpd-badge" [class.compliant]="cpdEarned >= cpdRequired" [class.non-compliant]="cpdEarned < cpdRequired">
+          {{ cpdRecord?.compliance_status === 'compliant' ? 'Compliant' : 'Non-compliant' }}
+        </span>
+      </div>
+      <div class="cpd-bar-outer">
+        <div class="cpd-bar-inner" [style.width.%]="cpdProgressPercent"></div>
+      </div>
+      <div class="cpd-bar-labels">
+        <span>0</span><span>{{ cpdRequired / 2 }}</span><span>{{ cpdRequired }} units</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-row">
+      <button *ngFor="let t of tabs" class="tab-btn" [class.active]="activeTab === t.id" (click)="activeTab = t.id">
+        {{ t.label }}
+      </button>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div *ngIf="activeTab === 'overview'" class="tab-panel">
+      <div class="two-col">
+
+        <!-- Track Milestones -->
+        <div class="card">
+          <div class="card-head"><i class="bi bi-flag"></i> Track Milestones</div>
+          <div class="milestone-list">
+            <div class="milestone-item" *ngFor="let m of trackMilestones" [class.done]="m.completed">
+              <div class="milestone-step" [class.done]="m.completed">{{ m.step }}</div>
+              <div class="milestone-body">
+                <div class="milestone-title">{{ m.title }}</div>
+                <div class="milestone-desc">{{ m.description }}</div>
+                <div class="milestone-date"><i class="bi bi-calendar3"></i> {{ m.date | date:'MMM d, y' }}</div>
+              </div>
+              <div class="milestone-badge" [class.done]="m.completed" [class.pending]="!m.completed">
+                {{ m.completed ? '✓ Done' : 'Pending' }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Competencies + Deadlines -->
+        <div>
+          <div class="card mb-card">
+            <div class="card-head"><i class="bi bi-speedometer2"></i> Core Competencies</div>
+            <div class="competency-list">
+              <div class="competency-item" *ngFor="let c of competencies">
+                <div class="comp-header">
+                  <span class="comp-name">{{ c.name }}</span>
+                  <span class="comp-badge" [class]="getStatusClass(c.status)">{{ getStatusLabel(c.status) }}</span>
+                </div>
+                <div class="comp-bar-outer">
+                  <div class="comp-bar-inner" [style.width.%]="c.progress" [class]="c.status"></div>
+                </div>
+                <span class="comp-pct">{{ c.progress }}%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><i class="bi bi-alarm"></i> Upcoming Deadlines</div>
+            <div class="deadline-list">
+              <div class="deadline-item" *ngFor="let d of upcomingDeadlines">
+                <div class="deadline-days" [class.urgent]="d.daysLeft <= 14">{{ d.daysLeft }}d</div>
+                <div class="deadline-body">
+                  <div class="deadline-title">{{ d.title }}</div>
+                  <div class="deadline-desc">{{ d.description }}</div>
+                </div>
+              </div>
+              <div class="empty-state" *ngIf="upcomingDeadlines.length === 0">
+                <i class="bi bi-check-circle-fill text-success"></i> No urgent deadlines
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CPD ACTIVITIES TAB -->
+    <div *ngIf="activeTab === 'cpd'" class="tab-panel">
+      <div class="card">
+        <div class="card-head-row">
+          <div class="card-head"><i class="bi bi-journal-bookmark-fill"></i> CPD Activities & Submissions</div>
+          <div class="cpd-filters">
+            <div class="search-box">
+              <i class="bi bi-search"></i>
+              <input type="text" placeholder="Search…" [(ngModel)]="cpdSearch">
+            </div>
+            <select [(ngModel)]="cpdStatusFilter" class="filter-select">
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PMS Event Participations -->
+        <div class="section-subtitle">From PMS Events</div>
+        <div class="activity-list">
+          <div class="activity-row" *ngFor="let a of filteredActivities">
+            <div class="act-icon"><i class="bi bi-calendar-event-fill"></i></div>
+            <div class="act-body">
+              <div class="act-title">{{ a.title }}</div>
+              <div class="act-meta">
+                <span><i class="bi bi-geo-alt"></i> {{ a.location || '—' }}</span>
+                <span><i class="bi bi-calendar3"></i> {{ a.date_attended | date:'MMM d, y' }}</span>
+              </div>
+            </div>
+            <div class="act-units">+{{ a.cpd_units }} units</div>
+            <span class="status-badge status-done">Verified</span>
+          </div>
+          <div class="empty-state" *ngIf="filteredActivities.length === 0">
+            <i class="bi bi-inbox"></i> No event participations recorded.
+          </div>
+        </div>
+
+        <!-- Self-submitted CPD -->
+        <div class="section-subtitle mt-card">Self-submitted CPD</div>
+        <div class="activity-list">
+          <div class="activity-row" *ngFor="let s of filteredSubmissions">
+            <div class="act-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+            <div class="act-body">
+              <div class="act-title">{{ s.title }}</div>
+              <div class="act-meta">
+                <span *ngIf="s.provider"><i class="bi bi-building"></i> {{ s.provider }}</span>
+                <span *ngIf="s.activity_date"><i class="bi bi-calendar3"></i> {{ s.activity_date | date:'MMM d, y' }}</span>
+                <span *ngIf="s.category"><i class="bi bi-tag"></i> {{ s.category }}</span>
+              </div>
+            </div>
+            <div class="act-units">+{{ s.units }} units</div>
+            <span class="status-badge" [class]="getStatusClass(s.status)">{{ getStatusLabel(s.status) }}</span>
+          </div>
+          <div class="empty-state" *ngIf="filteredSubmissions.length === 0">
+            <i class="bi bi-inbox"></i> No CPD submissions yet.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CERTIFICATIONS TAB -->
+    <div *ngIf="activeTab === 'certifications'" class="tab-panel">
+      <div class="card">
+        <div class="card-head"><i class="bi bi-award-fill"></i> Professional Certifications</div>
+        <div class="certs-note">
+          <i class="bi bi-info-circle"></i>
+          Certifications are automatically issued after attending PMS events and completing CPD activities.
+          Visit the <strong>Member Profile → Certificates</strong> tab to view and download them.
+        </div>
+        <div class="cpd-summary-block">
+          <div class="summary-row">
+            <span>Total CPD units earned</span>
+            <strong>{{ cpdEarned }} units</strong>
+          </div>
+          <div class="summary-row">
+            <span>PRC requirement (3-year cycle)</span>
+            <strong>{{ cpdRequired }} units</strong>
+          </div>
+          <div class="summary-row">
+            <span>Units still needed</span>
+            <strong [class.text-danger]="cpdEarned < cpdRequired" [class.text-success]="cpdEarned >= cpdRequired">
+              {{ cpdEarned >= cpdRequired ? 'Requirement met ✓' : (cpdRequired - cpdEarned) + ' units' }}
+            </strong>
+          </div>
+          <div class="cpd-bar-outer mt-2">
+            <div class="cpd-bar-inner" [style.width.%]="cpdProgressPercent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSONAL GROWTH TAB -->
+    <div *ngIf="activeTab === 'personal'" class="tab-panel">
+      <div class="two-col">
+
+        <!-- Career Path -->
+        <div class="card">
+          <div class="card-head"><i class="bi bi-diagram-3-fill"></i> Career Path</div>
+          <div class="career-path">
+            <div class="career-step" *ngFor="let step of careerPath" [class.current]="step.current">
+              <div class="cs-dot" [class.current]="step.current"></div>
+              <div class="cs-body">
+                <div class="cs-title">{{ step.title }}</div>
+                <div class="cs-year">{{ step.year }}</div>
+              </div>
+              <span class="cs-badge" *ngIf="step.current">← Current</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skill Gaps -->
+        <div class="card">
+          <div class="card-head"><i class="bi bi-bullseye"></i> Skill Development</div>
+          <div class="skill-list">
+            <div class="skill-item" *ngFor="let s of skillGaps">
+              <div class="skill-header">
+                <span class="skill-name">{{ s.name }}</span>
+                <span class="skill-badge" [class]="getStatusClass(s.status)">{{ getStatusLabel(s.status) }}</span>
+              </div>
+              <div class="skill-bar-outer">
+                <div class="skill-bar-inner" [style.width.%]="s.progress" [class]="s.status"></div>
+              </div>
+              <div class="skill-note"><i class="bi bi-lightbulb"></i> {{ s.note }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card mt-card">
+        <div class="card-head"><i class="bi bi-stars"></i> Personalized Recommendations</div>
+        <div class="recommendations-list">
+          <div class="rec-item" *ngFor="let r of personalRecommendations">
+            <div class="rec-icon">{{ r.icon }}</div>
+            <div class="rec-body">
+              <div class="rec-title">{{ r.title }}</div>
+              <div class="rec-desc">{{ r.description }}</div>
+            </div>
+            <button class="btn-action" (click)="showComingSoon()">Take Action →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

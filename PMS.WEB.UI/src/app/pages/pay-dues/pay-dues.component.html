@@ -1,0 +1,379 @@
+<div class="renewal-shell">
+
+  <!-- ── Loading ── -->
+  <div class="rn-loading" *ngIf="isLoading">
+    <div class="rn-spinner"></div>
+    <p>Loading your membership…</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+
+    <!-- ══════════════════════════════════════════
+         HEADER (all steps except success/already)
+    ══════════════════════════════════════════ -->
+    <ng-container *ngIf="step !== 'success' && step !== 'already_paid' && step !== 'processing'">
+      <div class="rn-header">
+        <div class="rn-header-brand">
+          <div class="rn-logo-pill">
+            <i class="bi bi-capsule"></i>
+            <span>PMS Pampanga</span>
+          </div>
+          <div class="rn-header-title">Membership Renewal {{ currentYear }}</div>
+        </div>
+        <div class="rn-header-amount">₱{{ amount | number:'1.2-2' }}</div>
+      </div>
+
+      <!-- Stepper -->
+      <div class="rn-stepper">
+        <ng-container *ngFor="let s of steps; let i = index; let last = last">
+          <div class="rn-step" [class.active]="i === stepperIndex" [class.done]="i < stepperIndex">
+            <div class="rn-step-bubble">
+              <i class="bi bi-check-lg" *ngIf="i < stepperIndex"></i>
+              <span *ngIf="i >= stepperIndex">{{ i + 1 }}</span>
+            </div>
+            <span class="rn-step-label">{{ s.label }}</span>
+          </div>
+          <div class="rn-step-line" *ngIf="!last" [class.done]="i < stepperIndex"></div>
+        </ng-container>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════
+         STEP 1 — SELECT METHOD
+    ══════════════════════════════════════════ -->
+    <ng-container *ngIf="step === 'method'">
+      <div class="rn-body">
+        <div class="rn-section-title">
+          <i class="bi bi-arrow-repeat"></i>
+          Choose Your Payment Method
+        </div>
+        <p class="rn-section-sub">Select how you'd like to renew your {{ currentYear }} PMS membership.</p>
+
+        <div class="rn-method-list">
+          <button class="rn-method-card" [class.selected]="selectedMethod === 'gcash'"
+                  (click)="selectMethod('gcash')">
+            <div class="rn-method-icon gcash"><i class="bi bi-phone-fill"></i></div>
+            <div class="rn-method-info">
+              <div class="rn-method-name">GCash</div>
+              <div class="rn-method-desc">Pay instantly via GCash wallet. Requires MPIN confirmation.</div>
+            </div>
+            <div class="rn-method-check" [class.visible]="selectedMethod === 'gcash'">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+          </button>
+
+          <button class="rn-method-card" [class.selected]="selectedMethod === 'bank'"
+                  (click)="selectMethod('bank')">
+            <div class="rn-method-icon bank"><i class="bi bi-bank2"></i></div>
+            <div class="rn-method-info">
+              <div class="rn-method-name">Bank Transfer</div>
+              <div class="rn-method-desc">BDO / UnionBank / Any bank. Submit reference number for verification.</div>
+            </div>
+            <div class="rn-method-check" [class.visible]="selectedMethod === 'bank'">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+          </button>
+
+          <button class="rn-method-card" [class.selected]="selectedMethod === 'cash'"
+                  (click)="selectMethod('cash')">
+            <div class="rn-method-icon cash"><i class="bi bi-buildings-fill"></i></div>
+            <div class="rn-method-info">
+              <div class="rn-method-name">Pay at Office</div>
+              <div class="rn-method-desc">Visit the PMS Secretariat Mon–Fri, 8AM–5PM. Bring valid ID.</div>
+            </div>
+            <div class="rn-method-check" [class.visible]="selectedMethod === 'cash'">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+          </button>
+        </div>
+
+        <!-- Payment details info panel -->
+        <div class="rn-pay-details" *ngIf="selectedMethod === 'gcash'">
+          <div class="rn-pd-row"><i class="bi bi-info-circle"></i>
+            Send to GCash number <strong>09XX-XXX-XXXX</strong> — Account: PMS Pampanga
+          </div>
+        </div>
+        <div class="rn-pay-details" *ngIf="selectedMethod === 'bank'">
+          <div class="rn-pd-row"><i class="bi bi-info-circle"></i>
+            BDO Savings · <strong>Acc No: 0012-3456-7890</strong> · PMS Pampanga Chapter
+          </div>
+        </div>
+        <div class="rn-pay-details warn" *ngIf="selectedMethod === 'cash'">
+          <div class="rn-pd-row"><i class="bi bi-clock"></i>
+            You will be registered as "pending" until the treasurer records your payment.
+          </div>
+        </div>
+
+        <button class="rn-btn-primary" [disabled]="!selectedMethod" (click)="proceedToConfirm()">
+          Continue <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════
+         STEP 2 — REVIEW & CONFIRM
+    ══════════════════════════════════════════ -->
+    <ng-container *ngIf="step === 'confirm'">
+      <div class="rn-body">
+        <div class="rn-section-title"><i class="bi bi-file-earmark-text"></i> Renewal Summary</div>
+        <p class="rn-section-sub">Review your renewal details before proceeding to payment.</p>
+
+        <!-- Membership renewal card -->
+        <div class="rn-review-card">
+          <div class="rn-review-header">
+            <div class="rn-review-badge">
+              <i class="bi bi-patch-check-fill"></i> Membership Renewal
+            </div>
+            <div class="rn-review-year">{{ currentYear }}</div>
+          </div>
+
+          <div class="rn-review-member" *ngIf="memberName">
+            <i class="bi bi-person-badge-fill"></i>
+            <div>
+              <div class="rn-review-member-name">{{ memberName }}, M.D.</div>
+              <div class="rn-review-member-org">Pampanga Medical Society</div>
+            </div>
+          </div>
+
+          <div class="rn-review-rows">
+            <div class="rn-review-row">
+              <span>Renewal Year</span>
+              <strong>{{ currentYear }}</strong>
+            </div>
+            <div class="rn-review-row">
+              <span>Membership Type</span>
+              <strong>Regular Member</strong>
+            </div>
+            <div class="rn-review-row">
+              <span>Payment Method</span>
+              <strong><i class="bi" [ngClass]="methodIcon"></i> {{ methodLabel }}</strong>
+            </div>
+            <div class="rn-review-row highlight">
+              <span>Annual Dues</span>
+              <strong>₱{{ amount | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="rn-terms-note">
+          <i class="bi bi-shield-check"></i>
+          By proceeding, you confirm payment of ₱{{ amount | number:'1.2-2' }} for your {{ currentYear }} PMS Pampanga membership renewal.
+        </div>
+
+        <div class="rn-btn-row">
+          <button class="rn-btn-secondary" (click)="goBack()">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+          <button class="rn-btn-primary" (click)="proceedToPayment()">
+            {{ selectedMethod === 'cash' ? 'Submit' : 'Proceed to Payment' }}
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════
+         STEP 3a — GCASH MPIN
+    ══════════════════════════════════════════ -->
+    <ng-container *ngIf="step === 'pin'">
+      <div class="rn-body rn-pin-body">
+        <div class="rn-pin-logo">
+          <div class="rn-gc-circle"><span>G</span></div>
+          <div class="rn-gc-label">GCash</div>
+        </div>
+
+        <p class="rn-pin-prompt">
+          Enter your 6-digit MPIN to confirm payment of
+          <strong>₱{{ amount | number:'1.2-2' }}</strong>
+          to PMS Pampanga
+        </p>
+
+        <div class="rn-dots">
+          <div class="rn-dot" *ngFor="let d of pin; let i = index"
+               [class.filled]="d !== ''"
+               [class.active]="i === activePinIdx"></div>
+        </div>
+        <div class="rn-pin-error" *ngIf="pinError">{{ pinError }}</div>
+
+        <div class="rn-keypad">
+          <ng-container *ngFor="let k of keypad">
+            <button class="rn-key" *ngIf="k !== ''"
+                    (click)="k === '⌫' ? backspace() : pressKey(k)"
+                    [class.rn-key-back]="k === '⌫'">{{ k }}</button>
+            <div class="rn-key-empty" *ngIf="k === ''"></div>
+          </ng-container>
+        </div>
+
+        <div class="rn-btn-row">
+          <button class="rn-btn-secondary" (click)="goBack()">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+          <button class="rn-btn-primary" [disabled]="!pinFilled" (click)="submitPin()">
+            <i class="bi bi-lock-fill"></i> Confirm Payment
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════
+         STEP 3b — BANK TRANSFER FORM
+    ══════════════════════════════════════════ -->
+    <ng-container *ngIf="step === 'bank_form'">
+      <div class="rn-body">
+        <div class="rn-section-title"><i class="bi bi-bank2"></i> Bank Transfer Details</div>
+        <p class="rn-section-sub">Transfer ₱500.00 to the account below, then enter your reference number.</p>
+
+        <div class="rn-bank-info-card">
+          <div class="rn-bank-row"><span>Bank</span><strong>BDO Unibank</strong></div>
+          <div class="rn-bank-row"><span>Account Name</span><strong>PMS Pampanga Chapter</strong></div>
+          <div class="rn-bank-row"><span>Account No.</span><strong class="mono">0012-3456-7890</strong></div>
+          <div class="rn-bank-row highlight"><span>Amount</span><strong>₱500.00</strong></div>
+        </div>
+
+        <div class="rn-form-group">
+          <label>Transaction / Reference Number <span class="req">*</span></label>
+          <input type="text" class="rn-input" placeholder="e.g. 202505191234567"
+                 [(ngModel)]="bankRef" (input)="bankRefError = ''">
+          <span class="rn-field-error" *ngIf="bankRefError">{{ bankRefError }}</span>
+          <small class="rn-hint">Found in your banking app receipt or SMS confirmation.</small>
+        </div>
+
+        <div class="rn-form-group">
+          <label>Notes <span class="opt">(optional)</span></label>
+          <textarea class="rn-input" rows="2"
+                    placeholder="Additional remarks…"
+                    [(ngModel)]="bankNotes"></textarea>
+        </div>
+
+        <div class="rn-btn-row">
+          <button class="rn-btn-secondary" (click)="goBack()">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+          <button class="rn-btn-primary" (click)="submitBankTransfer()" [disabled]="isSubmitting">
+            <i class="bi" [ngClass]="isSubmitting ? 'bi-arrow-clockwise spin' : 'bi-send-fill'"></i>
+            {{ isSubmitting ? 'Submitting…' : 'Submit Payment' }}
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════
+         STEP 4 — PROCESSING
+    ══════════════════════════════════════════ -->
+    <ng-container *ngIf="step === 'processing'">
+      <div class="rn-processing">
+        <div class="rn-proc-rings">
+          <div class="rn-ring r1"></div>
+          <div class="rn-ring r2"></div>
+          <div class="rn-proc-icon"><i class="bi bi-arrow-repeat"></i></div>
+        </div>
+        <h2>Processing Renewal…</h2>
+        <p>Please wait, do not close this page.</p>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════
+         STEP 5 — SUCCESS (Renewal Certificate)
+    ══════════════════════════════════════════ -->
+    <ng-container *ngIf="step === 'success'">
+      <div class="rn-success-shell">
+
+        <div class="rn-success-header">
+          <div class="rn-success-check">
+            <i class="bi bi-patch-check-fill"></i>
+          </div>
+          <h1>Membership Renewed!</h1>
+          <p>Your {{ currentYear }} PMS membership is now <strong>active</strong>. Payment has been recorded.</p>
+        </div>
+
+        <!-- Certificate card -->
+        <div class="rn-certificate">
+          <div class="rn-cert-watermark"><i class="bi bi-capsule"></i></div>
+          <div class="rn-cert-header">
+            <div class="rn-cert-org">Pampanga Medical Society</div>
+            <div class="rn-cert-title">Membership Renewal Receipt</div>
+            <div class="rn-cert-year">{{ currentYear }}</div>
+          </div>
+
+          <div class="rn-cert-body">
+            <div class="rn-cert-row" *ngIf="memberName">
+              <span>Member</span>
+              <strong>{{ memberName }}, M.D.</strong>
+            </div>
+            <div class="rn-cert-row">
+              <span>Renewal Year</span>
+              <strong>{{ currentYear }}</strong>
+            </div>
+            <div class="rn-cert-row">
+              <span>Amount Paid</span>
+              <strong class="cert-amount">₱{{ amount | number:'1.2-2' }}</strong>
+            </div>
+            <div class="rn-cert-row">
+              <span>Payment Method</span>
+              <strong><i class="bi" [ngClass]="methodIcon"></i> {{ methodLabel }}</strong>
+            </div>
+            <div class="rn-cert-row">
+              <span>Reference No.</span>
+              <strong class="mono">{{ referenceNo }}</strong>
+            </div>
+            <div class="rn-cert-row">
+              <span>Submitted</span>
+              <strong>{{ transactionDate | date:'MMM d, yyyy · h:mm a' }}</strong>
+            </div>
+          </div>
+
+          <div class="rn-cert-status paid">
+            <i class="bi bi-patch-check-fill"></i>
+            Payment Successful — Membership Active
+          </div>
+
+          <div class="rn-cert-footer">
+            This transaction has been posted to <strong>Accounting → Transaction History</strong>
+            and your membership status is now <strong>Active</strong>.
+          </div>
+        </div>
+
+        <div class="rn-success-actions">
+          <button class="rn-btn-secondary" (click)="viewStatus()">
+            <i class="bi bi-journal-text"></i> View in Accounting
+          </button>
+          <button class="rn-btn-primary" (click)="goHome()">
+            <i class="bi bi-house-fill"></i> Go to Dashboard
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ══════════════════════════════════════════
+         ALREADY PAID / PENDING
+    ══════════════════════════════════════════ -->
+    <ng-container *ngIf="step === 'already_paid'">
+      <div class="rn-already-shell">
+        <div class="rn-already-icon"
+             [class.paid]="duesStatus === 'paid'"
+             [class.pending]="duesStatus === 'pending'">
+          <i class="bi" [ngClass]="{
+            'bi-patch-check-fill': duesStatus === 'paid',
+            'bi-hourglass-split':  duesStatus === 'pending'
+          }"></i>
+        </div>
+        <h2>{{ duesStatus === 'paid' ? 'Already Renewed' : 'Renewal Pending' }}</h2>
+        <p *ngIf="duesStatus === 'paid'">
+          Your {{ currentYear }} membership has already been paid and verified. No further action is needed.
+        </p>
+        <p *ngIf="duesStatus === 'pending'">
+          Your renewal payment is under review. The admin will verify it within 1–2 business days.
+        </p>
+        <div class="rn-already-actions">
+          <button class="rn-btn-secondary" (click)="viewStatus()">
+            <i class="bi bi-journal-text"></i> View in Accounting
+          </button>
+          <button class="rn-btn-primary" (click)="goHome()">
+            <i class="bi bi-house-fill"></i> Go Home
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+  </ng-container>
+</div>

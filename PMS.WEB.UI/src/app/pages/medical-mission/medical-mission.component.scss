@@ -1,0 +1,728 @@
+// missions.component.scss – Redesigned Medical Missions
+// Modern, accessible, and consistent with member‑profile design system
+
+:host {
+  // Core colours – updated for better contrast (no gray text)
+  --primary: #14362D;
+  --primary-hover: #0E2A23;
+  --accent: #2E7D6B;
+  --accent-light: #E8F5F0;
+  --bg: #F4F7F6;
+  --card: #FFFFFF;
+  --border: #C9D9D3;
+  --text-dark: #0A1C16;
+  --text-medium: #1E3A32;
+  --text-muted: #2C5F53;
+  --success: #16A34A;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --info: #0EA5E9;
+
+  // Shadows & effects – softer, modern
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.12);
+  --r: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --t: 280ms cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+
+// ── Container (full‑width, clean background) ──
+.missions-page {
+  width: 100%;
+  padding: 28px 32px;
+  background: var(--bg);
+  min-height: 100vh;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text-dark);
+  box-sizing: border-box;
+
+  @media (min-width: 1600px) { padding: 36px 48px; }
+  @media (max-width: 768px) { padding: 20px; }
+}
+
+// ── Page Header (with gradient icon) ──
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    .page-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: white;
+      box-shadow: var(--shadow-sm);
+      transition: var(--t);
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      color: var(--text-dark);
+      letter-spacing: -0.3px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-medium);
+      margin: 0;
+      max-width: 560px;
+      line-height: 1.4;
+    }
+  }
+}
+
+// ── Hero Banner (elevated, with subtle texture) ──
+.hero-banner {
+  background: linear-gradient(125deg, var(--primary) 0%, var(--accent) 100%);
+  border-radius: var(--r-xl);
+  padding: 32px 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  color: white;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -10%;
+    width: 280px;
+    height: 280px;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    text-align: center;
+    gap: 24px;
+    padding: 28px 24px;
+  }
+
+  .hero-text {
+    .hero-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+    .hero-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+    .hero-sub {
+      font-size: 14px;
+      opacity: 0.9;
+      max-width: 460px;
+      line-height: 1.5;
+    }
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 20px;
+
+    @media (max-width: 768px) {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .hero-stat {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(4px);
+      padding: 18px 28px;
+      border-radius: 20px;
+      min-width: 130px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: var(--t);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-3px);
+      }
+
+      .hs-num {
+        font-size: 34px;
+        font-weight: 800;
+        display: block;
+        line-height: 1;
+        margin-bottom: 6px;
+      }
+      .hs-label {
+        font-size: 12px;
+        font-weight: 700;
+        opacity: 0.9;
+        letter-spacing: 0.3px;
+      }
+    }
+  }
+}
+
+// ── Filter Tabs (clean, border-bottom style) ──
+.filter-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 28px;
+  overflow-x: auto;
+  padding-bottom: 0;
+
+  .tab-btn {
+    padding: 10px 24px;
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+    transition: var(--t);
+    border-radius: 12px 12px 0 0;
+
+    &:hover {
+      color: var(--primary);
+      background: var(--accent-light);
+    }
+    &.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 800;
+    }
+  }
+}
+
+// ── Missions Grid (2‑column, responsive) ──
+.missions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+// ── Mission Card (redesigned – spacious, modern) ──
+.mission-card {
+  background: var(--card);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  transition: var(--t);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent);
+  }
+
+  // Status left border (subtle accent)
+  &.completed {
+    border-left: 5px solid var(--success);
+  }
+  &.upcoming {
+    border-left: 5px solid var(--warning);
+  }
+
+  .card-top {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+
+    .enrolled-indicator {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 800;
+      background: #DCFCE7;
+      color: var(--success);
+      padding: 4px 12px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+
+      &::before {
+        content: '✓';
+        font-weight: 900;
+      }
+    }
+  }
+
+  .type-badge, .status-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 30px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .type-badge {
+    &.mission   { background: #EDE9FE; color: #5B21B6; }
+    &.community { background: #DCFCE7; color: #166534; }
+    &.awareness { background: #FEF3C7; color: #92400E; }
+  }
+
+  .status-badge {
+    &.completed { background: #DCFCE7; color: var(--success); }
+    &.upcoming  { background: #FFFBEB; color: var(--warning); }
+  }
+
+  .mission-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 12px;
+    color: var(--text-dark);
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+  }
+
+  .mission-desc {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-medium);
+    line-height: 1.5;
+    margin-bottom: 20px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .mission-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 24px;
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+
+      i {
+        font-size: 14px;
+        color: var(--accent);
+      }
+
+      .patients-count {
+        font-weight: 800;
+        color: var(--primary);
+      }
+    }
+  }
+
+  .card-footer {
+    display: flex;
+    gap: 12px;
+    margin-top: auto;
+
+    button {
+      flex: 1;
+      padding: 11px 0;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--t);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+
+      &:active { transform: scale(0.97); }
+    }
+
+    .btn-enroll {
+      background: var(--primary);
+      color: white;
+      box-shadow: var(--shadow-sm);
+
+      &:hover:not(:disabled) {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      &.enrolled {
+        background: var(--accent-light);
+        color: var(--accent);
+        border: 1px solid rgba(46, 125, 107, 0.3);
+        box-shadow: none;
+      }
+
+      &:disabled {
+        background: var(--bg);
+        color: var(--text-muted);
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+    }
+
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-medium);
+
+      &:hover {
+        background: var(--bg);
+        border-color: var(--accent);
+        color: var(--primary);
+        transform: translateY(-2px);
+      }
+    }
+  }
+}
+
+// ============================================================
+// Modal – Redesigned (consistent with member‑profile)
+// ============================================================
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 220ms ease;
+}
+
+.modal-card {
+  background: var(--card);
+  border-radius: var(--r-xl);
+  max-width: 620px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 260ms cubic-bezier(0.2, 0.95, 0.4, 1.05);
+
+  // Custom scrollbar
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-track { background: var(--bg); border-radius: 3px; }
+  &::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; &:hover { background: var(--accent); } }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 28px;
+    background: linear-gradient(115deg, var(--primary), var(--accent));
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    .type-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 30px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: white;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+      color: white;
+      letter-spacing: -0.3px;
+      line-height: 1.3;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--t);
+      color: white;
+      font-size: 18px;
+
+      &:hover {
+        background: var(--danger);
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  // Details grid (2 columns, responsive)
+  .modal-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 28px 28px 24px;
+
+    .detail-item {
+      background: var(--bg);
+      padding: 14px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      transition: var(--t);
+
+      &:hover {
+        border-color: var(--accent);
+        background: var(--accent-light);
+      }
+
+      .detail-label {
+        display: block;
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--text-medium);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 6px;
+      }
+      span:last-child {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--text-dark);
+      }
+    }
+
+    @media (max-width: 520px) {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 20px 20px 16px;
+    }
+  }
+
+  .modal-desc {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--text-medium);
+    margin: 0 28px 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-services {
+    margin: 0 28px 28px;
+
+    .services-label {
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .services-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+
+      .service-tag {
+        background: var(--accent-light);
+        color: var(--accent);
+        padding: 6px 14px;
+        border-radius: 40px;
+        font-size: 12px;
+        font-weight: 800;
+        transition: var(--t);
+
+        &:hover {
+          background: var(--accent);
+          color: white;
+          transform: translateY(-2px);
+        }
+      }
+    }
+  }
+
+  // Form inside create mission modal
+  .form-group {
+    margin-bottom: 20px;
+    padding: 0 28px;
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-medium);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      font-size: 14px;
+      font-weight: 500;
+      transition: var(--t);
+      color: var(--text-dark);
+      background: var(--card);
+
+      &:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(46,125,107,0.12);
+      }
+      &::placeholder {
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+    }
+    textarea.form-input {
+      resize: vertical;
+      min-height: 90px;
+    }
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 14px;
+    justify-content: flex-end;
+    padding: 20px 28px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+
+    button {
+      min-width: 130px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--t);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+
+      &:active { transform: scale(0.97); }
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: var(--shadow-sm);
+
+      &:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+    }
+
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-medium);
+
+      &:hover {
+        background: var(--bg);
+        border-color: var(--accent);
+        color: var(--primary);
+        transform: translateY(-2px);
+      }
+    }
+  }
+}
+
+// ── Responsive fine‑tuning ──
+@media (max-width: 640px) {
+  .modal-card {
+    max-width: 95%;
+    .modal-header {
+      padding: 16px 20px;
+      h2 { font-size: 18px; }
+    }
+    .modal-details { margin: 16px 20px; }
+    .modal-desc { margin: 0 20px 16px; }
+    .modal-services { margin: 0 20px 20px; }
+    .form-group { padding: 0 20px; }
+    .modal-footer {
+      padding: 16px 20px;
+      flex-wrap: wrap;
+      button { flex: 1; min-width: auto; }
+    }
+  }
+  .hero-banner .hero-stats .hero-stat {
+    padding: 12px 16px;
+    min-width: 100px;
+    .hs-num { font-size: 26px; }
+  }
+}
+
+// ── Animations ──
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

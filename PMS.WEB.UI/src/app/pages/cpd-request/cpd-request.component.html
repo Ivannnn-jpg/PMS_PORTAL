@@ -1,0 +1,205 @@
+<div class="cpdreq-container">
+
+  <!-- Wizard Card -->
+  <div class="wizard-card" *ngIf="wizardStep < 3">
+
+    <!-- Step Progress -->
+    <div class="wizard-progress">
+      <div class="wp-steps">
+        <div class="wp-step" *ngFor="let s of wizardSteps; let i = index"
+             [class.wp-active]="i === wizardStep"
+             [class.wp-done]="i < wizardStep">
+          <div class="wp-dot">
+            <i class="bi bi-check-lg" *ngIf="i < wizardStep"></i>
+            <span *ngIf="i >= wizardStep">{{ i + 1 }}</span>
+          </div>
+          <span class="wp-label">{{ s }}</span>
+        </div>
+        <div class="wp-connector" *ngFor="let s of [1,2]" [class.connector-done]="wizardStep > s - 1"></div>
+      </div>
+      <div class="wp-bar-outer">
+        <div class="wp-bar-fill" [style.width.%]="((wizardStep + 1) / wizardSteps.length) * 100"></div>
+      </div>
+    </div>
+
+    <!-- Error Banner -->
+    <div class="alert-error" *ngIf="submitError">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ submitError }}
+    </div>
+
+    <!-- ── Step 0: Activity Details ── -->
+    <div class="step-body" *ngIf="wizardStep === 0">
+      <div class="step-intro">
+        <div class="si-icon"><i class="bi bi-journal-text"></i></div>
+        <div>
+          <h3>Activity Details</h3>
+          <p>Provide information about the CPD activity you attended.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Activity Title <span class="req">*</span></label>
+          <input type="text" [(ngModel)]="requestForm.title"
+                 placeholder="e.g. Advanced Cardiac Life Support Training"
+                 class="form-control">
+        </div>
+        <div class="form-group full">
+          <label>Provider / Organizer</label>
+          <input type="text" [(ngModel)]="requestForm.provider"
+                 placeholder="e.g. Philippine Heart Association"
+                 class="form-control">
+        </div>
+        <div class="form-group">
+          <label>CPD Category <span class="req">*</span></label>
+          <select [(ngModel)]="requestForm.category" class="form-control">
+            <option value="">Select category</option>
+            <option value="Live Activities / Seminars">Live Activities / Seminars</option>
+            <option value="Conventions / Assemblies">Conventions / Assemblies</option>
+            <option value="Webinars / E-Learning">Webinars / E-Learning</option>
+            <option value="Medical Missions / Service">Medical Missions / Service</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>CPD Units <span class="req">*</span></label>
+          <input type="number" [(ngModel)]="requestForm.units" min="1" max="50" class="form-control">
+        </div>
+        <div class="form-group full">
+          <label>Activity Date <span class="req">*</span></label>
+          <input type="date" [(ngModel)]="requestForm.activity_date" class="form-control">
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Step 1: Evidence ── -->
+    <div class="step-body" *ngIf="wizardStep === 1">
+      <div class="step-intro">
+        <div class="si-icon"><i class="bi bi-paperclip"></i></div>
+        <div>
+          <h3>Supporting Evidence</h3>
+          <p>Attach a link to proof of participation (certificate, drive link, etc.).</p>
+        </div>
+      </div>
+
+      <div class="info-banner">
+        <i class="bi bi-info-circle-fill"></i>
+        Accepted: Google Drive link, Dropbox link, or any publicly accessible document URL.
+        This is <strong>optional</strong> but speeds up approval.
+      </div>
+
+      <div class="form-group" style="margin-top: 20px">
+        <label>Document / Certificate URL</label>
+        <input type="url" [(ngModel)]="requestForm.supporting_doc"
+               placeholder="https://drive.google.com/…"
+               class="form-control">
+      </div>
+
+      <div class="evidence-note">
+        <i class="bi bi-shield-check-fill"></i>
+        All submissions are reviewed by the PMS CPD Committee within
+        <strong>3–5 business days</strong>. You will be notified via email upon approval or rejection.
+      </div>
+    </div>
+
+    <!-- ── Step 2: Review ── -->
+    <div class="step-body" *ngIf="wizardStep === 2">
+      <div class="step-intro">
+        <div class="si-icon"><i class="bi bi-clipboard2-check"></i></div>
+        <div>
+          <h3>Review &amp; Submit</h3>
+          <p>Verify your information before submitting to the CPD committee.</p>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="rv-row">
+          <span class="rv-label"><i class="bi bi-journal-text"></i> Activity Title</span>
+          <span class="rv-value">{{ requestForm.title || '—' }}</span>
+        </div>
+        <div class="rv-row">
+          <span class="rv-label"><i class="bi bi-building"></i> Provider</span>
+          <span class="rv-value">{{ requestForm.provider || '—' }}</span>
+        </div>
+        <div class="rv-row">
+          <span class="rv-label"><i class="bi bi-tag"></i> Category</span>
+          <span class="rv-value">{{ requestForm.category || '—' }}</span>
+        </div>
+        <div class="rv-row">
+          <span class="rv-label"><i class="bi bi-calendar3"></i> Activity Date</span>
+          <span class="rv-value">{{ requestForm.activity_date | date:'MMMM d, y' }}</span>
+        </div>
+        <div class="rv-row rv-highlight">
+          <span class="rv-label"><i class="bi bi-mortarboard"></i> Units Requested</span>
+          <span class="rv-value rv-units">{{ requestForm.units }} CPD units</span>
+        </div>
+        <div class="rv-row" *ngIf="requestForm.supporting_doc">
+          <span class="rv-label"><i class="bi bi-paperclip"></i> Evidence</span>
+          <span class="rv-value rv-link"><i class="bi bi-check-circle-fill"></i> Document link provided</span>
+        </div>
+      </div>
+
+      <p class="review-disclaimer">
+        <i class="bi bi-shield-exclamation"></i>
+        By submitting, you confirm this CPD activity is accurate and verifiable.
+        False submissions may result in account suspension.
+      </p>
+    </div>
+
+    <!-- Wizard Footer -->
+    <div class="wizard-footer">
+      <ng-container *ngIf="wizardStep === 0">
+        <button class="btn-secondary" (click)="goBack()">
+          <i class="bi bi-x"></i> Cancel
+        </button>
+        <button class="btn-primary" (click)="wizardNext()">
+          Next <i class="bi bi-arrow-right"></i>
+        </button>
+      </ng-container>
+      <ng-container *ngIf="wizardStep === 1">
+        <button class="btn-secondary" (click)="wizardBack()">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <button class="btn-primary" (click)="wizardNext()">
+          Next <i class="bi bi-arrow-right"></i>
+        </button>
+      </ng-container>
+      <ng-container *ngIf="wizardStep === 2">
+        <button class="btn-secondary" (click)="wizardBack()" [disabled]="isSubmitting">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <button class="btn-primary btn-submit" (click)="submitRequest()" [disabled]="isSubmitting">
+          <i class="bi bi-arrow-repeat spin" *ngIf="isSubmitting"></i>
+          <i class="bi bi-send-fill" *ngIf="!isSubmitting"></i>
+          {{ isSubmitting ? 'Submitting…' : 'Submit Request' }}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- ── Done State ── -->
+  <div class="done-card" *ngIf="wizardStep === 3">
+    <div class="done-icon"><i class="bi bi-check-circle-fill"></i></div>
+    <h2>Request Submitted!</h2>
+    <p>
+      Your CPD credit request for <strong>{{ requestForm.title }}</strong> has been submitted
+      to the PMS committee for review.
+    </p>
+    <div class="done-units">
+      <span class="du-value">{{ requestForm.units }}</span>
+      <span class="du-label">units pending approval</span>
+    </div>
+    <p class="done-sub">
+      <i class="bi bi-clock"></i>
+      You will be notified within <strong>3–5 business days</strong> via email.
+    </p>
+    <div class="done-actions">
+      <button class="btn-outline" (click)="startNew()">
+        <i class="bi bi-plus-lg"></i> Submit Another
+      </button>
+      <button class="btn-primary" (click)="goToSubmissions()">
+        <i class="bi bi-send-check"></i> View My Submissions
+      </button>
+    </div>
+  </div>
+
+</div>

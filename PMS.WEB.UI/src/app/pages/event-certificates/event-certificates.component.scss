@@ -1,0 +1,736 @@
+/* =============================================
+   CERTIFICATES COMPONENT STYLES — Enhanced
+   Medical Green Design System · No Gray Text
+   ============================================= */
+
+:host {
+  --primary:      #14362D;
+  --primary-hover:#0E2A23;
+  --accent:       #2E7D6B;
+  --accent-light: #E8F5F0;
+  --bg:           #F4F7F6;
+  --card:         #FFFFFF;
+  --border:       #C9D9D3;
+  --text-dark:    #0A1C16;
+  --text-medium:  #1E3A32;
+  --text-muted:   #2C5F53;
+  --success:      #16A34A;
+  --warning:      #D97706;
+  --danger:       #DC2626;
+  --info:         #0EA5E9;
+  --mission:      #7C3AED;
+  --gold:         #D4AF37;
+  --gold-light:   #FEF9E6;
+
+  --shadow-sm:    0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md:    0 4px 12px rgba(0,0,0,0.10);
+  --shadow-lg:    0 12px 32px rgba(0,0,0,0.14);
+  --r:            12px;
+  --r-lg:         18px;
+  --r-xl:         24px;
+  --t:            200ms ease;
+
+  font-family: 'Inter', system-ui, sans-serif;
+  box-sizing: border-box;
+}
+
+/* ── Container (matches events-page) ── */
+.certs-container {
+  width: 100%;
+  padding: 28px 32px;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--text-dark);
+  box-sizing: border-box;
+
+  @media (max-width: 1024px) { padding: 20px 24px; }
+  @media (max-width: 768px)  { padding: 16px; }
+}
+
+/* ── Loading State ── */
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  p {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-medium);
+    margin: 0;
+  }
+}
+
+/* ── Stats Grid (matching .stats-row from events) ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+
+  @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 640px)  { grid-template-columns: 1fr; }
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--t);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent);
+  }
+
+  .stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .stat-icon { font-size: 28px; color: var(--accent); }
+    .stat-trend {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 30px;
+      background: #DCFCE7;
+      color: var(--success);
+      &.positive { background: #DCFCE7; color: var(--success); }
+      &.upcoming { background: #FFFBEB; color: var(--warning); }
+    }
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-dark);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-medium);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stat-sub {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+}
+
+/* ── Filter Tabs (matching .filter-bar + .tab-group) ── */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0;
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: var(--t);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px 8px 0 0;
+
+    &:hover {
+      color: var(--primary);
+      background: var(--accent-light);
+    }
+    &.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 800;
+    }
+    .tab-badge {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-radius: 30px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+  }
+}
+
+/* ── Section Heading ── */
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 16px;
+
+  i { font-size: 18px; color: var(--accent); }
+  h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0;
+  }
+  .section-count {
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 2px 10px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+}
+
+/* ── Certificates Grid (matching .events-grid) ── */
+.certs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Certificate Card (styled like .event-card) ── */
+.cert-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: var(--t);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(46,125,107,0.3);
+  }
+
+  /* color variants for type badge */
+  &.cert-blue .cert-type-badge { background: #EFF6FF; color: #1E40AF; }
+  &.cert-green .cert-type-badge { background: #DCFCE7; color: #166534; }
+  &.cert-purple .cert-type-badge { background: #F3E8FF; color: #6D28D9; }
+  &.cert-orange .cert-type-badge { background: #FFF7ED; color: #9A3412; }
+  &.cert-teal .cert-type-badge { background: #CCFBF1; color: #115E59; }
+
+  .cert-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .cert-type-badge {
+      padding: 4px 12px;
+      border-radius: 30px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .qr-icon-btn {
+      background: none;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text-medium);
+      cursor: pointer;
+      transition: var(--t);
+      &:hover {
+        background: var(--accent-light);
+        border-color: var(--accent);
+        color: var(--primary);
+      }
+    }
+  }
+
+  .cert-body {
+    flex: 1;
+    .cert-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin: 0 0 8px;
+      line-height: 1.3;
+    }
+    .cert-holder {
+      display: flex;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-medium);
+      margin-bottom: 14px;
+      .holder-name {
+        font-weight: 800;
+        color: var(--text-dark);
+      }
+      .holder-specialty {
+        color: var(--accent);
+        font-weight: 700;
+      }
+    }
+    .cert-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        .detail-label {
+          font-weight: 700;
+          color: var(--text-muted);
+        }
+        .detail-value {
+          font-weight: 800;
+          color: var(--text-dark);
+        }
+      }
+    }
+  }
+
+  .cert-card-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+
+    button {
+      flex: 1;
+      padding: 6px 0;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--t);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+
+      &:active { transform: scale(0.97); }
+    }
+    .btn-outline {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-medium);
+      &:hover {
+        background: var(--accent-light);
+        border-color: var(--accent);
+        color: var(--primary);
+      }
+    }
+    .btn-primary-small {
+      background: var(--primary);
+      border: none;
+      color: white;
+      box-shadow: var(--shadow-sm);
+      &:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+    }
+    .btn-qr {
+      background: var(--accent-light);
+      border: none;
+      color: var(--primary);
+      font-weight: 800;
+      &:hover {
+        background: #C7E9DF;
+      }
+    }
+  }
+}
+
+/* ── Empty State ── */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  background: var(--card);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+  h3 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    color: var(--text-dark);
+  }
+  p {
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0;
+  }
+}
+
+/* ── Modal Overlay & Cards (matching .modal-backdrop, .detail-modal) ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1500;
+  animation: fadeIn .2s ease;
+  padding: 20px;
+}
+
+.modal-card {
+  background: var(--card);
+  border-radius: var(--r-xl);
+  width: 100%;
+  max-width: 680px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp .25s ease;
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, var(--bg) 0%, var(--card) 100%);
+
+    h2, h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: var(--t);
+      &:hover {
+        color: var(--danger);
+        background: #FEE2E2;
+      }
+    }
+  }
+  .modal-body {
+    padding: 24px;
+    color: var(--text-dark);
+  }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    background: var(--bg);
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+  }
+}
+
+/* ── Certificate Preview (elegant, gold trim) ── */
+.certificate-preview {
+  background: linear-gradient(145deg, #FFFDF7, #FFF9EF);
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    border: 1px dashed var(--gold);
+    border-radius: 16px;
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  .preview-header {
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+
+    .society-logo {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 1px;
+    }
+    .preview-title {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--primary);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+  }
+
+  .preview-content {
+    h3 {
+      font-size: 24px;
+      margin: 20px 0 8px;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .specialty-line {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 800;
+      margin: 0 0 16px;
+    }
+    h4 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin: 16px 0 12px;
+    }
+    p {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-medium);
+      margin: 8px 0;
+    }
+    .qr-placeholder {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 24px auto;
+      display: inline-block;
+      box-shadow: var(--shadow-sm);
+      img { display: block; width: 100px; height: 100px; }
+      .qr-code-sim {
+        font-family: monospace;
+        font-size: 10px;
+        padding: 20px;
+        color: var(--text-muted);
+      }
+    }
+    .cert-footer {
+      margin-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      color: var(--text-medium);
+      strong { color: var(--primary); }
+    }
+  }
+}
+
+/* ── QR Modal (clean, verified badge) ── */
+.qr-modal {
+  max-width: 480px;
+}
+
+.qr-body {
+  padding: 16px 24px;
+  color: var(--text-dark);
+
+  .certificate-info {
+    text-align: center;
+    margin-bottom: 20px;
+    strong {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+    span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-medium);
+    }
+  }
+
+  .qr-frame {
+    background: white;
+    padding: 16px;
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    img {
+      border-radius: var(--r);
+      width: 180px;
+      height: 180px;
+      object-fit: contain;
+    }
+    .qr-loading {
+      padding: 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+  }
+
+  .qr-details {
+    background: var(--bg);
+    border-radius: var(--r);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+
+    .qr-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      &:last-child { border-bottom: none; }
+      .qr-label {
+        font-weight: 800;
+        color: var(--text-muted);
+      }
+      .qr-value {
+        font-weight: 800;
+        color: var(--text-dark);
+      }
+    }
+  }
+
+  .qr-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: var(--r);
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    &.verified {
+      background: #DCFCE7;
+      color: var(--success);
+      i { font-size: 14px; }
+    }
+  }
+
+  .qr-hint {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 8px;
+    i { margin-right: 4px; color: var(--info); }
+  }
+}
+
+/* ── Button styles inside modals (matching events buttons) ── */
+.btn-secondary {
+  padding: 8px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-medium);
+  cursor: pointer;
+  transition: var(--t);
+  &:hover {
+    border-color: var(--accent);
+    color: var(--primary);
+    background: var(--accent-light);
+  }
+}
+
+.btn-primary {
+  padding: 8px 18px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--t);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  &:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-outline {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-medium);
+  cursor: pointer;
+  transition: var(--t);
+  &:hover {
+    border-color: var(--accent);
+    color: var(--primary);
+  }
+}
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
